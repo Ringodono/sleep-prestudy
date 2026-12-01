@@ -1,0 +1,9 @@
+Apnea-ECG: 35 records, 25 distinct people (matched on age, sex, height, weight), 17045 minutes, 38.2% apnea
+majority-class accuracy: 0.618
+
+folds          accuracy  sensitivity  specificity  AUROC
+record-wise    0.845     0.730        0.916        0.919
+subject-wise   0.766     0.518        0.919        0.840
+
+whole night, subject-wise: group a vs c separated correctly in 25/30 records (rule: more than 10% of minutes predicted apnea)
+share of apnea minutes, predicted vs true: correlation 0.608, mean absolute error 0.194

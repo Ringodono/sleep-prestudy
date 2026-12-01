@@ -1,0 +1,22 @@
+Sleep-EDF cassette subset: 39 nights, 20 subjects, 42307 epochs
+stage counts: W 8284, N1 2804, N2 17799, N3 5703, REM 7717
+
+Channel subsets (subject-wise 10-fold, LightGBM)
+channels            accuracy  macro-F1  kappa
+Fpz                 0.826     0.756     0.761
+Pz                  0.807     0.729     0.732
+EOG                 0.786     0.715     0.703
+Fpz+EOG             0.849     0.788     0.791
+Fpz+Pz              0.843     0.777     0.784
+Fpz+Pz+EOG          0.860     0.800     0.806
+Fpz+Pz+EOG+EMG      0.860     0.801     0.807
+
+Deferral, Fpz+EOG: the expert rescoring is assumed to equal the reference label
+share reviewed   accuracy (low confidence first)   accuracy (random epochs)   errors caught
+      0%         0.849                             0.849                      0%
+      5%         0.880                             0.856                      21%
+     10%         0.904                             0.864                      37%
+     20%         0.944                             0.879                      63%
+     30%         0.970                             0.894                      80%
+
+per-subject accuracy: min 0.736, median 0.870, max 0.930

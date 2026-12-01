@@ -1,0 +1,11 @@
+sleep-accel: 31 people, 26773 scored epochs; wake 9.1%, NREM 69.0%, REM 22.0%
+leave-one-person-out, LightGBM
+three classes: accuracy 0.768 (always NREM: 0.690), balanced accuracy 0.624, kappa 0.467
+wake detected: 46.8%; sleep detected: 97.4%
+answering only the most confident epochs: 100% -> 0.768, 90% -> 0.801, 70% -> 0.858, 50% -> 0.907
+
+total sleep time per night: mean absolute error 17 min, bias +2 min, worst 52 min
+interval = estimate +/- error quantile of the other people's nights
+target  nights covered  mean half-width (min)
+80%     81%             23
+90%     90%             33
