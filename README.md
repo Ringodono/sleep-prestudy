@@ -152,3 +152,18 @@ with EEG alone, 9.0 vs 23.8 min). But the unreliable-night flag stops working
 for TST and SE with EEG alone (flagged vs rest TST error 17 vs 20 min, against
 49 vs 15 min with EOG); it still works for WASO (30 vs 12 min). The product's
 input is therefore one EEG plus one EOG channel.
+
+### Full cassette set (153 nights, 78 people) — supersedes the 39-night numbers above
+`src/download.py` now fetches all cassette nights; `results/subset39/` keeps the
+first run. Re-running `reliability.py`, `telemetry.py` and `labels.py`:
+- Epoch accuracy 0.80. Error SD vs within-person SD: TST 34.3 vs 53.4 min, SE
+  5.7 vs 9.9, SOL 16.6 vs 22.4 min, WASO 38.2 vs 93.9 min, REM 7.2 vs 6.0, N3 4.4 vs 4.8.
+- Correction removes biases but no longer reduces error spread (WASO 38.2 → 39.0).
+- 90% ranges cover 90% of nights for every metric.
+- Label rule (half-width <= within-person SD): works for TST (94% vs 87% within
+  tolerance), SE (95% vs 84%) and REM (94% vs 81%); N3 never reliable; WASO
+  uninformative (tolerance 94 min). The night-level flag is NOT confirmed
+  (TST 22.4 vs 22.1 min) — the 39-night 3x result was chance.
+- Drug test: r 0.88/0.88/0.83 (TST/SE/WASO); change bias TST +8.2 min, SE +1.9,
+  WASO −13.8; change rule (healthy two-night threshold, TST 70 min): 6 changes
+  reported, 0 wrong sign, 2 unconfirmed; REM group effect no longer significant.

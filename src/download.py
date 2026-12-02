@@ -1,6 +1,6 @@
 """Download the needed files of four open PhysioNet sleep datasets, verified by SHA-256.
 
-Sleep-EDF: first 20 subjects of the sleep-cassette study (subset) and the whole
+Sleep-EDF: the whole sleep-cassette study (153 nights) and the whole
   sleep-telemetry study (22 subjects, temazepam and placebo night).
 Apnea-ECG: the 35 annotated records a01-a20, b01-b05, c01-c10.
 sleep-accel: heart rate, motion and PSG labels.
@@ -26,7 +26,7 @@ SETS = {
     "apnea-ecg/1.0.0": r"[abc]\d\d\.(dat|hea|apn|qrs)|additional-information\.txt",
     "ucddb/1.0.0": r"ucddb\d+(\.rec|_stage\.txt|_respevt\.txt)|SubjectDetails\.xls",
     "sleep-accel/1.0.0": r"(heart_rate|labels|motion)/\d+_\w+\.txt|LICENSE\.txt",
-    "sleep-edfx/1.0.0": r"sleep-cassette/SC4[01]\d\d\w\w-(PSG|Hypnogram)\.edf|SC-subjects\.xls"
+    "sleep-edfx/1.0.0": r"sleep-cassette/SC4\d\d\d\w\w-(PSG|Hypnogram)\.edf|SC-subjects\.xls"
                         r"|sleep-telemetry/ST7\d\d\d\w\w-(PSG|Hypnogram)\.edf|ST-subjects\.xls",
 }
 

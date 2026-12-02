@@ -1,0 +1,53 @@
+Coverage and label rule, EEG + EOG, 39 nights / 20 people, leave-one-person-out
+metric  covered(90%)  mean half-width  tolerance  labelled reliable  |err|<=tol: reliable / caution   MAE reliable / caution
+TST     35/39 (90%)     59.7 min       68.8     28/39            96% / 82%                        13.7 /  42.0
+SE      36/39 (92%)     11.8 points     7.8     13/39            100% / 85%                         2.1 /   5.1
+SOL     35/39 (90%)     34.8 min       28.9     15/39            93% / 92%                         7.2 /  17.8
+WASO    35/39 (90%)     44.5 min       18.9      8/39            75% / 77%                         8.8 /  16.0
+REM     37/39 (95%)     10.7 points     4.5      0/39            nan% / 51%                         nan /   4.7
+N3      34/39 (87%)      5.5 points     4.9      4/39            75% / 94%                         4.4 /   2.5
+
+Two-night change, temazepam minus placebo, 22 people, model trained on healthy people only
+metric  expert mean (p)   model mean (p)   change-agreement bias  95% LoA          threshold  flagged  wrong sign  expert says no group effect
+TST      +14.6 (0.094)    +17.2 (0.031)     +2.6 min     [ -27.2,  +32.4]    93.3    0/22    0
+SE        +2.9 (0.046)     +3.8 (0.008)     +0.8 points  [  -2.8,   +4.5]    16.5    1/22    0
+SOL       -1.3 (0.563)     +0.1 (0.925)     +1.5 min     [ -17.4,  +20.3]    66.1    0/22    0
+WASO     -12.7 (0.047)    -21.7 (0.003)     -9.0 min     [ -35.5,  +17.5]    70.4    1/22    0
+REM       -0.1 (0.950)     -1.2 (0.039)     -1.1 points  [ -11.9,   +9.6]    16.0    0/22    0
+N3        -0.3 (0.808)     -0.8 (0.416)     -0.4 points  [ -10.7,   +9.9]     9.1    1/22    0
+
+candidates for the worked example (TST and REM changes):
+ subj  dTST_exp  dTST_mod  dREM_mod  dREM_exp  TST_plac_mod  TST_plac_exp
+    1      24.5      27.9      -2.0       5.5         441.2         444.0
+    2      -9.5      -0.8      -3.1       2.4         466.0         435.0
+    4      34.0      22.4      -0.7      -1.7         468.6         476.0
+    5      10.5      29.0      -0.6      -0.7         454.4         461.5
+    6     -29.5     -21.6       0.5      -0.9         466.0         479.5
+    7      92.5      80.6      -0.4       2.7         272.8         244.5
+    8      13.0      23.9      -1.6      -3.3         394.0         388.5
+    9      40.0      68.1       0.3       1.0         399.6         361.5
+   10       7.0     -16.5      -4.7      11.7         484.5         455.5
+   11      21.5      20.9      -0.7       0.9         463.5         464.5
+   12     -50.5     -24.0      -2.9     -11.1         470.0         478.0
+   13      24.5      38.9      -4.0      -8.0         407.1         396.0
+   14      11.5      11.2      -3.9       4.2         431.9         407.5
+   15      98.0      71.6      -0.2       2.2         450.8         396.5
+   16      51.5      46.0       6.6      10.9         448.7         415.0
+   17      63.0      56.2       1.4      -0.3         401.5         369.5
+   18     -35.0     -36.0      -2.1     -11.3         481.4         460.5
+   19     -13.0      -3.9      -1.2      -2.9         467.7         455.0
+   20     -14.0      16.2       2.1       5.0         453.2         452.5
+   21      25.0      25.8      -1.7       0.4         429.1         427.5
+   22      -8.0     -11.4      -5.0      -3.1         455.5         441.0
+   24     -36.0     -45.3      -2.6      -5.4         497.2         497.0
+
+error SD used for change thresholds: TST 33.6, SE 6.0, SOL 23.8, WASO 25.4, REM 5.8, N3 3.3
+
+Change threshold from healthy people's two nights (19 people): 1.96 x SD of (model change - expert change)
+metric  change-error SD  threshold  drug nights flagged  wrong sign  expert change also beyond threshold
+TST       38.5            75.4      1/22               0           1/1
+SE         6.8            13.3      1/22               0           1/1
+SOL       34.9            68.5      0/22               0           0/0
+WASO      36.0            70.5      1/22               0           1/1
+REM        6.9            13.6      0/22               0           0/0
+N3         3.1             6.1      2/22               0           1/2

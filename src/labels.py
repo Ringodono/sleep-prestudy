@@ -27,7 +27,8 @@ def within_sd(df, k):
     d = two.groupby("subject")[f"true_{k}"].agg(lambda v: v.iloc[1] - v.iloc[0])
     return d.std(ddof=1) / np.sqrt(2)
 
-out = ["Coverage and label rule, EEG + EOG, 39 nights / 20 people, leave-one-person-out",
+N = len(R)
+out = [f"Coverage and label rule, EEG + EOG, {N} nights / {R.subject.nunique()} people, leave-one-person-out",
        "metric  covered(90%)  mean half-width  tolerance  labelled reliable  |err|<=tol: reliable / caution   MAE reliable / caution"]
 rows = []
 for k in NAMES:
@@ -45,7 +46,7 @@ for k in NAMES:
     rel = hw <= tol
     a = (err[rel] <= tol[rel]).mean() if rel.any() else np.nan
     b = (err[~rel] <= tol[~rel]).mean() if (~rel).any() else np.nan
-    out.append(f"{k:6s}  {cov.sum():2d}/39 ({cov.mean():.0%})   {hw.mean():6.1f} {UNIT[k]:6s}  {tol.mean():6.1f}     {rel.sum():2d}/39            "
+    out.append(f"{k:6s}  {cov.sum():3d}/{N} ({cov.mean():.0%})   {hw.mean():6.1f} {UNIT[k]:6s}  {tol.mean():6.1f}     {rel.sum():3d}/{N}            "
                f"{a:.0%} / {b:.0%}                       {err[rel].mean() if rel.any() else float('nan'):5.1f} / {err[~rel].mean() if (~rel).any() else float('nan'):5.1f}")
     rows.append(dict(metric=k, covered=int(cov.sum()), half_width=hw.mean(), tol=tol.mean(), n_rel=int(rel.sum()),
                      within_rel=a, within_cau=b))
@@ -92,7 +93,7 @@ for k in NAMES:
     d_est = g[est_col[k]].agg(lambda v: v.iloc[1] - v.iloc[0])
     d_true = g[f"true_{k}"].agg(lambda v: v.iloc[1] - v.iloc[0])
     CH[k] = (d_est - d_true).std(ddof=1)
-out2 = ["", "Change threshold from healthy people's two nights (19 people): 1.96 x SD of (model change - expert change)",
+out2 = ["", f"Change threshold from healthy people's two nights ({two.subject.nunique()} people): 1.96 x SD of (model change - expert change)",
         "metric  change-error SD  threshold  drug nights flagged  wrong sign  expert change also beyond threshold"]
 for k in NAMES:
     de = pv[(f"expert_{k}", "temazepam")] - pv[(f"expert_{k}", "placebo")]
