@@ -1,12 +1,15 @@
 """Download the needed files of four open PhysioNet sleep datasets, verified by SHA-256.
 
-Sleep-EDF: first 20 subjects of the sleep-cassette study (subset).
+Sleep-EDF: first 20 subjects of the sleep-cassette study (subset) and the whole
+  sleep-telemetry study (22 subjects, temazepam and placebo night).
 Apnea-ECG: the 35 annotated records a01-a20, b01-b05, c01-c10.
 sleep-accel: heart rate, motion and PSG labels.
 UCDDB: PSG files, sleep stages and respiratory events (no Holter ECG).
 """
 import hashlib
+import os
 import re
+import sys
 import ssl
 import time
 import urllib.parse
@@ -23,7 +26,8 @@ SETS = {
     "apnea-ecg/1.0.0": r"[abc]\d\d\.(dat|hea|apn|qrs)|additional-information\.txt",
     "ucddb/1.0.0": r"ucddb\d+(\.rec|_stage\.txt|_respevt\.txt)|SubjectDetails\.xls",
     "sleep-accel/1.0.0": r"(heart_rate|labels|motion)/\d+_\w+\.txt|LICENSE\.txt",
-    "sleep-edfx/1.0.0": r"sleep-cassette/SC4[01]\d\d\w\w-(PSG|Hypnogram)\.edf|SC-subjects\.xls",
+    "sleep-edfx/1.0.0": r"sleep-cassette/SC4[01]\d\d\w\w-(PSG|Hypnogram)\.edf|SC-subjects\.xls"
+                        r"|sleep-telemetry/ST7\d\d\d\w\w-(PSG|Hypnogram)\.edf|ST-subjects\.xls",
 }
 
 
@@ -53,7 +57,10 @@ def fetch(job):
 
 
 def main():
+    only = sys.argv[1:]  # optional dataset names, e.g. sleep-edfx
     for name, pattern in SETS.items():
+        if only and name.split("/")[0] not in only:
+            continue
         folder = ROOT / name.split("/")[0]
         jobs = []
         for line in get(BASE + name + "/SHA256SUMS.txt").decode().splitlines():
@@ -62,7 +69,7 @@ def main():
             if re.fullmatch(pattern, rel):
                 jobs.append((BASE + name + "/" + urllib.parse.quote(rel), folder / rel, digest))
         print(f"{name}: {len(jobs)} files", flush=True)
-        with ThreadPoolExecutor(max_workers=6) as pool:
+        with ThreadPoolExecutor(max_workers=int(os.environ.get("THREADS", 6))) as pool:
             failed = [e for e in pool.map(fetch, jobs) if e]
         size = sum(p.stat().st_size for _, p, _ in jobs if p.exists())
         print(f"{name}: done, {size / 1e9:.2f} GB, {len(failed)} failed {failed[:5]}", flush=True)

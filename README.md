@@ -98,3 +98,47 @@ Sleep-EDF window: lights-off (subject sheet) to 30 min after the last sleep.
   wake instead of 47% but makes every nightly metric worse (TST bias -51 min):
   the threshold has to be chosen for the metric, not for epoch accuracy.
 - Smoothing over 3 epochs changes almost nothing.
+
+## Project layers (2026-12-02)
+Data added: the whole Sleep-EDF telemetry study (22 people, temazepam and
+placebo night). Per-night features and out-of-fold probabilities are cached in
+`data/nights_*.pkl` by `src/nights.py`.
+
+### Layer 1, metric-aware estimation (`src/reliability.py` -> `results/reliability.txt`)
+SD of error (bias), leave-one-person-out:
+
+| metric | EEG argmax | EEG recalibrated | watch argmax | watch recalibrated |
+|---|---|---|---|---|
+| TST (min) | 31.7 (+1.7) | 35.2 (+0.5) | 20.7 (+10.5) | 19.9 (+0.2) |
+| WASO (min) | 28.4 (+13.2) | 22.3 (-0.3) | 19.0 (-5.2) | 17.8 (+0.6) |
+| REM (% TST) | 6.0 (+1.0) | 5.8 (-0.2) | 13.4 (-4.3) | 9.1 (-0.2) |
+
+Recalibration from night-level summaries removes the biases and helps exactly
+the weak metrics (EEG WASO, watch REM); for metrics that were already good it
+adds a little noise (39 and 31 nights). Tuning a wake threshold per metric did
+not help.
+
+### Layer 2, per-night intervals
+Constant intervals (other people's error quantiles) hit their coverage. Scaling
+them by the night's uncertainty (mean entropy) works for EEG: the 20% nights
+with the widest intervals have far larger errors (TST 48.9 vs 14.7 min, WASO
+30.7 vs 10.3 min). For the watch the entropy does not track the error
+(negative correlation), so only constant intervals are usable there.
+
+### Layer 3, does EEG see a sleeping pill? (`src/telemetry.py` -> `results/telemetry.txt`)
+Temazepam minus placebo, 22 people:
+
+| metric | expert | model trained on healthy people (r with expert, per person) |
+|---|---|---|
+| TST (min) | +14.6 (p=0.09) | +17.2 (p=0.03), r=0.92 |
+| sleep efficiency (%) | +2.9 (p=0.05) | +3.8 (p=0.01), r=0.96 |
+| WASO (min) | -12.7 (p=0.05) | -21.7 (p=0.003), r=0.89 |
+| REM (% TST) | -0.1 (p=0.95) | -1.2 (p=0.04), r=0.36 |
+
+- The per-person drug effects on TST, efficiency and WASO agree closely with
+  the expert's (r 0.89-0.96), even with a model trained on other people.
+- But the model overstates the WASO effect and finds a REM effect the experts
+  do not: a device can manufacture a "drug effect".
+- Epoch accuracy drops from 0.84 to 0.735 on this population (0.820 if trained
+  on it), and single-night REM is biased by -14 points; the paired difference
+  cancels most of that bias.
