@@ -1,4 +1,35 @@
-# Sleep prestudy
+# Sleep Report Card – pilot analysis
+
+## Canonical analysis (read this first, 2 December 2026)
+This is the analysis behind the team's revised proposal and Assignment 2. Everything
+below the line "Superseded" is kept only for history; its numbers come from earlier,
+smaller runs (notably the first 39-night run) and must not be cited.
+
+Data (PhysioNet, open licences, SHA-256 checked by `src/download.py`):
+- Sleep-EDF Expanded 1.0.0: all 153 sleep-cassette nights (78 healthy adults) and the
+  44 sleep-telemetry nights (22 people, temazepam vs placebo)
+- sleep-accel 1.0.0 (31 people, Apple Watch)
+- UCDDB 1.0.0 (25 nights, second hospital) – reserved for the confirmatory test; not
+  used for any threshold
+
+Commands (Python 3.12, `pip install -r requirements.txt`):
+```
+python -I src/download.py sleep-edfx          # plus: apnea-ecg, ucddb, sleep-accel
+python -I src/reliability.py                  # -> results/reliability.txt (ranges, corrections)
+python -I src/telemetry.py                    # -> results/telemetry.txt (drug comparison)
+python -I src/labels.py                       # -> results/labels.txt (coverage, labels, change rule)
+python -I src/change_counts.py                # -> results/change_counts.txt (caught/missed/false, group CIs)
+```
+Canonical result files: `results/reliability.txt`, `results/telemetry.txt`,
+`results/labels.txt`, `results/change_counts.txt`. `results/subset39/` holds the
+superseded 39-night run.
+
+Status: exploratory. Thresholds in the proposal were set after seeing these results
+and are frozen as of 2 December 2026; the confirmatory tests (nested
+leave-one-person-out on Sleep-EDF, one run on UCDDB) have not been run yet.
+
+---
+## Superseded (kept for history)
 
 First experiments on four open PhysioNet sleep datasets, no hardware needed.
 Every number is from subject-wise cross-validation (a person is never in both
