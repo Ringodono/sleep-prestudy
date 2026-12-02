@@ -75,3 +75,26 @@ UCDDB nights, mean model confidence correlates with night accuracy
 - The night-level correlation on UCDDB has p = 0.047 from 25 nights, one of several tests.
 - Interval coverage is estimated on the same 31 people.
 - Literature checks were a single search per idea.
+
+## Sleep-quality metrics (idea 3a, `src/quality.py` -> `results/quality.txt`)
+Nightly TST, sleep efficiency, sleep onset latency, WASO, REM % and N3 % from
+the predicted hypnogram, compared with the scored one (Bland-Altman).
+Sleep-EDF window: lights-off (subject sheet) to 30 min after the last sleep.
+
+| metric | EEG+EOG error SD | night-to-night SD (same person) | watch error SD |
+|---|---|---|---|
+| TST (min) | 31.7 | 69.0 | 20.7 |
+| sleep efficiency (%) | 5.8 | 7.8 | 4.8 |
+| sleep onset latency (min) | 23.8 | 28.9 | 11.1 |
+| WASO (min) | 28.4 | 19.0 | 19.0 (mean 20.5) |
+| REM (% TST) | 6.0 | 4.5 | 13.4 |
+| N3 (% TST) | 3.2 | 4.9 | - |
+
+- EEG measures TST, efficiency and N3 more precisely than they vary from night
+  to night in the same person; WASO and REM % it does not.
+- The watch gets TST and efficiency right in these healthy sleepers (wake is
+  only 9% of epochs), but not WASO or REM %.
+- Tuning the watch's wake threshold for balanced epoch accuracy catches 76% of
+  wake instead of 47% but makes every nightly metric worse (TST bias -51 min):
+  the threshold has to be chosen for the metric, not for epoch accuracy.
+- Smoothing over 3 epochs changes almost nothing.

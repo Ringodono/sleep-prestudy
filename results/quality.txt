@@ -1,0 +1,47 @@
+Sleep-EDF: 39 nights, 20 people; EEG Fpz-Cz + EOG, LightGBM, subject-wise 10-fold
+unscored epochs are filled with the model's guess for the estimate and left out of the true metric
+
+decoding: argmax (epoch accuracy 0.840); night-to-night SD from 19 people with two nights
+metric  true mean  bias    95% limits of agreement   mean abs error   night-to-night SD (same person)
+TST       431.3     +1.7  [ -60.4,  +63.9] min       18.6             69.0
+SE         85.7     -0.0  [ -11.4,  +11.4] %          3.6              7.8
+SOL        18.0     -8.3  [ -55.0,  +38.5] min        9.3             28.9
+WASO       24.8    +13.1  [ -42.5,  +68.8] min       19.3             19.0
+REM        22.9     +1.0  [ -10.8,  +12.7] %TST       4.3              4.5
+N3         17.3     +0.0  [  -6.2,   +6.3] %TST       2.3              4.9
+
+decoding: smoothed over 3 epochs (epoch accuracy 0.838); night-to-night SD from 19 people with two nights
+metric  true mean  bias    95% limits of agreement   mean abs error   night-to-night SD (same person)
+TST       431.3     +2.6  [ -58.5,  +63.8] min       18.0             69.0
+SE         85.7     +0.2  [ -11.0,  +11.3] %          3.4              7.8
+SOL        18.0     -7.5  [ -54.1,  +39.1] min        8.9             28.9
+WASO       24.8     +9.4  [ -45.8,  +64.5] min       17.2             19.0
+REM        22.9     +1.2  [ -10.6,  +13.0] %TST       4.3              4.5
+N3         17.3     -0.2  [  -6.5,   +6.0] %TST       2.3              4.9
+
+Apple Watch (sleep-accel): 31 people, one night each; motion + heart rate, LightGBM, leave-one-person-out
+
+decoding: argmax (wake caught 47%, sleep caught 97%)
+metric  true mean  bias    95% limits of agreement   mean abs error
+TST       392.6    +10.5  [ -30.1,  +51.1] min       19.6
+SE         90.7     +2.4  [  -6.9,  +11.8] %          4.6
+SOL        13.0     -1.3  [ -23.1,  +20.5] min        8.0
+WASO       20.5     -5.2  [ -42.5,  +32.0] min       13.9
+REM        23.5     -4.3  [ -30.6,  +22.0] %TST      10.8
+
+decoding: smoothed over 3 epochs (wake caught 44%, sleep caught 98%)
+metric  true mean  bias    95% limits of agreement   mean abs error
+TST       392.6    +13.0  [ -25.8,  +51.7] min       20.0
+SE         90.7     +3.0  [  -5.9,  +11.8] %          4.6
+SOL        13.0     -0.5  [ -23.1,  +22.1] min        8.4
+WASO       20.5     -8.6  [ -46.2,  +29.0] min       15.2
+REM        23.5     -4.4  [ -31.0,  +22.3] %TST      11.0
+
+decoding: smoothed + tuned wake threshold (wake caught 76%, sleep caught 85%)
+metric  true mean  bias    95% limits of agreement   mean abs error
+TST       392.6    -51.0  [-137.5,  +35.6] min       51.5
+SE         90.7    -11.7  [ -30.2,   +6.9] %         11.8
+SOL        13.0     +6.0  [ -16.6,  +28.5] min        9.3
+WASO       20.5    +44.2  [ -41.3, +129.8] min       46.0
+REM        23.5     -4.6  [ -31.6,  +22.4] %TST      11.1
+
