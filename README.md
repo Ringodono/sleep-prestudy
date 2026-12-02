@@ -142,3 +142,13 @@ Temazepam minus placebo, 22 people:
 - Epoch accuracy drops from 0.84 to 0.735 on this population (0.820 if trained
   on it), and single-night REM is biased by -14 points; the paired difference
   cancels most of that bias.
+
+### EEG only vs EEG + EOG (check after team feedback, 2026-12-02)
+The cassette results above use Fpz-Cz EEG plus horizontal EOG. Re-running layers
+1-2 with the EEG channel alone (first half of the cached features):
+epoch accuracy 0.820 vs 0.840; nightly metric errors similar (TST SD 32.5 vs
+31.7 min, SE 6.5 vs 5.8 %, WASO 30.8 vs 28.4 min, N3 3.4 vs 3.2 %; SOL better
+with EEG alone, 9.0 vs 23.8 min). But the unreliable-night flag stops working
+for TST and SE with EEG alone (flagged vs rest TST error 17 vs 20 min, against
+49 vs 15 min with EOG); it still works for WASO (30 vs 12 min). The product's
+input is therefore one EEG plus one EOG channel.
