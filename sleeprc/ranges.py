@@ -1,11 +1,11 @@
 """Population-calibrated 90% ranges: estimate +/- the frozen half-width of the metric."""
-from .rules import HALF_WIDTH
+from . import rules as v1
 
 BOUNDS = dict(SE=(0, 100), REM=(0, 100), N3=(0, 100))
 
 
-def interval(metric, value):
-    hw = HALF_WIDTH[metric]
+def interval(metric, value, r=v1):
+    hw = r.HALF_WIDTH[metric]
     lo, hi = value - hw, value + hw
     floor, ceil = BOUNDS.get(metric, (0, None))
     lo = max(lo, floor)

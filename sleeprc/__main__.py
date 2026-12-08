@@ -7,8 +7,8 @@ import time
 from datetime import datetime
 
 from .edf import load_recording
-from .report import comparison, night
-from .stager import LightGBMStager, YasaStager
+from .report import Profile, comparison, night
+from .stager import LightGBMStager, V2Stager, YasaStager
 
 
 def clock(s):
@@ -26,6 +26,8 @@ def main(argv=None):
     ap = argparse.ArgumentParser(prog="sleeprc")
     ap.add_argument("--eeg", default="EEG Fpz-Cz")
     ap.add_argument("--eog", default="EOG horizontal")
+    ap.add_argument("--rules", choices=["v1", "v2"], default="v1",
+                    help="v1 = primary frozen rules (2 Dec); v2 = pre-registered candidate (8 Dec), uses its own stager")
     ap.add_argument("--stager", choices=["team", "yasa"], default="team",
                     help="team = default, calibrated stager; yasa = Week 10 trial stager (uncalibrated)")
     ap.add_argument("--age", type=int, help="participant age (YASA only)")
@@ -46,15 +48,19 @@ def main(argv=None):
     args = ap.parse_args(argv)
 
     t = time.perf_counter()
-    if args.stager == "yasa":
-        stager = YasaStager(args.eeg, args.eog, args.age, None if args.sex is None else args.sex == "M")
+    profile = Profile(args.rules)
+    male = None if args.sex is None else args.sex == "M"
+    if args.rules == "v2":
+        stager = V2Stager(args.eeg, args.eog, args.age, male)
+    elif args.stager == "yasa":
+        stager = YasaStager(args.eeg, args.eog, args.age, male)
     else:
         stager = LightGBMStager(args.eeg, args.eog)
     if args.cmd == "report":
-        rep, _ = night(load_recording(args.edf, stager.channels), stager, args.lights_off, args.lights_on)
+        rep, _ = night(load_recording(args.edf, stager.channels), stager, args.lights_off, args.lights_on, profile)
     else:
-        ra, ia = night(load_recording(args.edf_a, stager.channels), stager, args.lights_off_a, args.lights_on_a)
-        rb, ib = night(load_recording(args.edf_b, stager.channels), stager, args.lights_off_b, args.lights_on_b)
+        ra, ia = night(load_recording(args.edf_a, stager.channels), stager, args.lights_off_a, args.lights_on_a, profile)
+        rb, ib = night(load_recording(args.edf_b, stager.channels), stager, args.lights_off_b, args.lights_on_b, profile)
         rep = comparison(ra, ia, rb, ib)
     rep["seconds"] = round(time.perf_counter() - t, 2)
     text = json.dumps(rep, indent=2, ensure_ascii=False)

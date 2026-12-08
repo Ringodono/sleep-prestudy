@@ -14,10 +14,11 @@ from .edf import EPOCH
 from .labels import CAUTION, NOT_ELIGIBLE, RELIABLE, label
 from .metrics import NAMES, UNITS, change_estimate, hard, soft, summaries
 from .ranges import interval
-from .rules import COHORT_REFERENCE_SOURCE, RULES_VERSION, TRAILING_WAKE_EPOCHS, WITHIN_SD
+from . import rules as v1
+from .rules import TRAILING_WAKE_EPOCHS
+from .stager import MODELS, LightGBMStager
 
 SCHEMA_VERSION = "0.1"
-CALIBRATED_STAGER = "team-lightgbm-eeg-eog-v1"  # the stager the frozen rules were derived on
 
 
 def _fmt(metric, v):
@@ -26,8 +27,8 @@ def _fmt(metric, v):
     return f"{v:.1f} points"
 
 
-def label_text(metric, lab):
-    hw, sd = interval(metric, 0)[2], WITHIN_SD[metric]
+def label_text(metric, lab, r=v1):
+    hw, sd = r.HALF_WIDTH[metric], r.WITHIN_SD[metric]
     if lab == RELIABLE:
         return (f"reliable: error range ±{_fmt(metric, hw)} is smaller than typical "
                 f"night-to-night change ±{_fmt(metric, sd)}")
@@ -49,25 +50,44 @@ def analysis_window(P, start_epoch=0, end_epoch=None):
     return int(start_epoch), int(min(end_epoch, len(P)))
 
 
-def night(recording, stager, lights_off=None, lights_on=None, correction=None):
+class Profile:
+    """A frozen rule set together with the stager and correction it was derived on."""
+
+    def __init__(self, version="v1"):
+        if version == "v1":
+            self.rules, self.correction, self.stager_name = v1, Correction(MODELS / "correction_v1.json"), "team-lightgbm-eeg-eog-v1"
+        elif version == "v2":
+            from . import rules_v2
+            self.rules, self.correction, self.stager_name = rules_v2, Correction(MODELS / "correction_v2.json"), rules_v2.STAGER
+        else:
+            raise ValueError(version)
+
+
+def night(recording, stager, lights_off=None, lights_on=None, profile=None):
     """Run the stager and the trust layer on one recording. Returns (report dict, internals)."""
-    correction = correction or Correction()
-    P_all = stager.predict_proba(recording)
+    profile = profile or Profile("v1")
+    r, correction = profile.rules, profile.correction
     a = recording.epoch_at(lights_off) if lights_off else 0
     b = recording.epoch_at(lights_on) if lights_on else None
-    a, b = analysis_window(P_all, a, b)
-    P = P_all[a:b]
+    if getattr(stager, "needs_window", False):
+        # window first (v1 stager, frozen window method), then stage inside the window
+        a, b = analysis_window(LightGBMStager(*stager.channels).predict_proba(recording), a, b)
+        P = stager.predict_window(recording, a, b)
+    else:
+        P_all = stager.predict_proba(recording)
+        a, b = analysis_window(P_all, a, b)
+        P = P_all[a:b]
     am, sf, summ = hard(P.argmax(1)), soft(P), summaries(P)
     est = correction.apply(am, sf, summ)
     metrics = {}
     for k in NAMES:
-        lo, hi, hw = interval(k, est[k])
-        lab = label(k)
+        lo, hi, hw = interval(k, est[k], r)
+        lab = label(k, r)
         metrics[k] = dict(value=round(est[k], 1), unit=UNITS[k], range90=[round(lo, 1), round(hi, 1)],
-                          half_width=hw, within_person_sd=WITHIN_SD[k], label=lab, label_text=label_text(k, lab))
+                          half_width=hw, within_person_sd=r.WITHIN_SD[k], label=lab, label_text=label_text(k, lab, r))
     t0 = recording.start
     rep = dict(
-        schema_version=SCHEMA_VERSION, rules_version=RULES_VERSION, library_version=__version__,
+        schema_version=SCHEMA_VERSION, rules_version=r.RULES_VERSION, library_version=__version__,
         created=datetime.now().isoformat(timespec="seconds"),
         input=dict(file=recording.path, recording_start=t0.isoformat(), channels=list(stager.channels)),
         stager=stager.name,
@@ -76,21 +96,24 @@ def night(recording, stager, lights_off=None, lights_on=None, correction=None):
         warnings=([] if lights_off else [
             "No lights-off time given: the window starts at the beginning of the recording, so SOL, SE "
             "and WASO include any wake before bedtime. The ranges were calibrated on lights-off windows."])
-        + ([] if stager.name == CALIBRATED_STAGER else [
-            f"Ranges, corrections and labels were calibrated for {CALIBRATED_STAGER}, not for {stager.name}; "
-            "they do not apply to this report."]),
+        + ([] if stager.name == profile.stager_name else [
+            f"Ranges, corrections and labels were calibrated for {profile.stager_name}, not for {stager.name}; "
+            "they do not apply to this report."])
+        + ([] if getattr(stager, "has_metadata", True) else [
+            "Age and sex not given: the v2 rules were calibrated with them, so ranges may not hold."]),
         hypnogram=[int(s) for s in P.argmax(1)],
         metrics=metrics,
     )
-    return rep, dict(P=P, change_estimate=change_estimate(P))
+    return rep, dict(P=P, change_estimate=change_estimate(P), rules=r)
 
 
 def comparison(rep_a, int_a, rep_b, int_b):
     """Two-night report: night B minus night A."""
-    out = compare(int_a["change_estimate"], int_b["change_estimate"])
+    r = int_a["rules"]
+    out = compare(int_a["change_estimate"], int_b["change_estimate"], r)
     for k, item in out.items():
         if not item["validated"]:
             item["text"] = NOT_VALIDATED_TEXT
-            item["cohort_reference"]["source"] = COHORT_REFERENCE_SOURCE
-    return dict(schema_version=SCHEMA_VERSION, rules_version=RULES_VERSION,
+            item["cohort_reference"]["source"] = r.COHORT_REFERENCE_SOURCE
+    return dict(schema_version=SCHEMA_VERSION, rules_version=r.RULES_VERSION,
                 night_a=rep_a, night_b=rep_b, change=out)

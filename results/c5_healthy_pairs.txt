@@ -1,0 +1,48 @@
+Supplementary C5: individual change on healthy two-night pairs (does not replace the frozen C5)
+False-report limit scaled from the frozen 2 of 22 pairs to 10% of pairs.
+
+## team v1: 75 people, leave-one-person-out
+metric  meaningful  caught (rate, 95% CI)        false reports (of non-meaningful)   C5 rule (>=5, >=50%, false <= 10% of pairs)
+TST        31        18 ( 58%, [41%, 74%])            2 of 44                          pass
+SE         28        19 ( 68%, [49%, 82%])            3 of 47                          pass
+SOL        13         3 ( 23%, [8%, 50%])            1 of 62                          fail
+WASO       16        15 ( 94%, [72%, 99%])            3 of 59                          pass
+REM        20         1 (  5%, [1%, 24%])            1 of 55                          fail
+N3         25         7 ( 28%, [14%, 48%])            0 of 50                          fail
+
+## YASA: 75 people, leave-one-person-out
+metric  meaningful  caught (rate, 95% CI)        false reports (of non-meaningful)   C5 rule (>=5, >=50%, false <= 10% of pairs)
+TST        31        13 ( 42%, [26%, 59%])            2 of 44                          fail
+SE         28        17 ( 61%, [42%, 76%])            3 of 47                          pass
+SOL        13         5 ( 38%, [18%, 64%])            3 of 62                          fail
+WASO       16        12 ( 75%, [51%, 90%])            4 of 59                          pass
+REM        20         0 (  0%, [-0%, 16%])            0 of 55                          fail
+N3         25         7 ( 28%, [14%, 48%])            0 of 50                          fail
+
+## avg(team, YASA): 75 people, leave-one-person-out
+metric  meaningful  caught (rate, 95% CI)        false reports (of non-meaningful)   C5 rule (>=5, >=50%, false <= 10% of pairs)
+TST        31        17 ( 55%, [38%, 71%])            2 of 44                          pass
+SE         28        19 ( 68%, [49%, 82%])            3 of 47                          pass
+SOL        13         7 ( 54%, [29%, 77%])            1 of 62                          pass
+WASO       16        10 ( 62%, [39%, 82%])            1 of 59                          pass
+REM        20         0 (  0%, [-0%, 16%])            0 of 55                          fail
+N3         25         6 ( 24%, [11%, 43%])            0 of 50                          fail
+
+## team + night normalisation: 75 people, leave-one-person-out
+metric  meaningful  caught (rate, 95% CI)        false reports (of non-meaningful)   C5 rule (>=5, >=50%, false <= 10% of pairs)
+TST        31        17 ( 55%, [38%, 71%])            2 of 44                          pass
+SE         28        17 ( 61%, [42%, 76%])            3 of 47                          pass
+SOL        13         3 ( 23%, [8%, 50%])            0 of 62                          fail
+WASO       16        16 (100%, [81%, 100%])            3 of 59                          pass
+REM        20         0 (  0%, [-0%, 16%])            0 of 55                          fail
+N3         25         6 ( 24%, [11%, 43%])            0 of 50                          fail
+
+## avg(normalised team, YASA): 75 people, leave-one-person-out
+metric  meaningful  caught (rate, 95% CI)        false reports (of non-meaningful)   C5 rule (>=5, >=50%, false <= 10% of pairs)
+TST        31        17 ( 55%, [38%, 71%])            2 of 44                          pass
+SE         28        17 ( 61%, [42%, 76%])            4 of 47                          pass
+SOL        13         7 ( 54%, [29%, 77%])            1 of 62                          pass
+WASO       16         9 ( 56%, [33%, 77%])            2 of 59                          pass
+REM        20         0 (  0%, [-0%, 16%])            0 of 55                          fail
+N3         25         5 ( 20%, [9%, 39%])            0 of 50                          fail
+

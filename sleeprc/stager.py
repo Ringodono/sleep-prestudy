@@ -69,3 +69,42 @@ class YasaStager:
             proba = yasa.SleepStaging(raw, eeg_name="EEG", eog_name="EOG", metadata=self.metadata).predict().proba
         proba.columns = [str(c).upper() for c in proba.columns]
         return proba[["WAKE", "N1", "N2", "N3", "REM"]].to_numpy()[:n]
+
+
+def night_norm(X):
+    """Append the features z-scored within the analysed window (median / IQR)."""
+    med = np.median(X, 0)
+    iqr = np.subtract(*np.percentile(X, [75, 25], 0))
+    return np.hstack([X, (X - med) / (iqr + 1e-6)]).astype(np.float32)
+
+
+class V2Stager:
+    """Frozen v2 candidate (rules_v2.py): average of the night-normalised team model and YASA.
+
+    Both parts need the analysis window (normalisation and YASA's own scaling use only the
+    window), so the trust layer finds the window first and calls predict_window.
+    """
+
+    name = "v2-avg-normteam-yasa"
+    needs_window = True
+
+    def __init__(self, eeg="EEG Fpz-Cz", eog="EOG horizontal", age=None, male=None,
+                 model_file=MODELS / "lgbm_eeg_eog_norm_v2.txt"):
+        import lightgbm as lgb
+        self.channels = (eeg, eog)
+        self.booster = lgb.Booster(model_file=str(model_file))
+        self.yasa = YasaStager(eeg, eog, age, male)
+        self.has_metadata = self.yasa.metadata is not None
+
+    def predict_window(self, recording, a, b):
+        from .edf import Recording
+        n = recording.n_epochs(self.channels[0])
+        X = np.hstack([channel_features(*recording.signals[c], n) for c in self.channels])[a:b]
+        p_norm = self.booster.predict(night_norm(X))
+        cropped = {}
+        for c in self.channels:
+            x, fs = recording.signals[c]
+            step = int(round(30 * fs))
+            cropped[c] = (x[a * step:b * step], fs)
+        p_yasa = self.yasa.predict_proba(Recording(recording.path, recording.start, cropped))
+        return (p_norm + p_yasa) / 2

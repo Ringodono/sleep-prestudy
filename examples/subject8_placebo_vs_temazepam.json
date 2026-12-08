@@ -5,7 +5,7 @@
     "schema_version": "0.1",
     "rules_version": "rules-2026-12-02",
     "library_version": "0.1.0",
-    "created": "2026-12-08T12:08:10",
+    "created": "2026-12-08T12:38:06",
     "input": {
       "file": "data/raw/sleep-edfx/sleep-telemetry/ST7082J0-PSG.edf",
       "recording_start": "1994-09-12T23:20:00",
@@ -22,6 +22,7 @@
       "lights_off_given": true,
       "lights_on_given": false
     },
+    "warnings": [],
     "hypnogram": [
       0,
       0,
@@ -1054,7 +1055,7 @@
     "schema_version": "0.1",
     "rules_version": "rules-2026-12-02",
     "library_version": "0.1.0",
-    "created": "2026-12-08T12:08:12",
+    "created": "2026-12-08T12:38:07",
     "input": {
       "file": "data/raw/sleep-edfx/sleep-telemetry/ST7081J0-PSG.edf",
       "recording_start": "1994-07-25T23:53:00",
@@ -1071,6 +1072,7 @@
       "lights_off_given": true,
       "lights_on_given": false
     },
+    "warnings": [],
     "hypnogram": [
       0,
       0,
@@ -2188,5 +2190,5 @@
       "text": "Individual change interpretation has not been validated for this metric."
     }
   },
-  "seconds": 3.11
+  "seconds": 3.08
 }

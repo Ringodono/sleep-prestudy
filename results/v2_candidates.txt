@@ -1,0 +1,113 @@
+Improvement candidates (exploratory on Sleep-EDF and the drug study; clean test = UCDDB)
+
+                 candidate  acc_healthy  acc_drug  sdE_TST  hw_TST  lab_TST  sdE_SE  hw_SE   lab_SE  C3_all
+                   team v1        0.804     0.715   32.655  47.937 reliable   5.660  8.718 reliable    True
+                      YASA        0.775     0.809   35.045  57.351  caution   6.025  9.290 reliable    True
+           avg(team, YASA)        0.811     0.815   31.716  47.783 reliable   5.336  7.883 reliable    True
+team + night normalisation        0.815     0.732   29.575  45.105 reliable   4.957  7.239 reliable    True
+avg(normalised team, YASA)        0.813     0.815   29.845  44.516 reliable   5.048  7.568 reliable    True
+
+## team v1
+epoch accuracy 0.804 (per night median 0.817)
+metric  bias(corr)  errSD  withinSD  C1        coverage  95% CI        C3     half-width  label
+TST        -0.1     32.7    53.4    pass        90%     [84%, 94%]   pass     47.9      reliable
+SE         -0.0      5.7     9.9    pass        89%     [83%, 93%]   pass      8.7      reliable
+SOL        -0.1     16.9    22.4                90%     [84%, 94%]   pass     16.7      not_eligible
+WASO       +0.2     39.0    93.9                90%     [84%, 94%]   pass     53.0      not_eligible
+REM        +0.0      6.4     6.0                90%     [84%, 94%]   pass      8.1      caution
+N3         -0.0      4.2     4.8                90%     [84%, 94%]   pass      7.6      caution
+C2 WASO bias: uncorrected +7.2 -> corrected +0.2 min (pass)
+C4 TST: 92% of nights within the within-person SD
+C4 SE: 92% of nights within the within-person SD
+C5 drug test (22 pairs): metric  change bias  [C5a]  threshold  meaningful  caught  false  -> individual change
+   TST       +8.2      pass      70.2      3          2       0    not validated   group +22.8 [+6.6, +39.0]
+   SE        +1.9      pass      11.1      1          1       1    not validated   group +4.9 [+1.8, +7.9]
+   SOL       +0.7                47.2      1          0       0    not validated   group -0.7 [-4.6, +3.3]
+   WASO     -13.8                81.9      1          1       0    not validated   group -26.6 [-42.4, -10.7]
+   REM       -0.7                16.9      5          0       0    not validated   group -0.8 [-2.0, +0.3]
+   N3        -1.2                 9.3      9          1       0    not validated   group -1.5 [-3.4, +0.5]
+telemetry epoch accuracy 0.715
+
+## YASA
+epoch accuracy 0.775 (per night median 0.789)
+metric  bias(corr)  errSD  withinSD  C1        coverage  95% CI        C3     half-width  label
+TST        -0.1     35.0    53.4    pass        90%     [84%, 94%]   pass     57.4      caution
+SE         -0.0      6.0     9.9    pass        90%     [84%, 94%]   pass      9.3      reliable
+SOL        -0.1     16.0    22.4                90%     [84%, 93%]   pass     18.2      not_eligible
+WASO       +0.2     34.3    93.9                90%     [84%, 94%]   pass     49.8      not_eligible
+REM        +0.0      5.9     6.0                91%     [85%, 94%]   pass      8.5      caution
+N3         -0.0      5.5     4.8                91%     [85%, 94%]   pass      8.7      caution
+C2 WASO bias: uncorrected +20.9 -> corrected +0.2 min (pass)
+C4 SE: 92% of nights within the within-person SD
+C5 drug test (22 pairs): metric  change bias  [C5a]  threshold  meaningful  caught  false  -> individual change
+   TST       +5.7      pass      78.4      3          2       0    not validated   group +20.3 [+2.5, +38.0]
+   SE        +1.5      pass      13.3      1          1       0    not validated   group +4.4 [+1.0, +7.8]
+   SOL       +0.1                41.5      1          0       0    not validated   group -1.2 [-5.9, +3.5]
+   WASO      -7.5                81.3      1          1       0    not validated   group -20.2 [-34.0, -6.5]
+   REM       +0.8                14.4      5          0       0    not validated   group +0.7 [-1.6, +2.9]
+   N3        -2.3                10.1      9          1       0    not validated   group -2.6 [-4.1, -1.1]
+telemetry epoch accuracy 0.809
+
+## avg(team, YASA)
+epoch accuracy 0.811 (per night median 0.820)
+metric  bias(corr)  errSD  withinSD  C1        coverage  95% CI        C3     half-width  label
+TST        -0.1     31.7    53.4    pass        92%     [86%, 95%]   pass     47.8      reliable
+SE         -0.0      5.3     9.9    pass        91%     [85%, 94%]   pass      7.9      reliable
+SOL        -0.0     14.4    22.4                90%     [84%, 94%]   pass     13.7      not_eligible
+WASO       +0.1     42.2    93.9                90%     [84%, 93%]   pass     48.7      not_eligible
+REM        -0.0      6.1     6.0                91%     [85%, 94%]   pass      7.8      caution
+N3         -0.0      4.4     4.8                90%     [84%, 94%]   pass      7.1      caution
+C2 WASO bias: uncorrected +8.8 -> corrected +0.1 min (pass)
+C4 TST: 93% of nights within the within-person SD
+C4 SE: 94% of nights within the within-person SD
+C5 drug test (22 pairs): metric  change bias  [C5a]  threshold  meaningful  caught  false  -> individual change
+   TST       +6.9      pass      71.4      3          2       0    not validated   group +21.5 [+5.0, +38.0]
+   SE        +1.7      pass      11.7      1          1       1    not validated   group +4.6 [+1.5, +7.8]
+   SOL       +0.6                39.7      1          0       0    not validated   group -0.7 [-5.8, +4.3]
+   WASO      -9.2                96.2      1          1       0    not validated   group -22.0 [-35.6, -8.3]
+   REM       -0.0                15.2      5          0       0    not validated   group -0.1 [-1.6, +1.4]
+   N3        -1.7                 9.0      9          1       0    not validated   group -2.0 [-3.7, -0.4]
+telemetry epoch accuracy 0.815
+
+## team + night normalisation
+epoch accuracy 0.815 (per night median 0.822)
+metric  bias(corr)  errSD  withinSD  C1        coverage  95% CI        C3     half-width  label
+TST        -0.0     29.6    53.4    pass        90%     [84%, 93%]   pass     45.1      reliable
+SE         -0.0      5.0     9.9    pass        90%     [84%, 94%]   pass      7.2      reliable
+SOL        -0.1     15.7    22.4                91%     [85%, 94%]   pass     15.0      not_eligible
+WASO       +0.2     29.1    93.9                90%     [84%, 94%]   pass     38.4      not_eligible
+REM        -0.0      5.9     6.0                90%     [84%, 94%]   pass      7.7      caution
+N3         -0.0      4.3     4.8                90%     [84%, 94%]   pass      7.5      caution
+C2 WASO bias: uncorrected +5.4 -> corrected +0.2 min (pass)
+C4 TST: 91% of nights within the within-person SD
+C4 SE: 93% of nights within the within-person SD
+C5 drug test (22 pairs): metric  change bias  [C5a]  threshold  meaningful  caught  false  -> individual change
+   TST      +10.8      FAIL      70.8      3          2       1    not validated   group +25.4 [+9.3, +41.4]
+   SE        +2.4      FAIL      11.3      1          1       1    not validated   group +5.3 [+2.4, +8.3]
+   SOL       +1.5                43.4      1          0       0    not validated   group +0.2 [-2.9, +3.4]
+   WASO     -17.3                69.8      1          1       2    not validated   group -30.1 [-45.5, -14.7]
+   REM       -1.4                15.4      5          0       0    not validated   group -1.5 [-2.8, -0.2]
+   N3        -1.1                 9.9      9          1       0    not validated   group -1.5 [-3.5, +0.6]
+telemetry epoch accuracy 0.732
+
+## avg(normalised team, YASA)
+epoch accuracy 0.813 (per night median 0.820)
+metric  bias(corr)  errSD  withinSD  C1        coverage  95% CI        C3     half-width  label
+TST        -0.1     29.8    53.4    pass        90%     [84%, 94%]   pass     44.5      reliable
+SE         -0.0      5.0     9.9    pass        91%     [85%, 94%]   pass      7.6      reliable
+SOL        -0.0     14.3    22.4                91%     [85%, 94%]   pass     13.4      not_eligible
+WASO       +0.2     42.6    93.9                90%     [84%, 94%]   pass     46.6      not_eligible
+REM        -0.0      5.7     6.0                90%     [84%, 94%]   pass      7.7      caution
+N3         -0.0      4.5     4.8                90%     [84%, 94%]   pass      7.6      caution
+C2 WASO bias: uncorrected +7.7 -> corrected +0.2 min (pass)
+C4 TST: 93% of nights within the within-person SD
+C4 SE: 95% of nights within the within-person SD
+C5 drug test (22 pairs): metric  change bias  [C5a]  threshold  meaningful  caught  false  -> individual change
+   TST       +8.2      pass      71.1      3          2       0    not validated   group +22.8 [+6.3, +39.3]
+   SE        +1.9      pass      11.8      1          1       1    not validated   group +4.9 [+1.8, +8.0]
+   SOL       +0.0                37.4      1          0       0    not validated   group -1.3 [-6.4, +3.9]
+   WASO     -10.1               100.5      1          1       0    not validated   group -22.9 [-36.1, -9.6]
+   REM       -0.4                14.6      5          0       0    not validated   group -0.5 [-2.1, +1.1]
+   N3        -1.7                 9.4      9          1       0    not validated   group -2.0 [-3.8, -0.3]
+telemetry epoch accuracy 0.815
+
