@@ -30,6 +30,12 @@ Hızlı kontrol (Sleep-EDF verisi gerekiyor):
 ## 4. Açık işler (sızma kontrolünden)
 > 8 Aralık 2026 denetimi ve v3 protokolü: `docs/rules/protokol_v3.md` (S1–S4, dev verisi = Sleep-EDF + UCDDB + DOD-H, onay = DOD-O).
 
+**v3 sıradaki adımlar (indirmeler bitince):**
+1. Sleep-EDF özelliklerini tüm kayıt için yeniden çıkar; pencere = lights-off → tahmin edilen son uyku + 30 dk (S1, S2).
+2. Mevcut v2.1'in dürüst Sleep-EDF sayılarını bu pencereyle ve kişi dışarıda bırakılmış kapsamla hesapla (S3). Bu, v3 için taban çizgisi.
+3. Sleep-EDF + UCDDB + DOD-H ile iç içe çapraz doğrulamalı v3 geliştirmesi (S4).
+4. v3'ü dondur, DOD-O test planını onayla, sonra DOD-O'yu indir ve bir kez puanla.
+
 1. **Sleep-EDF'i ürünün penceresiyle yeniden değerlendir.** Şu an pencerenin sonu uzmanın son uyku epoch'una göre belirleniyor; ürün ise modelin tahminini kullanıyor. Özellikler tüm gece için yeniden çıkarılmalı.
 2. **v2.1'in Sleep-EDF kapsamını kişi dışarıda bırakılarak hesapla.** Şu anki %91 aynı gecelerde ölçüldü.
 3. **v2.1'i ve zor gece göstergesini dondur, DOD-O'da tek seferde temiz test et.** DOD-O: aynı Zenodo kaydı (`dodo.zip`, 36 GB), 55 apneli hasta, her gece 5 uzman. Henüz hiç bakılmadı.
