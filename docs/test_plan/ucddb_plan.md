@@ -1,6 +1,6 @@
-# UCDDB test planı: TASLAK (Esma onaylayınca adı `ucddb_plan.md` olacak)
+# UCDDB test planı (onaylandı, 8 Aralık 2026)
 
-> Bu dosyanın adı `ucddb_plan.md` olana kadar `src/ucddb_run.py score` çalışmaz. Kararlar onaydan sonra değiştirilmez. Puanlama **tek sefer** yapılır ve sonuç ne çıkarsa raporlanır.
+> Kararlar onaydan sonra değiştirilmez. Puanlama **tek sefer** yapılır ve sonuç ne çıkarsa raporlanır.
 
 **Veri:** St. Vincent's University Hospital / UCD uyku apnesi veri seti (S18). 25 gece, apne şüphesi olan yetişkinler, tek hastane.
 
@@ -35,4 +35,4 @@
 .venv/bin/python src/ucddb_run.py score --eeg C3A2 --eog Lefteye-RightEye --rescale   # onaydan sonra, bir kez
 ```
 
-**Onay:** Ad soyad / tarih: ____________________
+**Onay:** Erin Su Öz, Esma Sultan Doğan'ın onayıyla, 8 Aralık 2026. Taslaktaki bütün öneriler değiştirilmeden kabul edildi.

@@ -1,6 +1,6 @@
-# DOD-H test planı: TASLAK (Esma onaylayınca adı `dod_plan.md` olacak)
+# DOD-H test planı (onaylandı, 8 Aralık 2026)
 
-> Bu dosyanın adı `dod_plan.md` olana kadar `src/dod_run.py score` çalışmaz. Puanlama tek sefer yapılır.
+> Kararlar onaydan sonra değiştirilmez. DOD, 25 kaydın hepsi indikten sonra puanlanır. Puanlama tek sefer yapılır.
 
 **Veri:** Dreem Open Datasets, DOD-H (Guillot et al., 2020; Zenodo 15900394; MIT lisansı). 25 sağlıklı yetişkin. **Her gece 5 uzman** tarafından ayrı ayrı puanlanmış.
 
@@ -39,4 +39,4 @@
 .venv/bin/python src/dod_run.py score --eeg C3_M2 --eog EOG1-EOG2   # onaydan sonra, bir kez
 ```
 
-**Onay:** Ad soyad / tarih: ____________________
+**Onay:** Erin Su Öz, Esma Sultan Doğan'ın onayıyla, 8 Aralık 2026. Taslaktaki bütün öneriler değiştirilmeden kabul edildi.
