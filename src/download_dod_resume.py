@@ -58,6 +58,7 @@ def fetch(info):
 
 
 def main():
+    OUT.mkdir(parents=True, exist_ok=True)
     with RemoteZip(URL) as z:
         infos = [i for i in z.infolist() if i.filename.endswith(".h5") and not Path(i.filename).name.startswith("._")]
     todo = [i for i in infos if not (OUT / Path(i.filename).name).exists()]
