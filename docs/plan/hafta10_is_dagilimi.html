@@ -1,0 +1,124 @@
+<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><title>Sleep Report Card – 10. Hafta İş Dağılımı</title>
+<style>
+@page{size:A4;margin:16mm 15mm}
+body{font-family:-apple-system,"Helvetica Neue",Arial,sans-serif;font-size:10.3pt;line-height:1.45;color:#1d1d1f}
+h1{font-size:18pt;margin:0 0 2px}
+.sub{color:#555;margin:0 0 14px}
+h2{font-size:13pt;margin:18px 0 6px;padding-bottom:3px;border-bottom:2px solid #2b5c8a;color:#2b5c8a}
+h3{font-size:11pt;margin:12px 0 4px}
+table{border-collapse:collapse;width:100%;margin:6px 0 10px;page-break-inside:auto}
+th,td{border:1px solid #c9ced6;padding:5px 7px;vertical-align:top;text-align:left}
+th{background:#eaf0f6}
+tr{page-break-inside:avoid}
+.box{page-break-inside:avoid;background:#f5f7fa;border-left:4px solid #2b5c8a;padding:7px 10px;margin:8px 0}
+.warn{border-left-color:#b26a00;background:#fff7ea}
+code{font-family:Menlo,monospace;font-size:8.8pt;background:#eef1f4;padding:0 3px;border-radius:3px}
+.person{page-break-inside:avoid;margin-bottom:6px}
+ul{margin:3px 0 6px 18px;padding:0} li{margin:2px 0}
+.small{font-size:9pt;color:#555}
+</style></head><body>
+
+<h1>Sleep Report Card: 10. Hafta İş Dağılımı</h1>
+<p class="sub">Team01 · 8–10 Aralık 2026 (Salı–Perşembe) · Kaynak: teslim edilen proposal, Bölüm 6–7 (iş planı ve Gantt)</p>
+
+<div class="box"><b>Bu üç günün hedefi (10. hafta kapısı):</b> Bir EDF gecesi verildiğinde çekirdek kütüphanenin güven etiketli bir JSON rapor üretmesi ve stager'ın (evre tahmin eden model) seçilmiş olması. Bunun yanında hipotez listesi, metrik tanımları ve etiket metinleri repoda olmalı; kullanılabilirlik oturumu için onay e-postası hocaya gitmiş olmalı.</div>
+
+<h2>1. Hatırlatma: ne yapıyoruz?</h2>
+<p>Ürün, otomatik uyku puanlamasının ürettiği gecelik metriklerin (TST, SE, SOL, WASO, REM %, N3 %) yanına <b>ne kadar güvenilebileceğini</b> yazan bir yazılım. Her metrik için üç şey gösteriyoruz:</p>
+<ul>
+<li><b>%90 aralık:</b> Metrik başına tek bir genişlik var. Yarı genişlikler: TST ±48 dk, SE ±8,7, SOL ±17 dk, WASO ±53 dk, REM ±8,1, N3 ±7,6.</li>
+<li><b>Etiket:</b> Yarı genişlik kişinin bir geceden diğerine doğal değişiminden (kişi içi SD) küçükse "reliable", büyükse "interpret with caution". SD ortalamadan büyükse metrik "not eligible" sayılır. Sonuç: TST ve SE reliable; REM ve N3 caution; SOL ve WASO not eligible.</li>
+<li><b>İki gece karşılaştırması:</b> Değişim yalnızca eşiği aşarsa raporlanır (TST 70 dk, SE 11 puan). Bir metrik C5'i geçemediyse ekranda "Individual change interpretation has not been validated for this metric" yazar ve onun yerine 22 kişilik pilot grubun referans sonucu gösterilir.</li>
+</ul>
+<p>Bütün eşikler 2 Aralık'ta donduruldu. Kaynakları: proposal Bölüm 3 ve repodaki <code>rules-2026-12-02</code> etiketi. <b>Bu sayılar değiştirilmeyecek;</b> bu hafta yalnızca onları kullanan yazılımı ve belgeleri hazırlıyoruz.</p>
+
+<h2>2. Üç günün özeti</h2>
+<table>
+<tr><th style="width:13%">Kişi</th><th>Salı 8 Ara</th><th>Çarşamba 9 Ara</th><th>Perşembe 10 Ara</th></tr>
+<tr><td><b>Erin</b><br><span class="small">SE, kütüphane</span></td><td>Stager arayüzü; kodu pakete taşıma</td><td>Dondurulmuş eşikler tek dosyada; EDF → JSON uçtan uca</td><td>YASA denemesi ve süre ölçümü (stretch)</td></tr>
+<tr><td><b>Ömer</b><br><span class="small">SE, koordinatör</span></td><td>Repo yapısı, pytest; JSON şeması taslağı (Erin'le)</td><td>Metrik birim testleri; Streamlit iskeleti</td><td>Entegrasyon testi; kapı kontrolü</td></tr>
+<tr><td><b>Esma</b><br><span class="small">IE</span></td><td>Dondurulmuş kural sayfası</td><td>Nested LOPO test planı; sonuç tablosu şablonları; UCDDB planı</td><td>Gantt ve risk kaydı güncellemesi; 11. hafta görev listesi</td></tr>
+<tr><td><b>Meva</b><br><span class="small">BME</span></td><td>Metrik tanım sayfası (AASM, R&amp;K eşlemesi)</td><td>Etiket metinleri; ifade kontrol listesi</td><td>Hocaya onay e-postası; kullanılabilirlik protokolü taslağı</td></tr>
+<tr><td><b>Atakan</b><br><span class="small">MBG</span></td><td>Temazepam hipotez listesi taslağı</td><td>Listeyi Meva'yla son haline getirme</td><td>Uyku biyolojisi bilgi sayfası taslağı</td></tr>
+</table>
+
+<div class="box warn"><b>Bağımlılıklar (geciken işi zincirleme geciktirir):</b>
+<ul>
+<li><b>JSON şeması Salı akşamı netleşmeli.</b> Ömer'in testleri ve arayüzü, Meva'nın etiket metinlerinin nereye yazılacağı bu şemaya bağlı.</li>
+<li><b>Hipotez listesi Çarşamba akşamı bitmeli.</b> 11. haftadaki ilaç stres testi (C5) hangi metrikleri test edeceğini bu listeden alıyor. Liste testten <i>önce</i> yazılmış olmalı.</li>
+<li><b>Onay e-postası Perşembe gitmeli.</b> Hoca onay vermeden kullanılabilirlik oturumu (C6, 12. hafta) yapılamaz, gönüllü de toplanamaz.</li>
+</ul></div>
+
+<h2>3. Kişi kişi ayrıntılar</h2>
+
+<div class="person"><h3>Erin: güven katmanı kütüphanesi</h3>
+<ul>
+<li><b>Salı:</b> Stager arayüzünü tanımlamak. Girdi bir EDF kaydı (Fpz-Cz EEG + yatay EOG), çıktı her 30 saniyelik epoch için beş evrenin (W, N1, N2, N3, REM) olasılıkları. Böylece güven katmanı hangi modelin kullanıldığını bilmek zorunda kalmaz; YASA da aynı arayüzle takılabilir. Pilot kod (<code>src/labels.py</code>, <code>src/reliability.py</code>, <code>src/nights.py</code>) şu modüllere ayrılacak: <code>metrics</code>, <code>correction</code>, <code>ranges</code>, <code>labels</code>, <code>compare</code>.</li>
+<li><b>Çarşamba:</b> Bütün dondurulmuş sayılar tek bir sabitler dosyasına yazılacak. Kodun başka hiçbir yerinde sayı geçmeyecek, böylece Esma'nın kural sayfasıyla bire bir karşılaştırılabilecek. Kendi LightGBM modelimizle bir EDF gecesinden JSON rapor üretilecek.</li>
+<li><b>Perşembe (stretch):</b> YASA'yı Sleep-EDF'te çalıştırıp her gecenin işlem süresini ölçmek (C7: gece başına en fazla 60 sn). Bu iş Perşembe'ye yetişmezse haftanın geri kalanında biter; kapıyı engellemez. O durumda stager olarak kendi modelimiz kalır.</li>
+<li><b>Tamam sayılır:</b> <code>python -m sleeprc report gece.edf</code> bir JSON dosyası üretiyor.</li>
+</ul></div>
+
+<div class="person"><h3>Ömer: paketleme, testler, koordinasyon</h3>
+<ul>
+<li><b>Salı:</b> Repoya <code>pyproject.toml</code>, <code>tests/</code> klasörü ve pytest kurulumu. Erin'le birlikte JSON rapor şemasının taslağı. Şemada en az şunlar olmalı: şema sürümü, kural sürümü (<code>rules-2026-12-02</code>), stager adı ve her metrik için değer, aralık alt/üst sınırı, etiket ve açıklama metni. İki gece karşılaştırmasında da değişim, eşik, "validated" bilgisi ve gerekiyorsa grup referansı.</li>
+<li><b>Çarşamba:</b> Metrik birim testleri. Elle hazırlanmış 10–20 epoch'luk bir hipnogramdan TST, SE, SOL ve WASO'nun elle hesaplanan değerlerle aynı çıktığını kontrol et. Yalnızca örnek bir JSON dosyasını okuyup ekranda gösteren boş bir Streamlit sayfası.</li>
+<li><b>Perşembe:</b> Gerçek bir EDF gecesiyle uçtan uca entegrasyon testi. Akşam ekiple kapı kontrolünü yap (Bölüm 5) ve sonucu gruba yaz.</li>
+<li><b>Tamam sayılır:</b> <code>pytest</code> temiz geçiyor; örnek JSON Streamlit'te görünüyor.</li>
+</ul></div>
+
+<div class="person"><h3>Esma: kurallar, test planı, takvim</h3>
+<ul>
+<li><b>Salı: dondurulmuş kural sayfası.</b> Proposal Bölüm 3'teki bütün eşikler tek sayfada ve tablo halinde. Sayfada bulunacaklar: altı metriğin yarı genişlikleri; kişi içi SD'ler (TST 53,4; SE 9,9; SOL 22,4; WASO 93,9; REM 6,0; N3 4,8); etiket kuralı ve uygunluk koşulu; değişim eşikleri (TST 70 dk, SE 11 puan); C5 koşulları (en az 5 anlamlı değişim, en az %50'si yakalanmış, en fazla 2 yanlış rapor); C1–C8'in eşikleri. Bu sayfa ileride Erin'in sabitler dosyasıyla karşılaştırılacak.</li>
+<li><b>Çarşamba: test planı.</b> Nested LOPO doğrulamasında her kişi bir kez dışarıda bırakılır ve eşikler yalnızca kalan kişilerden hesaplanır. Planda hangi kriterin (C1–C5, C7) nasıl hesaplanacağı ve hangi sonucun "geçti" sayılacağı yazmalı. Her kriter için güven aralıklı boş sonuç tabloları hazırla. UCDDB koşusunun planı da yazılmalı: tek koşu, Sleep-EDF eşikleri değiştirilmeden uygulanacak, 25 gece için yaklaşık ±12 puanlık güven aralığı not edilecek.</li>
+<li><b>Perşembe:</b> Bu haftanın gerçek durumuna göre Gantt ve risk kaydını güncelle. 11. hafta için kimin ne yapacağını içeren bir liste çıkar.</li>
+<li><b>Tamam sayılır:</b> Kural sayfası, test planı ve tablo şablonları repoda.</li>
+</ul></div>
+
+<div class="person"><h3>Meva: tanımlar, metinler, kullanılabilirlik</h3>
+<ul>
+<li><b>Salı: metrik tanım sayfası.</b> Altı metriğin AASM tanımları (formülüyle; örneğin SE = TST / yatakta geçen süre). Sleep-EDF eski R&amp;K kurallarıyla puanlandığı için eşleme de gerekiyor: S1 → N1, S2 → N2, S3 + S4 → N3, REM → REM. "Movement time" ve "?" epoch'larının nasıl ele alınacağı da yazılmalı.</li>
+<li><b>Çarşamba:</b> Ekranda görünecek etiket metinleri. Örneğin: "reliable: error range ±48 min is smaller than typical night-to-night change ±53 min" ve "Individual change interpretation has not been validated for this metric". Bir de ifade kontrol listesi: hiçbir metin teşhis ya da hastalık iddiası içermemeli (S14 genel sağlıklı yaşam koşulları, S16 AB yaşam tarzı istisnası; C8).</li>
+<li><b>Perşembe:</b> Hocaya kısa bir onay e-postası. İçinde ne yapacağımız (sınıf arkadaşlarıyla 3 dakikalık rapor okuma testi), hiçbir kişisel veya sağlık verisi toplanmadığı ve hangi onayın gerektiği sorusu olmalı. Kullanılabilirlik protokolünün taslağı: 10 gönüllü, talimat verilmeden, en fazla 3 dakika; başarı ölçütü 10 kişiden en az 8'inin etiketleri doğru anlaması (C6).</li>
+<li><b>Tamam sayılır:</b> Tanım sayfası, etiket metinleri ve kontrol listesi repoda; e-posta gönderilmiş.</li>
+</ul></div>
+
+<div class="person"><h3>Atakan: ilaç hipotezleri, biyoloji</h3>
+<ul>
+<li><b>Salı: temazepam hipotez listesi.</b> Benzodiazepin farmakolojisine göre her metrik için beklenen etki: değişmeli mi, hangi yöne, kabaca ne büyüklükte? Örneğin TST ve SE artmalı, SOL kısalmalı, N3 ve REM azalabilir. Değişmemesi beklenen metrikler de yazılmalı. Her madde için en az bir kaynak gösterilmeli. Pilot sonuçlarını önceden gördüğümüzü listenin başına açıkça not et.</li>
+<li><b>Çarşamba:</b> Listeyi Meva'yla birlikte gözden geçirip son haline getirin. Hangi metriklerin C5'te test edileceği ve hangi metrikler için bireysel değişim raporlanabileceği bu listeye göre belirlenecek.</li>
+<li><b>Perşembe:</b> Uygulamada gösterilecek kısa bir uyku biyolojisi bilgi sayfasının taslağı: uyku evreleri nedir, metrikler ne anlama gelir. 12. haftadaki hata modu analizi (yaşa bağlı yavaş dalga zayıflaması, apne kaynaklı bölünme) için şimdiden kaynak toplamaya başlanabilir.</li>
+<li><b>Tamam sayılır:</b> Hipotez listesi repoda ve son halinde.</li>
+</ul></div>
+
+<h2>4. Dosyalar repoda nereye konacak?</h2>
+<table>
+<tr><th>Dosya</th><th>Konum</th><th>Sorumlu</th></tr>
+<tr><td>Güven katmanı kütüphanesi</td><td><code>sleeprc/</code></td><td>Erin</td></tr>
+<tr><td>Testler, Streamlit arayüzü</td><td><code>tests/</code>, <code>app/</code></td><td>Ömer</td></tr>
+<tr><td>Dondurulmuş kural sayfası, test planı, Gantt/risk</td><td><code>docs/rules/</code>, <code>docs/test_plan/</code></td><td>Esma</td></tr>
+<tr><td>Metrik tanımları, etiket metinleri, kontrol listesi, protokol</td><td><code>docs/definitions/</code>, <code>docs/wording/</code>, <code>docs/usability/</code></td><td>Meva</td></tr>
+<tr><td>Hipotez listesi, bilgi sayfası</td><td><code>docs/hypotheses/</code>, <code>docs/info_page/</code></td><td>Atakan</td></tr>
+<tr><td>Teslim edilen proposal ve Assignment 2</td><td><code>docs/submitted/</code></td><td>(hazır)</td></tr>
+</table>
+<p>Belgeler Markdown (<code>.md</code>) ya da Word olarak yüklenebilir. Git kullanmayanlar dosyayı GitHub sitesinden "Add file → Upload files" ile doğru klasöre yükleyebilir. <b>Veri dosyalarını (EDF, büyük CSV'ler) repoya koymayın;</b> veri yerel olarak indiriliyor.</p>
+
+<h2>5. Perşembe akşamı kapı kontrolü</h2>
+<table>
+<tr><th style="width:6%">✓</th><th>Madde</th><th style="width:16%">Sorumlu</th></tr>
+<tr><td>☐</td><td>Tek bir EDF gecesi verildiğinde JSON rapor üretiliyor</td><td>Erin, Ömer</td></tr>
+<tr><td>☐</td><td>Stager seçildi (YASA testi bitmediyse kendi modelimiz)</td><td>Erin</td></tr>
+<tr><td>☐</td><td>Metrik birim testleri ve entegrasyon testi geçiyor</td><td>Ömer</td></tr>
+<tr><td>☐</td><td>Dondurulmuş kural sayfası ve test planı repoda</td><td>Esma</td></tr>
+<tr><td>☐</td><td>Metrik tanımları ve etiket metinleri repoda</td><td>Meva</td></tr>
+<tr><td>☐</td><td>Hipotez listesi son halinde ve repoda</td><td>Atakan</td></tr>
+<tr><td>☐</td><td>Onay e-postası hocaya gönderildi</td><td>Meva</td></tr>
+</table>
+
+<h2>6. Çalışma düzeni</h2>
+<ul>
+<li><b>Her akşam kısa bir yazılı durum mesajı</b> (WhatsApp grubuna): bugün ne bitti, yarın ne yapılacak, nerede takıldın? Takılan biri beklemeden yazsın.</li>
+<li>Yetişmeyecek bir iş varsa <b>Ömer'e önceden</b> söyleyin; koordinasyon ve takvim değişikliği onda ve Esma'da.</li>
+<li><b>Repo erişimi:</b> GitHub kullanıcı adınızı Erin'e gönderin, sizi repoya eklesin. Hesabı olmayan github.com'da ücretsiz hesap açabilir.</li>
+</ul>
+</body></html>

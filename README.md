@@ -1,5 +1,7 @@
 # Sleep Report Card – pilot analysis
 
+> Ekip belgeleri, teslim edilen ödevler ve haftalık iş planı: [docs/README.md](docs/README.md)
+
 ## Canonical analysis (read this first, 2 December 2026)
 This is the analysis behind the team's revised proposal and Assignment 2. Everything
 below the line "Superseded" is kept only for history; its numbers come from earlier,
