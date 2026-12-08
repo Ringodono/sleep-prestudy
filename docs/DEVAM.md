@@ -40,6 +40,8 @@ Hızlı kontrol (Sleep-EDF verisi gerekiyor):
 
 **Adım 3a, pencere sonu kuralı (`src/v3_window.py`, `results/v3_window.txt`), tamam:** İç içe seçim 10 dış katmanın 9'unda ve tüm kişilerde **full/last** seçti: pencere bulucu tüm geceyle (gündüz uyanıklık dahil) eğitilir, kural aynı (son tahmin edilen uyku + 30 dk). Sleep-EDF dış döngü: pencere sonu sapması 97 → 47 dk; TST SD 48,5 → 45,5, MAE 30,1 → 27,9; WASO sapma/SD +49/101 → +30/76, WASO kapsamı %76 → %85 (C3 geçiyor). Bedeli: 7 gece 30 dk'dan fazla erken kesiliyor (önce 1). UCDDB ve DOD-H'de kayıt ışıklar açılınca bitiyor, pencere iki kuralda da kayıt sonu; bu setler pencere kuralını test etmiyor (değişiklik yok). Kalan: 17 Sleep-EDF gecesinde hâlâ 3 saatten fazla kayma; TST'nin kişi dışarıda bırakılmış yarı genişliği 62 dk (dondurulan 51,3).
 
+**Adım 3b, evre modeli (`src/v3_stager.py`, `results/v3_stager.txt`), tamam:** 15 aday (eğitim verisi × YASA ağırlığı), iç içe CV, üç veri seti. Çok merkezli eğitim hiçbir katmanda seçilmedi. İç seçim 10 katmanın 8'inde "sedf, YASA ağırlığı 0,25" seçti. Dış döngüde v2.1'i geçmedi: seçim ölçütü 0,374 (v2.1: 0,371). Sleep-EDF'te biraz daha iyi (TST MAE 25,9 / 27,9), UCDDB ve DOD-H'de biraz daha kötü (DOD TST SD 17,5 / 14,6). Sonuç: evre modeli v2.1 olarak kalır (Sleep-EDF, ağırlık 0,5).
+
 Yeniden çalıştırmak için (PowerShell, Windows'ta OpenBLAS çökmesine karşı tek iş parçacığı):
 ```
 $env:OPENBLAS_NUM_THREADS='1'; $env:MKL_NUM_THREADS='1'; $env:THREADS='2'

@@ -1,0 +1,58 @@
+v3 step 3b: stager by nested CV over Sleep-EDF + UCDDB + DOD-H (docs/rules/protokol_v3.md)
+Window: step 3a rule. Outer: person-wise 10 folds over all three datasets; UCDDB/DOD-H exploratory (seen before).
+Choice per outer fold: 0:sedf w=0.25, 1:sedf w=0.25, 2:sedf w=0.5, 3:sedf w=0.25, 4:sedf w=0.25, 5:sedf w=0.25, 6:sedf w=0.5, 7:sedf w=0.25, 8:sedf w=0.25, 9:sedf w=0.25
+Final choice (all people): sedf w=0.25
+Inner scores, all people: sedf w=0.25 0.337, sedf w=0.5 0.343, sedf w=0 0.356, sedf w=0.75 0.365, multi_prop w=0.25 0.368, multi_prop w=0.5 0.369, multi_eq w=0.5 0.379, multi_prop w=0 0.379, multi_eq w=0.25 0.380, multi_prop w=0.75 0.381, multi_eq w=0.75 0.386, multi_eq w=0 0.392, sedf w=1 0.403, multi_eq w=1 0.403, multi_prop w=1 0.403
+
+Normalised score (selection criterion) on the OUTER nights:
+  v2.1  0.371
+  v3    0.374
+
+## sleepedf / v2.1: 153 nights, epoch accuracy 0.816
+  TST   bias   -4.1  SD   45.5  MAE   27.9  pass  LOPO hw   62.3 cov  90%  C4 87%
+  SE    bias   -1.6  SD    6.6  MAE    4.7  pass  LOPO hw    9.4 cov  90%  C4 91%
+  SOL   bias   +2.4  SD   14.0  MAE    6.3        LOPO hw   16.0 cov  90%  
+  WASO  bias  +30.3  SD   75.8  MAE   40.4        LOPO hw  103.2 cov  90%  
+  REM   bias   +0.1  SD    5.6  MAE    3.7        LOPO hw    8.7 cov  90%  
+  N3    bias   +3.2  SD    4.7  MAE    4.4        LOPO hw    8.9 cov  91%  
+
+## sleepedf / v3: 153 nights, epoch accuracy 0.821
+  TST   bias   +0.6  SD   43.9  MAE   25.9  pass  LOPO hw   58.9 cov  90%  C4 88%
+  SE    bias   -0.7  SD    6.2  MAE    4.2  pass  LOPO hw    8.5 cov  90%  C4 94%
+  SOL   bias   -0.7  SD   16.2  MAE    6.4        LOPO hw   15.8 cov  90%  
+  WASO  bias  +33.4  SD   80.6  MAE   42.0        LOPO hw  100.2 cov  90%  
+  REM   bias   -0.1  SD    5.7  MAE    3.6        LOPO hw    8.1 cov  90%  
+  N3    bias   +1.8  SD    4.4  MAE    3.6        LOPO hw    7.8 cov  90%  
+
+## ucddb / v2.1: 25 nights, epoch accuracy 0.736
+  TST   bias   +0.2  SD   23.3  MAE   18.6  pass  LOPO hw   43.0 cov  92%  C4 96%
+  SE    bias   +0.1  SD    5.6  MAE    4.5  pass  LOPO hw   10.2 cov  92%  C4 92%
+  SOL   bias   +6.1  SD   29.0  MAE   12.8        LOPO hw   55.7 cov  92%  
+  WASO  bias   +2.8  SD   22.2  MAE   17.4        LOPO hw   34.4 cov  92%  
+  REM   bias   +1.2  SD    4.6  MAE    3.7        LOPO hw    8.9 cov  92%  
+  N3    bias   -6.8  SD    4.9  MAE    6.8        LOPO hw   13.9 cov  92%  
+
+## ucddb / v3: 25 nights, epoch accuracy 0.710
+  TST   bias   +2.5  SD   24.7  MAE   19.3  pass  LOPO hw   50.6 cov  92%  C4 96%
+  SE    bias   +0.7  SD    5.9  MAE    4.7  pass  LOPO hw   11.9 cov  92%  C4 88%
+  SOL   bias   -2.1  SD   32.2  MAE   15.7        LOPO hw   68.5 cov  92%  
+  WASO  bias   +7.2  SD   24.3  MAE   19.6        LOPO hw   51.4 cov  92%  
+  REM   bias   +0.8  SD    4.8  MAE    3.8        LOPO hw    8.7 cov  92%  
+  N3    bias   -8.2  SD    5.8  MAE    8.2        LOPO hw   16.9 cov  92%  
+
+## dod / v2.1: 25 nights, epoch accuracy 0.826
+  TST   bias   +1.1  SD   14.6  MAE   10.7  pass  LOPO hw   31.7 cov  92%  C4 100%
+  SE    bias   +0.3  SD    3.1  MAE    2.2  pass  LOPO hw    6.6 cov  92%  C4 100%
+  SOL   bias   -5.9  SD   14.4  MAE    6.2        LOPO hw   25.1 cov  92%  
+  WASO  bias   +7.1  SD   12.9  MAE   10.5        LOPO hw   32.5 cov  92%  
+  REM   bias   -2.8  SD    3.8  MAE    3.8        LOPO hw    8.9 cov  92%  
+  N3    bias   -0.5  SD    4.3  MAE    3.2        LOPO hw    9.6 cov  92%  
+
+## dod / v3: 25 nights, epoch accuracy 0.802
+  TST   bias   +3.3  SD   17.5  MAE   12.5  pass  LOPO hw   40.0 cov  92%  C4 100%
+  SE    bias   +0.7  SD    3.7  MAE    2.6  pass  LOPO hw    8.4 cov  92%  C4 100%
+  SOL   bias   -7.5  SD   16.4  MAE    7.8        LOPO hw   42.5 cov  92%  
+  WASO  bias   +6.4  SD   13.7  MAE   10.1        LOPO hw   35.9 cov  92%  
+  REM   bias   -3.6  SD    4.8  MAE    4.9        LOPO hw   11.0 cov  92%  
+  N3    bias   -2.3  SD    4.4  MAE    3.8        LOPO hw    9.2 cov  92%  
+
