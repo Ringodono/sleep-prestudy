@@ -38,7 +38,9 @@ Hızlı kontrol (Sleep-EDF verisi gerekiyor):
 
 **Adım 1-2 tamam (`src/v3_baseline.py`, `results/v3_baseline.txt`):** Ürün penceresinde v2.1, Sleep-EDF: TST sapma/SD +2,1/48,5 dk (pilotta −10,4/30,4), WASO +49/101 dk. Pencere sonu 38 gecede uzmanınkinden 3 saatten fazla kayıyor (gündüz yanlış "uyku", S2). Kişi dışarıda bırakılmış %90 yarı genişlik TST 69 dk (dondurulan 51,3; kapsamı %84). v3'te ilk hedef pencere sonu kuralı.
 
-**Adım 3a, pencere sonu kuralı (`src/v3_window.py`), yarıda:** `external` bitti (UCDDB + DOD-H tüm kayıt özellikleri, `data/v3/ext_full/`). `select` başlamıştı, 8 Aralık akşamı durduruldu; sonuç yok. Devam etmek için (PowerShell, Windows'ta OpenBLAS çökmesine karşı tek iş parçacığı):
+**Adım 3a, pencere sonu kuralı (`src/v3_window.py`, `results/v3_window.txt`), tamam:** İç içe seçim 10 dış katmanın 9'unda ve tüm kişilerde **full/last** seçti: pencere bulucu tüm geceyle (gündüz uyanıklık dahil) eğitilir, kural aynı (son tahmin edilen uyku + 30 dk). Sleep-EDF dış döngü: pencere sonu sapması 97 → 47 dk; TST SD 48,5 → 45,5, MAE 30,1 → 27,9; WASO sapma/SD +49/101 → +30/76, WASO kapsamı %76 → %85 (C3 geçiyor). Bedeli: 7 gece 30 dk'dan fazla erken kesiliyor (önce 1). UCDDB ve DOD-H'de kayıt ışıklar açılınca bitiyor, pencere iki kuralda da kayıt sonu; bu setler pencere kuralını test etmiyor (değişiklik yok). Kalan: 17 Sleep-EDF gecesinde hâlâ 3 saatten fazla kayma; TST'nin kişi dışarıda bırakılmış yarı genişliği 62 dk (dondurulan 51,3).
+
+Yeniden çalıştırmak için (PowerShell, Windows'ta OpenBLAS çökmesine karşı tek iş parçacığı):
 ```
 $env:OPENBLAS_NUM_THREADS='1'; $env:MKL_NUM_THREADS='1'; $env:THREADS='2'
 .\.venv\Scripts\python.exe -I -u src\v3_window.py select     # ~1-1,5 saat

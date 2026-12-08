@@ -1,0 +1,58 @@
+v3 step 3a: window-end rule (docs/rules/protokol_v3.md). old = frozen rule (win/last); new = nested selection.
+Sleep-EDF: outer 10 subject-wise folds, rule chosen in inner folds of the training people only.
+UCDDB, DOD-H: exploratory (already seen); rule chosen on all of Sleep-EDF; v2 models as frozen.
+
+Rule chosen per outer fold: 0:full/main 120, 1:full/last, 2:full/last, 3:full/last, 4:full/last, 5:full/last, 6:full/last, 7:full/last, 8:full/last, 9:full/last
+Final rule (all 78 people): full/last
+Inner scores, all people (mean |end error|, min): full/last 36.3, full/main 240 45.6, full/main 90 46.5, full/main 120 46.5, full/main 180 47.0, win/main 90 49.7, win/main 60 51.8, win/main 120 51.9, full/main 60 51.9, win/main 30 61.9, full/main 30 62.5, win/main 180 66.8, win/main 240 74.4, win/last 97.0
+
+## sleepedf / old: 153 nights, quality passed 153; window end - expert end: median +0 min, mean |.| 97 min, > 60 min off on 49, > 180 on 38; too early by > 30 min on 1
+  TST   bias   +2.1  SD   48.5  MAE   30.1  pass  frozen-hw cov  84% [77%,89%]  LOPO hw   69.0 cov  90%  C4 85%
+  SE    bias   -0.6  SD    6.6  MAE    4.6  pass  frozen-hw cov  88% [82%,92%]  LOPO hw    9.2 cov  90%  C4 92%
+  SOL   bias   +1.9  SD   14.1  MAE    6.4        frozen-hw cov  93% [88%,96%]  LOPO hw   16.0 cov  90%  
+  WASO  bias  +49.3  SD  100.5  MAE   57.8        frozen-hw cov  76% [69%,82%]  LOPO hw  184.1 cov  90%  
+  REM   bias   +0.0  SD    5.7  MAE    3.7        frozen-hw cov  88% [82%,92%]  LOPO hw    8.7 cov  90%  
+  N3    bias   +3.0  SD    4.5  MAE    4.2        frozen-hw cov  90% [84%,94%]  LOPO hw    8.7 cov  90%  
+
+## sleepedf / new: 153 nights, quality passed 153; window end - expert end: median +0 min, mean |.| 47 min, > 60 min off on 24, > 180 on 17; too early by > 30 min on 7
+  TST   bias   -4.1  SD   45.5  MAE   27.9  pass  frozen-hw cov  86% [79%,90%]  LOPO hw   62.3 cov  90%  C4 87%
+  SE    bias   -1.6  SD    6.6  MAE    4.7  pass  frozen-hw cov  87% [81%,91%]  LOPO hw    9.4 cov  90%  C4 91%
+  SOL   bias   +2.4  SD   14.0  MAE    6.3        frozen-hw cov  93% [88%,96%]  LOPO hw   16.0 cov  90%  
+  WASO  bias  +30.3  SD   75.8  MAE   40.4        frozen-hw cov  85% [78%,90%]  LOPO hw  103.2 cov  90%  
+  REM   bias   +0.1  SD    5.6  MAE    3.7        frozen-hw cov  88% [82%,92%]  LOPO hw    8.7 cov  90%  
+  N3    bias   +3.2  SD    4.7  MAE    4.4        frozen-hw cov  90% [84%,93%]  LOPO hw    8.9 cov  91%  
+  hard night (frozen thr): flagged 30; TST |err| 49.5 vs 22.6 min
+  conformal 90% half-widths of the new rule on Sleep-EDF (all nights): TST 62.6, SE 9.4, SOL 16.0, WASO 105.9, REM 8.8, N3 9.0
+
+## ucddb / old: 25 nights, quality passed 25; window end - expert end: median +0 min, mean |.| 0 min, > 60 min off on 0, > 180 on 0; too early by > 30 min on 0
+  TST   bias   +0.8  SD   22.6  MAE   18.4  pass  frozen-hw cov 100% [87%,100%]  SEDF hw   51.3 cov 100%  C4 100%
+  SE    bias   +0.3  SD    5.4  MAE    4.4  pass  frozen-hw cov  84% [65%,94%]  SEDF hw    8.1 cov  84%  C4 96%
+  SOL   bias   +6.0  SD   29.4  MAE   12.8        frozen-hw cov  80% [61%,91%]  SEDF hw   17.0 cov  80%  
+  WASO  bias   +2.6  SD   22.7  MAE   17.7        frozen-hw cov  96% [80%,99%]  SEDF hw   47.9 cov  96%  
+  REM   bias   +1.2  SD    4.6  MAE    3.7        frozen-hw cov  88% [70%,96%]  SEDF hw    7.5 cov  88%  
+  N3    bias   -6.7  SD    4.8  MAE    6.7        frozen-hw cov  60% [41%,77%]  SEDF hw    8.7 cov  60%  
+
+## ucddb / new: 25 nights, quality passed 25; window end - expert end: median +0 min, mean |.| 0 min, > 60 min off on 0, > 180 on 0; too early by > 30 min on 0
+  TST   bias   +0.7  SD   22.6  MAE   18.3  pass  frozen-hw cov 100% [87%,100%]  SEDF hw   62.6 cov 100%  C4 100%
+  SE    bias   +0.2  SD    5.4  MAE    4.4  pass  frozen-hw cov  84% [65%,94%]  SEDF hw    9.4 cov  92%  C4 96%
+  SOL   bias   +6.0  SD   29.4  MAE   12.8        frozen-hw cov  80% [61%,91%]  SEDF hw   16.0 cov  76%  
+  WASO  bias   +2.6  SD   22.6  MAE   17.6        frozen-hw cov  96% [80%,99%]  SEDF hw  105.9 cov 100%  
+  REM   bias   +1.2  SD    4.6  MAE    3.7        frozen-hw cov  88% [70%,96%]  SEDF hw    8.8 cov  96%  
+  N3    bias   -6.7  SD    4.8  MAE    6.8        frozen-hw cov  60% [41%,77%]  SEDF hw    9.0 cov  60%  
+
+## dod / old: 25 nights, quality passed 25; window end - expert end: median +0 min, mean |.| 0 min, > 60 min off on 0, > 180 on 0; too early by > 30 min on 0
+  TST   bias   +1.0  SD   14.7  MAE   10.5  pass  frozen-hw cov 100% [87%,100%]  SEDF hw   51.3 cov 100%  C4 100%
+  SE    bias   +0.3  SD    3.1  MAE    2.2  pass  frozen-hw cov 100% [87%,100%]  SEDF hw    8.1 cov 100%  C4 100%
+  SOL   bias   -5.6  SD   14.5  MAE    5.9        frozen-hw cov  92% [75%,98%]  SEDF hw   17.0 cov  92%  
+  WASO  bias   +7.0  SD   12.1  MAE    9.8        frozen-hw cov 100% [87%,100%]  SEDF hw   47.9 cov 100%  
+  REM   bias   -2.8  SD    3.9  MAE    3.9        frozen-hw cov  88% [70%,96%]  SEDF hw    7.5 cov  88%  
+  N3    bias   -0.5  SD    4.3  MAE    3.2        frozen-hw cov  88% [70%,96%]  SEDF hw    8.7 cov  88%  
+
+## dod / new: 25 nights, quality passed 25; window end - expert end: median +0 min, mean |.| 0 min, > 60 min off on 0, > 180 on 0; too early by > 30 min on 0
+  TST   bias   +1.0  SD   14.7  MAE   10.5  pass  frozen-hw cov 100% [87%,100%]  SEDF hw   62.6 cov 100%  C4 100%
+  SE    bias   +0.3  SD    3.1  MAE    2.2  pass  frozen-hw cov 100% [87%,100%]  SEDF hw    9.4 cov 100%  C4 100%
+  SOL   bias   -5.6  SD   14.5  MAE    5.9        frozen-hw cov  92% [75%,98%]  SEDF hw   16.0 cov  92%  
+  WASO  bias   +7.0  SD   12.1  MAE    9.8        frozen-hw cov 100% [87%,100%]  SEDF hw  105.9 cov 100%  
+  REM   bias   -2.8  SD    3.9  MAE    3.9        frozen-hw cov  88% [70%,96%]  SEDF hw    8.8 cov  96%  
+  N3    bias   -0.5  SD    4.3  MAE    3.2        frozen-hw cov  88% [70%,96%]  SEDF hw    9.0 cov  92%  
+
