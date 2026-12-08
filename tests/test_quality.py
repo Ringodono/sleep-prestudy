@@ -9,7 +9,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from sleeprc.edf import Recording, load_recording  # noqa: E402
-from sleeprc.report import night  # noqa: E402
+from sleeprc.report import Profile, night  # noqa: E402
 from sleeprc.stager import LightGBMStager  # noqa: E402
 
 EDF = ROOT / "data/raw/sleep-edfx/sleep-telemetry/ST7082J0-PSG.edf"
@@ -23,7 +23,7 @@ def damaged(fn):
 
 
 def run(rec):
-    return night(rec, STAGER, lights_off=time(23, 20))[0]
+    return night(rec, STAGER, lights_off=time(23, 20), profile=Profile("v1"))[0]
 
 
 def test_clean_night_passes():
