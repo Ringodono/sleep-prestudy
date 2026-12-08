@@ -1,0 +1,19 @@
+UCDDB single run, channels C3A2 + Lefteye-RightEye; criteria as frozen (proposal Section 3; v2: rules_v2.py)
+
+## v1 (rules-2026-12-02): 25 nights scored, 0 withheld by the quality gate
+metric  bias    errSD  withinSD  C1     coverage  95% CI       C3 (80-95%)  C4 (>=85% within SD, reliable only)
+TST      +26.2    31.4    53.4    FAIL     72%     [52%, 86%]  FAIL         72% FAIL
+SE        +2.7     6.9     9.9    FAIL     76%     [57%, 89%]  FAIL         76% FAIL
+SOL      -14.5    19.7    22.4             72%     [52%, 86%]  FAIL         
+WASO      +5.6    29.1    93.9             96%     [80%, 99%]  FAIL         
+REM       +3.7     9.7     6.0             76%     [57%, 89%]  FAIL         
+N3       -12.1     6.0     4.8             24%     [11%, 43%]  FAIL         
+
+## v2 (rules-v2-2026-12-08): 25 nights scored, 0 withheld by the quality gate
+metric  bias    errSD  withinSD  C1     coverage  95% CI       C3 (80-95%)  C4 (>=85% within SD, reliable only)
+TST      +20.4    25.4    53.4    FAIL     76%     [57%, 89%]  FAIL         88% pass
+SE        +2.1     5.9     9.9    FAIL     76%     [57%, 89%]  FAIL         88% pass
+SOL       +0.9    25.2    22.4             80%     [61%, 91%]  pass         
+WASO      -9.8    24.7    93.9             88%     [70%, 96%]  pass         
+REM       +1.4     4.7     6.0             88%     [70%, 96%]  pass         
+N3        -9.6     5.0     4.8             40%     [23%, 59%]  FAIL         
