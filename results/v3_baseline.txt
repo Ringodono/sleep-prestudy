@@ -1,0 +1,28 @@
+v3 baseline: frozen v2.1 method on Sleep-EDF, pilot window vs product window (docs/rules/protokol_v3.md)
+153 nights / 78 people; models retrained per fold on the training people only.
+Quality gate passed: 153/153 (failed nights stay in the tables; product would withhold them)
+
+## Window
+product window length  median 590 min (pilot/expert window 520 min)
+window end minus expert end: median +0.0 min, |shift| > 60 min on 49 nights, > 180 min on 38
+epoch accuracy: pilot window 0.814, product window 0.828
+
+## Errors and frozen criteria (C1: |bias| <= 10 min TST / 2 pts SE and SD < within-person SD;
+##   C3: coverage of the 90% range in 80-95%; C4: >= 85% of nights within the within-person SD, 'reliable' metrics)
+metric  pilot bias/SD     product bias/SD   C1    frozen hw  coverage [95% CI]   C3    LOPO hw  LOPO cov  C4
+TST      -10.4 /  30.4     +2.1 /  48.5   pass     51.3      84% [77%, 89%]  pass    69.0     90%    85%  (reliable)
+SE        -2.2 /   5.2     -0.6 /   6.6   pass      8.1      88% [82%, 92%]  pass     9.2     90%    92%  (reliable)
+SOL       +2.6 /  14.3     +1.9 /  14.1            17.0      93% [88%, 96%]  pass    16.0     90%      (not_eligible)
+WASO      +7.7 /  41.5    +49.3 / 100.5            47.9      76% [69%, 82%]  FAIL   184.1     90%      (not_eligible)
+REM       +0.1 /   5.6     +0.0 /   5.7             7.5      88% [82%, 92%]  pass     8.7     90%      (caution)
+N3        +3.4 /   4.4     +3.0 /   4.5             8.7      90% [84%, 94%]  pass     8.7     90%      (caution)
+
+## Hard-night indicator (frozen threshold 0.6109)
+flagged 23/153 (pilot window: 31/153); TST |error| flagged 57.4 vs other 25.2 min; REM |error| 6.3 vs 3.3
+
+Worst 5 nights by |TST error| (product window):
+  SC4351F0-PSG.edf  TST err +345 min, window 873 min (expert 462), end shift +411 min, quality ok
+  SC4562F0-PSG.edf  TST err +145 min, window 888 min (expert 540), end shift +348 min, quality ok
+  SC4362F0-PSG.edf  TST err +123 min, window 621 min (expert 391), end shift +230 min, quality ok
+  SC4561F0-PSG.edf  TST err -117 min, window 578 min (expert 594), end shift -16 min, quality ok
+  SC4661E0-PSG.edf  TST err -113 min, window 1018 min (expert 1018), end shift +0 min, quality ok
