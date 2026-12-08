@@ -27,8 +27,8 @@ def main(argv=None):
     ap = argparse.ArgumentParser(prog="sleeprc")
     ap.add_argument("--eeg", default="EEG Fpz-Cz")
     ap.add_argument("--eog", default="EOG horizontal")
-    ap.add_argument("--rules", choices=["v1", "v2"], default="v1",
-                    help="v1 = primary frozen rules (2 Dec); v2 = pre-registered candidate (8 Dec), uses its own stager")
+    ap.add_argument("--rules", choices=["v1", "v2"], default="v2",
+                    help="v2 = default since 8 Dec (better than v1 in both external tests); v1 = the 2 Dec rules")
     ap.add_argument("--stager", choices=["team", "yasa"], default="team",
                     help="team = default, calibrated stager; yasa = Week 10 trial stager (uncalibrated)")
     ap.add_argument("--rescale", action="store_true",

@@ -64,9 +64,12 @@ class Profile:
             raise ValueError(version)
 
 
+DEFAULT_RULES = "v2"  # decided 8 Dec 2026 after both external tests (docs/rules/v2_freeze.md)
+
+
 def night(recording, stager, lights_off=None, lights_on=None, profile=None):
     """Run the stager and the trust layer on one recording. Returns (report dict, internals)."""
-    profile = profile or Profile("v1")
+    profile = profile or Profile("v2")
     r, correction = profile.rules, profile.correction
     a = recording.epoch_at(lights_off) if lights_off else 0
     b = recording.epoch_at(lights_on) if lights_on else None
