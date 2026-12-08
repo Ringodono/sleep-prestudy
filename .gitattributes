@@ -1,0 +1,3 @@
+# LightGBM model files store tree sizes in bytes: never convert their line endings
+models/*.txt -text
+models/*.json -text
