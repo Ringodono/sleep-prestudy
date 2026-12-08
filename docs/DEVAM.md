@@ -1,0 +1,38 @@
+# Başka bilgisayarda devam (8 Aralık 2026 itibarıyla)
+
+## 1. Kurulum
+```
+git clone git@github.com:Ringodono/sleep-prestudy.git
+cd sleep-prestudy
+python3.12 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+```
+PDF üretmek için Chromium tabanlı bir tarayıcı (Brave ya da Chrome) gerekiyor. Komut örnekleri için `docs/reports/` altındaki dosyalara bak.
+
+## 2. Veri (repoda yok)
+| Ne | Nereden |
+|---|---|
+| `data/*.pkl`, `data/*.csv`, `data/*.npz`: hesaplanmış ara sonuçlar, 188 MB | Erin'in zip dosyasındaki `data_cache/` klasörünü `sleep-prestudy/data/` içine kopyala. Analiz betiklerinin hepsi bunlarla çalışıyor |
+| `data/raw/sleep-edfx` (8 GB) | `.venv/bin/python src/download.py`. EDF'ten rapor üretmek ve Sleep-EDF'i yeniden değerlendirmek için gerekli |
+| `data/raw/ucddb` (0,8 GB) | PhysioNet: `ucddb` veri seti (S18) |
+| `data/raw/dod/dodh` (22 GB) | `THREADS=8 .venv/bin/python -u src/download_dod_resume.py` (bağlantı koparsa kaldığı yerden devam eder) |
+
+Hızlı kontrol (Sleep-EDF verisi gerekiyor):
+```
+.venv/bin/python scripts/check_against_pilot.py 8   # beklenen: largest difference from the pilot: 0.000
+```
+
+## 3. Durum
+- **Varsayılan ürün v2.1:** v2 stager'ı, gecelik düzeltme yok, zor gece göstergesi var (`docs/rules/v21_default.md`).
+- **Bütün sonuçlar:** `docs/reports/sonuclar_2026-12-08.pdf` ve `results/`.
+- **Dondurma etiketleri:** `rules-2026-12-02`, `rules-v2-2026-12-08`, `plans-approved-2026-12-08`, `site-cal-2026-12-08`, `default-v2-2026-12-08`, `rules-v21-2026-12-08`.
+
+## 4. Açık işler (sızma kontrolünden)
+1. **Sleep-EDF'i ürünün penceresiyle yeniden değerlendir.** Şu an pencerenin sonu uzmanın son uyku epoch'una göre belirleniyor; ürün ise modelin tahminini kullanıyor. Özellikler tüm gece için yeniden çıkarılmalı.
+2. **v2.1'in Sleep-EDF kapsamını kişi dışarıda bırakılarak hesapla.** Şu anki %91 aynı gecelerde ölçüldü.
+3. **v2.1'i ve zor gece göstergesini dondur, DOD-O'da tek seferde temiz test et.** DOD-O: aynı Zenodo kaydı (`dodo.zip`, 36 GB), 55 apneli hasta, her gece 5 uzman. Henüz hiç bakılmadı.
+
+**Ekipten beklenenler:**
+- Esma: orantılı sapma analizi, teslim 11 Aralık (`docs/test_plan/esma_oransal_sapma.md`).
+- Meva: C6 protokolü, `docs/worked_example.md` dosyasındaki sayılarla.
+- Ömer ve Esma repoya henüz eklenmedi.
