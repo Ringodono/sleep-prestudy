@@ -177,4 +177,28 @@ Bölüm 9'da hepsi tek tabloda.</div>
 <tr><td>Erin</td><td>Final raporun analiz bölümü. İstenirse v2'yi varsayılan yapma kararı (dış testlerde her ölçüde v1'den iyi).</td></tr>
 </table>
 <p class="small">Bütün kod, sonuç dosyaları ve dondurma etiketleri repoda: <code>rules-2026-12-02</code>, <code>rules-v2-2026-12-08</code>, <code>plans-approved-2026-12-08</code>, <code>site-cal-2026-12-08</code>.</p>
+<h2>12. Ek analizler (8 Aralık akşamı; hepsi keşifsel)</h2>
+<h3>12.1 Çok merkezli eğitim (U-Sleep'in yaklaşımı)</h3>
+<p>Normalize modeli üç veri setinden ikisiyle eğittik, üçüncüsünde test ettik; veri setleri eşit ağırlıkta tutuldu. Sonuç: <b>kazanç yok.</b> UCDDB'de doğruluk 0,741'den 0,743'e, DOD'de 0,828'den 0,830'a çıktı; fark önemsiz. Sleep-EDF'i dışarıda bırakınca (eğitimde yalnızca 50 gece kalıyor) belirgin biçimde kötüleşti. <span class="small">(<code>results/multisite.txt</code>)</span></p>
+
+<h3>12.2 Kaymanın asıl kaynağı: gecelik düzeltme modeli</h3>
+<p>Aynı tabloda beklenmedik bir şey göründü: v2'nin <b>düzeltilmemiş</b> tahmininin dış testlerdeki TST sapması yalnızca +1 dk. Puanlamada gördüğümüz +14/+20 dakikalık kaymayı stager değil, Sleep-EDF'te eğitilmiş düzeltme modeli üretiyor.</p>
+<table>
+<tr><th>v2</th><th>Sleep-EDF TST bias</th><th>UCDDB TST bias</th><th>DOD TST bias</th><th>C1 (TST, SE): Sleep-EDF / UCDDB / DOD</th></tr>
+<tr><td>Düzeltmeli (şu anki ürün)</td><td class="n">−0,1</td><td class="n">+20,4</td><td class="n">+14,4</td><td>geçti / kaldı / kaldı</td></tr>
+<tr><td>Düzeltmesiz</td><td class="n">−10,4</td><td class="n">+0,8</td><td class="n">+1,0</td><td>kaldı / <b>geçti</b> / <b>geçti</b></td></tr>
+</table>
+<p><b>Yorum:</b> Uç değer dış hastaneler değil, Sleep-EDF'in kendisi. Bu veri 1990'larda eski R&amp;K kurallarıyla ve tek bir teknisyen tarafından puanlanmış. Düzeltme modeli o puanlama alışkanlığını öğreniyor ve yeni hastanelere taşıyor. Bizim kullanıcılarımız güncel AASM kurallarıyla puanlanmış kayıtlarla çalışacağı için düzeltmesiz tahmin daha iyi genelleniyor. Kısıt: düzeltmesiz aralıklar DOD'de fazla geniş (kapsam %100), yani araç olduğundan daha az emin görünüyor. <span class="small">(<code>results/no_correction.txt</code>)</span></p>
+
+<h3>12.3 Uzman belirsizliği (DOD, 5 uzman)</h3>
+<ul>
+<li><b>Uzmanlar da ayrışıyor:</b> Aynı gecenin TST'si için 5 uzmanın verdiği değerler arasındaki fark ortanca 49 dk (SD 18,8 dk). Bizim ±45 dk'lık aralığımız bu ayrışma ile aynı büyüklükte. Epoch'ların yalnızca %59'unda beş uzman da aynı evreyi seçti.</li>
+<li><b>Model, uzmanların ayrıştığı yerde emin değil:</b> Modelin emin olmadığı epoch'larda uzmanlar yalnızca %37 oranında oybirliği yaptı; modelin emin olduğu epoch'larda bu oran %80. Model ile uzman belirsizliği arasındaki ilişki: Spearman ρ = 0,47.</li>
+<li><b>Olasılıklar iyi kalibre:</b> Model bir evreye ortalama %60 olasılık verdiğinde, uzmanların %64'ü o evreyi seçmiş. %81'de %81, %96'da %92. Yani modelin olasılıkları, uzmanların gerçek ayrışmasını iyi yansıtıyor.</li>
+<li><b>Gece düzeyinde güçlü ilişki:</b> Bir gecenin ortalama model belirsizliği, uzmanların o gecedeki ayrışmasıyla güçlü biçimde ilişkili (ρ = 0,77, p &lt; 0,001). Daha önce "güvenilmez gece" işaretini, tek bir teknisyenin puanına göre hataları öngöremediği için bırakmıştık. Ama bu ölçü <b>gecenin uzmanlar için de belirsiz olduğunu</b> yakalıyor. Bu, ürüne eklenebilecek yeni bir bilgi: "bu gece uzmanlar için de zor bir gece".</li>
+</ul>
+<p class="small">(<code>results/dod_human_uncertainty.txt</code>; yöntem: Fiorillo et al. 2022, Bakker et al. 2023)</p>
+
+<h3>12.4 Esma'ya verilen görev</h3>
+<p>Orantılı sapma analizi (regresyon tabanlı Bland–Altman): hata gecenin uzunluğuna bağlı mı? Görev notu: <code>docs/test_plan/esma_oransal_sapma.md</code>; veri: <code>results/per_night_v2.csv</code>; teslim 11 Aralık.</p>
 </body></html>
