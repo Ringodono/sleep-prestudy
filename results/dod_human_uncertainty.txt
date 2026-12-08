@@ -1,0 +1,23 @@
+DOD-H, 25 nights, five scorers; model = v2 stager (uncorrected soft estimate unless stated)
+
+## Night level: spread between the five scorers
+metric  scorer SD (median)  scorer max-min (median)  tool inside scorers' min-max   v2 half-width
+TST         18.8                 49.0                    80%                        ±44.8
+SE           3.8                  9.7                    80%                        ±7.6
+SOL          2.4                  6.0                    92%                        ±13.4
+WASO         9.5                 23.0                    76%                        ±47.0
+REM          3.1                  7.9                    68%                        ±7.8
+N3           4.1                 10.2                    72%                        ±7.7
+
+## Epoch level
+epochs scored by all five: 24568; experts unanimous on 59% of them
+Brier score against the soft expert label: v2 0.172; a single scorer (one-hot) against the other four 0.264
+model entropy vs expert entropy, Spearman rho = 0.47
+model is unsure (entropy above its median): experts unanimous on 37% of those epochs vs 80% when the model is sure
+calibration: model top probability -> share of scorers choosing the model's stage
+   0.0-0.5:    9% of epochs, mean top prob 0.44, mean scorer share 0.46
+   0.5-0.7:   25% of epochs, mean top prob 0.60, mean scorer share 0.64
+   0.7-0.9:   30% of epochs, mean top prob 0.81, mean scorer share 0.81
+   0.9-1.0:   36% of epochs, mean top prob 0.96, mean scorer share 0.92
+
+## Night level uncertainty: mean model entropy vs mean expert entropy over 25 nights: Spearman rho = 0.77 (p = 0.000)

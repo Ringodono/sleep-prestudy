@@ -1,0 +1,8 @@
+Multi-site training, leave-one-dataset-out (exploratory). Uncorrected soft estimates.
+held out   model                    accuracy   TST bias  TST SD   SE bias  SE SD
+sleepedf   v2 (Sleep-EDF only)           0.813     -10.4    30.4     -2.2    5.2
+sleepedf   multi-site (ucddb+dod)        0.759     -24.2    44.4     -5.1    7.6
+ucddb      v2 (Sleep-EDF only)           0.741      +0.8    22.6     +0.3    5.4
+ucddb      multi-site (sleepedf+dod)     0.743      -1.5    23.1     -0.3    5.5
+dod        v2 (Sleep-EDF only)           0.828      +1.0    14.7     +0.3    3.1
+dod        multi-site (sleepedf+ucddb)   0.830      -1.5    15.9     -0.2    3.3
