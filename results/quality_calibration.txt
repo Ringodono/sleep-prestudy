@@ -1,0 +1,6 @@
+Quality gate on 197 Sleep-EDF nights: 197 passed, 0 rejected
+bad-epoch fraction: median 0.000, max 0.117 (limit 0.20)
+window hours: min 5.7
+median epoch SD (µV) EEG 6.0-39.5, EOG 5.4-110.9 (limits 2-300)
+99.9th pct epoch ptp (µV) EEG max 4094, EOG max 6094; absolute max EEG 5871, EOG 6386 (artefact limit: epoch SD > 10 x channel median SD)
+min epoch SD (µV) EEG 0.00, EOG 0.00 (flat limit 0.5)

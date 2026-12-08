@@ -13,6 +13,7 @@ from .correction import Correction
 from .edf import EPOCH
 from .labels import CAUTION, NOT_ELIGIBLE, RELIABLE, label
 from .metrics import NAMES, UNITS, change_estimate, hard, soft, summaries
+from .quality import check as quality_check
 from .ranges import interval
 from . import rules as v1
 from .rules import TRAILING_WAKE_EPOCHS
@@ -77,6 +78,7 @@ def night(recording, stager, lights_off=None, lights_on=None, profile=None):
         P_all = stager.predict_proba(recording)
         a, b = analysis_window(P_all, a, b)
         P = P_all[a:b]
+    quality = quality_check(recording, stager.channels, a, b)
     am, sf, summ = hard(P.argmax(1)), soft(P), summaries(P)
     est = correction.apply(am, sf, summ)
     metrics = {}
@@ -101,15 +103,21 @@ def night(recording, stager, lights_off=None, lights_on=None, profile=None):
             "they do not apply to this report."])
         + ([] if getattr(stager, "has_metadata", True) else [
             "Age and sex not given: the v2 rules were calibrated with them, so ranges may not hold."]),
-        hypnogram=[int(s) for s in P.argmax(1)],
-        metrics=metrics,
+        quality=quality,
+        hypnogram=[int(s) for s in P.argmax(1)] if quality["passed"] else None,
+        metrics=metrics if quality["passed"] else None,
     )
+    if not quality["passed"]:
+        rep["withheld_text"] = ("Recording quality is insufficient for a report: " + "; ".join(quality["reasons"]) + ".")
     return rep, dict(P=P, change_estimate=change_estimate(P), rules=r)
 
 
 def comparison(rep_a, int_a, rep_b, int_b):
     """Two-night report: night B minus night A."""
     r = int_a["rules"]
+    if rep_a["metrics"] is None or rep_b["metrics"] is None:
+        return dict(schema_version=SCHEMA_VERSION, rules_version=r.RULES_VERSION, night_a=rep_a, night_b=rep_b,
+                    change=None, withheld_text="Comparison withheld: at least one recording failed the quality check.")
     out = compare(int_a["change_estimate"], int_b["change_estimate"], r)
     for k, item in out.items():
         if not item["validated"]:

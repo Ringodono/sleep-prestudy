@@ -61,3 +61,13 @@ Average of the night-normalised team model and YASA, frozen as `rules-v2-2026-12
 clean test is the single UCDDB run (see `docs/rules/v2_freeze.md`). `scripts/check_v2_against_trial.py`
 confirms the library reproduces the trial (difference 0.000). About 5 s per night.
 Supplementary individual-change analysis on healthy pairs: `results/c5_healthy_pairs.txt`.
+
+## Input quality gate
+
+`quality.py` withholds the report (metrics and hypnogram set to null, `withheld_text` gives the
+reason) when the analysis window is shorter than 3 h, a channel is sampled below 60 Hz, a
+channel's typical amplitude is outside 2–300 µV (wrong units or channel), or more than 20% of
+epochs are flat (< 0.5 µV SD), artefactual (SD > 10 × the channel's median) or non-finite.
+On all 197 Sleep-EDF nights none is rejected (worst night 11.7% bad epochs;
+`results/quality_calibration.txt`). `tests/test_quality.py` checks damaged copies of a real night
+(electrode off, volts instead of µV, 2.5 h recording, NaN samples).
