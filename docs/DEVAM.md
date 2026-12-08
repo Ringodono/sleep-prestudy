@@ -38,6 +38,15 @@ Hızlı kontrol (Sleep-EDF verisi gerekiyor):
 
 **Adım 1-2 tamam (`src/v3_baseline.py`, `results/v3_baseline.txt`):** Ürün penceresinde v2.1, Sleep-EDF: TST sapma/SD +2,1/48,5 dk (pilotta −10,4/30,4), WASO +49/101 dk. Pencere sonu 38 gecede uzmanınkinden 3 saatten fazla kayıyor (gündüz yanlış "uyku", S2). Kişi dışarıda bırakılmış %90 yarı genişlik TST 69 dk (dondurulan 51,3; kapsamı %84). v3'te ilk hedef pencere sonu kuralı.
 
+**Adım 3a, pencere sonu kuralı (`src/v3_window.py`), yarıda:** `external` bitti (UCDDB + DOD-H tüm kayıt özellikleri, `data/v3/ext_full/`). `select` başlamıştı, 8 Aralık akşamı durduruldu; sonuç yok. Devam etmek için (PowerShell, Windows'ta OpenBLAS çökmesine karşı tek iş parçacığı):
+```
+$env:OPENBLAS_NUM_THREADS='1'; $env:MKL_NUM_THREADS='1'; $env:THREADS='2'
+.\.venv\Scripts\python.exe -I -u src\v3_window.py select     # ~1-1,5 saat
+$env:OMP_NUM_THREADS='1'; .\.venv\Scripts\python.exe -I -u src\v3_window.py stage   # YASA
+.\.venv\Scripts\python.exe -I -u src\v3_window.py evaluate
+```
+DOD-H uzman puanları için `data/raw/dod/dreem-learning-evaluation` klonlandı; içindeki `scorers/dodo` klasörü DOD-O'nun puanları, **açılmayacak**.
+
 1. **Sleep-EDF'i ürünün penceresiyle yeniden değerlendir.** Şu an pencerenin sonu uzmanın son uyku epoch'una göre belirleniyor; ürün ise modelin tahminini kullanıyor. Özellikler tüm gece için yeniden çıkarılmalı.
 2. **v2.1'in Sleep-EDF kapsamını kişi dışarıda bırakılarak hesapla.** Şu anki %91 aynı gecelerde ölçüldü.
 3. **v2.1'i ve zor gece göstergesini dondur, DOD-O'da tek seferde temiz test et.** DOD-O: aynı Zenodo kaydı (`dodo.zip`, 36 GB), 55 apneli hasta, her gece 5 uzman. Henüz hiç bakılmadı.
