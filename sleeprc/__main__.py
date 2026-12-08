@@ -27,8 +27,10 @@ def main(argv=None):
     ap = argparse.ArgumentParser(prog="sleeprc")
     ap.add_argument("--eeg", default="EEG Fpz-Cz")
     ap.add_argument("--eog", default="EOG horizontal")
-    ap.add_argument("--rules", choices=["v1", "v2"], default="v2",
-                    help="v2 = default since 8 Dec (better than v1 in both external tests); v1 = the 2 Dec rules")
+    ap.add_argument("--rules", choices=["v1", "v2", "v2.1"], default="v2.1",
+                    help="v2.1 = default (v2 stager, no per-night correction); v2 = with correction; v1 = 2 Dec rules")
+    ap.add_argument("--correction", action="store_true",
+                    help="apply the per-night correction fitted on Sleep-EDF (same as --rules v2)")
     ap.add_argument("--stager", choices=["team", "yasa"], default="team",
                     help="team = default, calibrated stager; yasa = Week 10 trial stager (uncalibrated)")
     ap.add_argument("--rescale", action="store_true",
@@ -51,9 +53,11 @@ def main(argv=None):
     args = ap.parse_args(argv)
 
     t = time.perf_counter()
+    if args.correction and args.rules == "v2.1":
+        args.rules = "v2"
     profile = Profile(args.rules)
     male = None if args.sex is None else args.sex == "M"
-    if args.rules == "v2":
+    if args.rules in ("v2", "v2.1"):
         stager = V2Stager(args.eeg, args.eog, args.age, male)
     elif args.stager == "yasa":
         stager = YasaStager(args.eeg, args.eog, args.age, male)

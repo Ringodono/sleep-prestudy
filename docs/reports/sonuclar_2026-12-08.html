@@ -201,4 +201,15 @@ Bölüm 9'da hepsi tek tabloda.</div>
 
 <h3>12.4 Esma'ya verilen görev</h3>
 <p>Orantılı sapma analizi (regresyon tabanlı Bland–Altman): hata gecenin uzunluğuna bağlı mı? Görev notu: <code>docs/test_plan/esma_oransal_sapma.md</code>; veri: <code>results/per_night_v2.csv</code>; teslim 11 Aralık.</p>
+<h2>13. Kararlar (8 Aralık akşamı)</h2>
+<ul>
+<li><b>Yeni varsayılan v2.1:</b> v2 stager'ı, gecelik düzeltme olmadan. Düzeltme <code>--correction</code> seçeneğiyle kullanılabiliyor. C2 tasarımdan çıkarıldı. <span class="small">(<code>docs/rules/v21_default.md</code>, keşifsel)</span></li>
+<li><b>Zor gece göstergesi eklendi:</b> Bir gecenin ortalama belirsizliği Sleep-EDF gecelerinin 80. yüzdeliğini aşarsa uyarı çıkar. Sonuçlar:
+  <ul>
+  <li>Sleep-EDF'te işaretli gecelerin TST hatası 33,4 dk, diğerlerininki 20,4 dk.</li>
+  <li>UCDDB'de gecelerin 14/25'i işaretlendi (apne şüpheli hastalar).</li>
+  <li>DOD'de işaretli gecelerde uzmanlar daha çok ayrışıyor (uzman entropisi 0,33'e karşı 0,21, p = 0,003).</li>
+  </ul></li>
+<li><b>Worked example yeniden güncellendi:</b> Katılımcı 8'in plasebo gecesi için TST 5 sa 50 dk (4 sa 58 dk – 6 sa 41 dk), zor gece uyarısıyla. <span class="small">(<code>docs/worked_example.md</code>)</span></li>
+</ul>
 </body></html>

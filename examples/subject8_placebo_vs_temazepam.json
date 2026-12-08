@@ -1,11 +1,11 @@
 {
   "schema_version": "0.1",
-  "rules_version": "rules-v2-2026-12-08",
+  "rules_version": "rules-v21-2026-12-08",
   "night_a": {
     "schema_version": "0.1",
-    "rules_version": "rules-v2-2026-12-08",
+    "rules_version": "rules-v21-2026-12-08",
     "library_version": "0.1.0",
-    "created": "2026-12-08T17:03:53",
+    "created": "2026-12-08T17:16:37",
     "input": {
       "file": "data/raw/sleep-edfx/sleep-telemetry/ST7082J0-PSG.edf",
       "recording_start": "1994-09-12T23:20:00",
@@ -42,6 +42,12 @@
         }
       }
     },
+    "night_difficulty": {
+      "mean_entropy": 0.6111,
+      "threshold": 0.6109,
+      "hard_night": true,
+      "text": "Hard night: the stage probabilities are unusually uncertain on this night. On the five-scorer test set, nights like this were also the ones where expert scorers disagreed most; interpret the stage-based metrics (REM, N3) with extra care."
+    },
     "hypnogram": [
       0,
       0,
@@ -997,84 +1003,84 @@
     ],
     "metrics": {
       "TST": {
-        "value": 362.6,
+        "value": 349.7,
         "unit": "min",
         "range90": [
-          317.8,
-          407.4
+          298.4,
+          401.0
         ],
-        "half_width": 44.8,
+        "half_width": 51.3,
         "within_person_sd": 53.4,
         "label": "reliable",
-        "label_text": "reliable: error range ±45 min is smaller than typical night-to-night change ±53 min"
+        "label_text": "reliable: error range ±51 min is smaller than typical night-to-night change ±53 min"
       },
       "SE": {
-        "value": 74.8,
+        "value": 73.5,
         "unit": "points",
         "range90": [
-          67.2,
-          82.4
+          65.4,
+          81.6
         ],
-        "half_width": 7.6,
+        "half_width": 8.1,
         "within_person_sd": 9.9,
         "label": "reliable",
-        "label_text": "reliable: error range ±7.6 points is smaller than typical night-to-night change ±9.9 points"
+        "label_text": "reliable: error range ±8.1 points is smaller than typical night-to-night change ±9.9 points"
       },
       "SOL": {
-        "value": 18.9,
+        "value": 22.0,
         "unit": "min",
         "range90": [
-          5.5,
-          32.3
+          5.0,
+          39.0
         ],
-        "half_width": 13.4,
+        "half_width": 17.0,
         "within_person_sd": 22.4,
         "label": "not_eligible",
         "label_text": "not eligible for a label: typical night-to-night change in the reference group (±22 min) is as large as the metric itself"
       },
       "WASO": {
-        "value": 82.0,
+        "value": 92.0,
         "unit": "min",
         "range90": [
-          35.0,
-          129.0
+          44.1,
+          139.9
         ],
-        "half_width": 47.0,
+        "half_width": 47.9,
         "within_person_sd": 93.9,
         "label": "not_eligible",
         "label_text": "not eligible for a label: typical night-to-night change in the reference group (±94 min) is as large as the metric itself"
       },
       "REM": {
-        "value": 15.6,
+        "value": 12.0,
         "unit": "points",
         "range90": [
-          7.8,
-          23.4
+          4.5,
+          19.5
         ],
-        "half_width": 7.8,
+        "half_width": 7.5,
         "within_person_sd": 6.0,
         "label": "caution",
-        "label_text": "interpret with caution: error range ±7.8 points is larger than typical night-to-night change ±6.0 points"
+        "label_text": "interpret with caution: error range ±7.5 points is larger than typical night-to-night change ±6.0 points"
       },
       "N3": {
-        "value": 19.2,
+        "value": 22.9,
         "unit": "points",
         "range90": [
-          11.5,
-          26.9
+          14.2,
+          31.6
         ],
-        "half_width": 7.7,
+        "half_width": 8.7,
         "within_person_sd": 4.8,
         "label": "caution",
-        "label_text": "interpret with caution: error range ±7.7 points is larger than typical night-to-night change ±4.8 points"
+        "label_text": "interpret with caution: error range ±8.7 points is larger than typical night-to-night change ±4.8 points"
       }
     }
   },
   "night_b": {
     "schema_version": "0.1",
-    "rules_version": "rules-v2-2026-12-08",
+    "rules_version": "rules-v21-2026-12-08",
     "library_version": "0.1.0",
-    "created": "2026-12-08T17:03:56",
+    "created": "2026-12-08T17:16:40",
     "input": {
       "file": "data/raw/sleep-edfx/sleep-telemetry/ST7081J0-PSG.edf",
       "recording_start": "1994-07-25T23:53:00",
@@ -1111,6 +1117,12 @@
         }
       }
     },
+    "night_difficulty": {
+      "mean_entropy": 0.5048,
+      "threshold": 0.6109,
+      "hard_night": false,
+      "text": null
+    },
     "hypnogram": [
       0,
       0,
@@ -2081,76 +2093,76 @@
     ],
     "metrics": {
       "TST": {
-        "value": 402.9,
+        "value": 388.9,
         "unit": "min",
         "range90": [
-          358.1,
-          447.7
+          337.6,
+          440.2
         ],
-        "half_width": 44.8,
+        "half_width": 51.3,
         "within_person_sd": 53.4,
         "label": "reliable",
-        "label_text": "reliable: error range ±45 min is smaller than typical night-to-night change ±53 min"
+        "label_text": "reliable: error range ±51 min is smaller than typical night-to-night change ±53 min"
       },
       "SE": {
-        "value": 82.4,
+        "value": 80.5,
         "unit": "points",
         "range90": [
-          74.8,
-          90.0
+          72.4,
+          88.6
         ],
-        "half_width": 7.6,
+        "half_width": 8.1,
         "within_person_sd": 9.9,
         "label": "reliable",
-        "label_text": "reliable: error range ±7.6 points is smaller than typical night-to-night change ±9.9 points"
+        "label_text": "reliable: error range ±8.1 points is smaller than typical night-to-night change ±9.9 points"
       },
       "SOL": {
-        "value": 39.0,
+        "value": 45.0,
         "unit": "min",
         "range90": [
-          25.6,
-          52.4
+          28.0,
+          62.0
         ],
-        "half_width": 13.4,
+        "half_width": 17.0,
         "within_person_sd": 22.4,
         "label": "not_eligible",
         "label_text": "not eligible for a label: typical night-to-night change in the reference group (±22 min) is as large as the metric itself"
       },
       "WASO": {
-        "value": 38.0,
+        "value": 48.1,
         "unit": "min",
         "range90": [
-          0,
-          85.0
+          0.2,
+          96.0
         ],
-        "half_width": 47.0,
+        "half_width": 47.9,
         "within_person_sd": 93.9,
         "label": "not_eligible",
         "label_text": "not eligible for a label: typical night-to-night change in the reference group (±94 min) is as large as the metric itself"
       },
       "REM": {
-        "value": 8.8,
+        "value": 8.4,
         "unit": "points",
         "range90": [
-          1.0,
-          16.6
+          0.9,
+          15.9
         ],
-        "half_width": 7.8,
+        "half_width": 7.5,
         "within_person_sd": 6.0,
         "label": "caution",
-        "label_text": "interpret with caution: error range ±7.8 points is larger than typical night-to-night change ±6.0 points"
+        "label_text": "interpret with caution: error range ±7.5 points is larger than typical night-to-night change ±6.0 points"
       },
       "N3": {
-        "value": 18.4,
+        "value": 21.8,
         "unit": "points",
         "range90": [
-          10.7,
-          26.1
+          13.1,
+          30.5
         ],
-        "half_width": 7.7,
+        "half_width": 8.7,
         "within_person_sd": 4.8,
         "label": "caution",
-        "label_text": "interpret with caution: error range ±7.7 points is larger than typical night-to-night change ±4.8 points"
+        "label_text": "interpret with caution: error range ±8.7 points is larger than typical night-to-night change ±4.8 points"
       }
     }
   },
@@ -2228,5 +2240,5 @@
       "text": "Individual change interpretation has not been validated for this metric."
     }
   },
-  "seconds": 11.31
+  "seconds": 11.04
 }

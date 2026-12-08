@@ -1,0 +1,10 @@
+Hard-night indicator: mean entropy > 0.6109 (80th percentile of Sleep-EDF nights)
+
+dataset   flagged     mean |error|, flagged vs other nights (uncorrected v2)
+sleepedf   31/153    TST 33.4 vs 20.4; SE 6.6 vs 3.6; REM 5.9 vs 3.0; N3 3.7 vs 4.5
+ucddb      14/ 25    TST 21.3 vs 14.7; SE 5.1 vs 3.5; REM 3.8 vs 3.6; N3 6.1 vs 7.6
+dod         9/ 25    TST 10.0 vs 10.8; SE 2.0 vs 2.3; REM 4.7 vs 3.4; N3 3.7 vs 3.0
+
+DOD-H, expert disagreement on flagged vs other nights:
+  mean expert entropy 0.330 vs 0.214 (Mann-Whitney p = 0.003)
+  SD of TST between the five scorers 30.8 vs 15.3 min (p = 0.119)

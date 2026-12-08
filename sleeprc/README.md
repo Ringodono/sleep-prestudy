@@ -52,7 +52,13 @@ population and the stronger average of both are exploratory findings, not frozen
 Open points: label texts are placeholders until the BME wording sheet; the JSON schema is a
 draft for the interface.
 
-## v2: default since 8 December 2026
+## v2.1: default since 8 December 2026 (later the same day)
+
+v2 stager WITHOUT the per-night correction, plus a hard-night indicator (`docs/rules/v21_default.md`).
+The Sleep-EDF-fitted correction caused the +14 to +20 min external offset; without it, TST bias is
++0.8 (UCDDB) and +1.0 min (DOD-H). `--correction` (= `--rules v2`) restores it.
+
+## v2 (default earlier on 8 December 2026)
 
 v2 became the default after both external tests (UCDDB, DOD-H), where it beat v1 on every
 criterion (`docs/reports/sonuclar_2026-12-08.pdf`). Use `--rules v1` for the 2 December rules.

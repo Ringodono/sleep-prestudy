@@ -40,6 +40,20 @@ def label_text(metric, lab, r=v1):
             f"(±{_fmt(metric, sd)}) is as large as the metric itself")
 
 
+HARD_NIGHT_TEXT = ("Hard night: the stage probabilities are unusually uncertain on this night. On the "
+                   "five-scorer test set, nights like this were also the ones where expert scorers disagreed most; "
+                   "interpret the stage-based metrics (REM, N3) with extra care.")
+
+
+def _difficulty(entropy, r):
+    thr = getattr(r, "HARD_NIGHT_ENTROPY", None)
+    if thr is None:
+        return None
+    hard_night = entropy > thr
+    return dict(mean_entropy=round(entropy, 4), threshold=thr, hard_night=bool(hard_night),
+                text=HARD_NIGHT_TEXT if hard_night else None)
+
+
 NOT_VALIDATED_TEXT = "Individual change interpretation has not been validated for this metric."
 
 
@@ -60,16 +74,19 @@ class Profile:
         elif version == "v2":
             from . import rules_v2
             self.rules, self.correction, self.stager_name = rules_v2, Correction(MODELS / "correction_v2.json"), rules_v2.STAGER
+        elif version == "v2.1":
+            from . import rules_v21
+            self.rules, self.correction, self.stager_name = rules_v21, None, rules_v21.STAGER
         else:
             raise ValueError(version)
 
 
-DEFAULT_RULES = "v2"  # decided 8 Dec 2026 after both external tests (docs/rules/v2_freeze.md)
+DEFAULT_RULES = "v2.1"  # 8 Dec 2026: v2 stager without the per-night correction (docs/rules/v21_default.md)
 
 
 def night(recording, stager, lights_off=None, lights_on=None, profile=None):
     """Run the stager and the trust layer on one recording. Returns (report dict, internals)."""
-    profile = profile or Profile("v2")
+    profile = profile or Profile(DEFAULT_RULES)
     r, correction = profile.rules, profile.correction
     a = recording.epoch_at(lights_off) if lights_off else 0
     b = recording.epoch_at(lights_on) if lights_on else None
@@ -83,7 +100,7 @@ def night(recording, stager, lights_off=None, lights_on=None, profile=None):
         P = P_all[a:b]
     quality = quality_check(recording, stager.channels, a, b)
     am, sf, summ = hard(P.argmax(1)), soft(P), summaries(P)
-    est = correction.apply(am, sf, summ)
+    est = change_estimate(P) if correction is None else correction.apply(am, sf, summ)
     metrics = {}
     for k in NAMES:
         lo, hi, hw = interval(k, est[k], r)
@@ -110,6 +127,7 @@ def night(recording, stager, lights_off=None, lights_on=None, profile=None):
         + ([] if getattr(stager, "has_metadata", True) else [
             "Age and sex not given: the v2 rules were calibrated with them, so ranges may not hold."]),
         quality=quality,
+        night_difficulty=_difficulty(summ["entropy"], r),
         hypnogram=[int(s) for s in P.argmax(1)] if quality["passed"] else None,
         metrics=metrics if quality["passed"] else None,
     )
