@@ -14,7 +14,19 @@ URL = "https://zenodo.org/records/15900394/files/dodh.zip?download=1"
 OUT = Path(__file__).resolve().parent.parent / "data/raw/dod"
 
 
-def fetch(name):
+def fetch(name, tries=6):
+    import time
+    for attempt in range(1, tries + 1):
+        try:
+            return _fetch(name)
+        except Exception as e:  # dropped connections: retry the whole file
+            (OUT / "dodh" / Path(name).name).with_suffix(".part").unlink(missing_ok=True)
+            if attempt == tries:
+                return name, f"failed: {e.__class__.__name__}"
+            time.sleep(10 * attempt)
+
+
+def _fetch(name):
     target = OUT / "dodh" / Path(name).name
     if target.exists():
         return name, "cached"
@@ -33,7 +45,7 @@ def main():
         subprocess.run(["git", "clone", "-q", "--depth", "1",
                         "https://github.com/Dreem-Organization/dreem-learning-evaluation", str(OUT / "dreem-learning-evaluation")], check=True)
     with RemoteZip(URL) as z:
-        names = [i.filename for i in z.infolist() if i.filename.endswith(".h5")]
+        names = [i.filename for i in z.infolist() if i.filename.endswith(".h5") and not Path(i.filename).name.startswith("._")]
     print(len(names), "records", flush=True)
     with ThreadPoolExecutor(int(os.environ.get("THREADS", 4))) as pool:
         for i, (n, s) in enumerate(pool.map(fetch, names), 1):

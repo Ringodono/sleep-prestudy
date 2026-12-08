@@ -59,10 +59,19 @@ class YasaStager:
         import mne
         import yasa
         mne.set_log_level("ERROR")
+        from fractions import Fraction
+        from scipy.signal import resample_poly
         n = recording.n_epochs(self.channels[0])
         fs = recording.signals[self.channels[0]][1]
         step = int(round(30 * fs))
-        data = np.vstack([recording.signals[c][0][:n * step] for c in self.channels]) * 1e-6  # uV -> V
+        rows = []
+        for c in self.channels:  # bring every channel to the EEG sampling rate
+            x, f = recording.signals[c]
+            if f != fs:
+                q = Fraction(fs / f).limit_denominator(1000)
+                x = resample_poly(x, q.numerator, q.denominator)
+            rows.append(np.pad(x[:n * step], (0, max(0, n * step - len(x)))))
+        data = np.vstack(rows) * 1e-6  # uV -> V
         raw = mne.io.RawArray(data, mne.create_info(["EEG", "EOG"], fs, ["eeg", "eog"]), verbose=False)
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")

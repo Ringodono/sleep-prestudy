@@ -60,9 +60,26 @@ def read_edf(path, want=None):
 
 
 def load_recording(path, channels):
-    """Read only ``channels`` from an EDF file; fails with the available labels if one is missing."""
-    signals, labels, start = read_edf(path, want=set(channels))
-    missing = [c for c in channels if c not in signals]
-    if missing:
-        raise ValueError(f"{path}: channel(s) {missing} not found; available: {labels}")
-    return Recording(str(path), start, signals)
+    """Read only ``channels`` from an EDF file; fails with the available labels if one is missing.
+
+    A channel may be a derivation "A-B" of two recorded channels with the same sampling rate
+    (e.g. "Lefteye-RightEye" for a horizontal EOG), used when no channel has that exact label.
+    """
+    _, labels, _ = read_edf(path, want=set())
+    want, derived = set(), {}
+    for c in channels:
+        if c in labels:
+            want.add(c)
+        elif "-" in c and all(p in labels for p in c.split("-", 1)):
+            derived[c] = c.split("-", 1)
+            want.update(derived[c])
+        else:
+            raise ValueError(f"{path}: channel {c!r} not found; available: {labels}")
+    signals, _, start = read_edf(path, want=want)
+    for c, (a, b) in derived.items():
+        (xa, fa), (xb, fb) = signals[a], signals[b]
+        if fa != fb:
+            raise ValueError(f"{path}: {a} and {b} have different sampling rates")
+        n = min(len(xa), len(xb))
+        signals[c] = (xa[:n] - xb[:n], fa)
+    return Recording(str(path), start, {c: signals[c] for c in channels})

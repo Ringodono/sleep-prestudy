@@ -1,0 +1,186 @@
+"""Second external test: DOD-H (Dreem Open Datasets, 25 healthy adults, five scorers per night).
+
+  blind   run v1 and v2 on every DOD-H night; reads from the scorer files only the index of the
+          first epoch scored by all five scorers (lights-off, the DOD convention), never the stages.
+  score   (needs the signed plan docs/test_plan/dod_plan.md) C1, C3, C4 against the five-scorer
+          consensus, plus the human benchmark: each scorer against the consensus of the other four,
+          so the model's error can be compared with how much expert scorers disagree.
+
+Consensus: majority vote, ties broken by the scorer who agrees best with the others (soft agreement),
+as in Guillot et al. (2020), github.com/Dreem-Organization/dreem-learning-evaluation (MIT).
+The files label signals as mV, but the amplitudes are µV (typical epoch SD about 20, not 0.02):
+values are used as µV, and the quality gate's unit check guards this. DOD files carry no age or sex, so v2 runs without them.
+Usage: .venv/bin/python src/dod_run.py blind --eeg C3_M2 --eog EOG1-EOG2
+"""
+import argparse
+import json
+import sys
+import time
+from datetime import datetime, timedelta
+from pathlib import Path
+
+import h5py
+import numpy as np
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+from sleeprc.edf import Recording  # noqa: E402
+from sleeprc.metrics import NAMES, hard  # noqa: E402
+from sleeprc.report import Profile, night  # noqa: E402
+from sleeprc.stager import LightGBMStager, V2Stager  # noqa: E402
+
+DOD = ROOT / "data/raw/dod"
+SCORERS = DOD / "dreem-learning-evaluation/scorers/dodh"
+PLAN = ROOT / "docs/test_plan/dod_plan.md"
+
+
+def load(path, eeg, eog):
+    with h5py.File(path, "r") as f:
+        start = datetime.fromtimestamp(float(f.attrs["start_time"]))
+        sig = {}
+        for c in (eeg, eog):
+            parts = c.split("-") if "-" in c else [c]
+            arrs = [f[f"signals/{'eog' if p.startswith('EOG') else 'eeg'}/{p}"][:] for p in parts]
+            x = arrs[0] - arrs[1] if len(arrs) == 2 else arrs[0]
+            sig[c] = (x.astype(np.float32), 250.0)  # values are µV although the file attribute says mV
+    return Recording(str(path), start, sig)
+
+
+def scorer_hypnograms(rid):
+    return {s.name: np.array(json.loads((s / f"{rid}.json").read_text())) for s in sorted(SCORERS.iterdir())}
+
+
+def lights_off_index(hyps):
+    return max(int(np.flatnonzero(h >= 0)[0]) for h in hyps.values())
+
+
+def tag(eeg, eog):
+    return f"{eeg}_{eog}".replace("-", "m")
+
+
+def blind(eeg, eog):
+    out = ROOT / "results/dod" / tag(eeg, eog)
+    out.mkdir(parents=True, exist_ok=True)
+    rows = []
+    for path in sorted(p for p in (DOD / "dodh").glob("*.h5") if not p.name.startswith("._")):
+        rid = path.stem
+        if not (SCORERS / "scorer_1" / f"{rid}.json").exists():
+            continue
+        rec = load(path, eeg, eog)
+        off = rec.start + timedelta(seconds=30 * lights_off_index(scorer_hypnograms(rid)))
+        for rules, make in (("v1", lambda: LightGBMStager(eeg, eog)), ("v2", lambda: V2Stager(eeg, eog))):
+            t = time.perf_counter()
+            rep, _ = night(rec, make(), lights_off=off, profile=Profile(rules))
+            rep["seconds"] = round(time.perf_counter() - t, 2)
+            (out / f"{rid}_{rules}.json").write_text(json.dumps(rep) + "\n")
+            rows.append(dict(record=rid, rules=rules, quality=rep["quality"]["passed"],
+                             bad=rep["quality"]["bad_epoch_fraction"], hours=rep["window"]["minutes"] / 60,
+                             seconds=rep["seconds"], reasons="; ".join(rep["quality"]["reasons"])))
+            print(rows[-1], flush=True)
+    D = pd.DataFrame(rows)
+    D.to_csv(out / "blind_summary.csv", index=False)
+    print(f"\n{tag(eeg, eog)}: {D.record.nunique()} nights; quality passed v1 {int(D[D.rules == 'v1'].quality.sum())}, "
+          f"v2 {int(D[D.rules == 'v2'].quality.sum())}; time per night median {D.seconds.median():.1f} s")
+
+
+def soft_agreement(h, others):
+    P = np.zeros((6, len(h)))
+    for o in others:
+        P[o + 1, np.arange(len(h))] += 1
+    P = P / np.maximum(P.max(0), 1)
+    return P[h + 1, np.arange(len(h))].mean()
+
+
+def consensus(hyps):
+    names = list(hyps)
+    rank = sorted(names, key=lambda n: -soft_agreement(hyps[n], [hyps[m] for m in names if m != n]))
+    H = np.array([hyps[n] for n in rank]) + 1
+    P = np.zeros((6, H.shape[1]))
+    for h in H:
+        P[h, np.arange(H.shape[1])] += 1
+    c = P.argmax(0)
+    ties = (P == P[c, np.arange(H.shape[1])]).sum(0) > 1
+    c[ties] = H[0][ties]
+    return c - 1
+
+
+def wilson(k, n, z=1.96):
+    p = k / n; d = 1 + z * z / n; c = (p + z * z / (2 * n)) / d
+    h = z * np.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d
+    return c - h, c + h
+
+
+def window_metrics(h, a, b):
+    hw = h[a:b]
+    return hard(hw[hw >= 0])
+
+
+def score(eeg, eog):
+    if not PLAN.exists():
+        sys.exit(f"refusing to score: {PLAN.relative_to(ROOT)} (signed test plan) is missing")
+    folder = ROOT / "results/dod" / tag(eeg, eog)
+    lines = [f"DOD-H external test, channels {eeg} + {eog}; reference = five-scorer consensus"]
+    human = []
+    for rules in ("v1", "v2"):
+        r = Profile(rules).rules
+        rows = []
+        for f in sorted(folder.glob(f"*_{rules}.json")):
+            rid = f.stem.rsplit("_", 1)[0]
+            rep = json.loads(f.read_text())
+            if rep["metrics"] is None:
+                rows.append(dict(record=rid, excluded=True)); continue
+            hyps = scorer_hypnograms(rid)
+            a, b = rep["window"]["start_epoch"], rep["window"]["end_epoch"]
+            true = window_metrics(consensus(hyps), a, b)
+            row = dict(record=rid, excluded=False)
+            cons = consensus(hyps)
+            pred = np.array(rep["hypnogram"]); m = cons[a:a + len(pred)] >= 0
+            row["acc"] = float((pred[m[:len(pred)]] == cons[a:a + len(pred)][m[:len(pred)]]).mean())
+            for k in NAMES:
+                mm = rep["metrics"][k]
+                row[f"err_{k}"] = mm["value"] - true[k]
+                row[f"cov_{k}"] = mm["range90"][0] <= true[k] <= mm["range90"][1]
+                row[f"lab_{k}"] = mm["label"]
+            rows.append(row)
+            if rules == "v1":  # human benchmark on the same windows
+                for s in hyps:
+                    rest = {n: h for n, h in hyps.items() if n != s}
+                    cs = consensus(rest)
+                    ms, mc = window_metrics(hyps[s], a, b), window_metrics(cs, a, b)
+                    ok = (cs[a:b] >= 0) & (hyps[s][a:b] >= 0)
+                    human.append(dict(record=rid, scorer=s, acc=float((hyps[s][a:b][ok] == cs[a:b][ok]).mean()),
+                                      **{f"err_{k}": ms[k] - mc[k] for k in NAMES}))
+        D = pd.DataFrame(rows); U = D[~D.excluded]
+        lines += ["", f"## {rules} ({r.RULES_VERSION}): {len(U)} nights scored, {int(D.excluded.sum())} withheld; "
+                      f"epoch agreement with consensus {U.acc.mean():.3f}",
+                  "metric  bias    errSD  withinSD  C1     coverage  95% CI       C3 (80-95%)  C4 (>=85% within SD, reliable only)"]
+        for k in NAMES:
+            e = U[f"err_{k}"]; cov = U[f"cov_{k}"]
+            lo, hi = wilson(int(cov.sum()), len(cov))
+            c1 = ""
+            if k in ("TST", "SE"):
+                c1 = "pass" if abs(e.mean()) <= dict(TST=10, SE=2)[k] and e.std(ddof=1) < r.WITHIN_SD[k] else "FAIL"
+            c4 = ""
+            if (U[f"lab_{k}"] == "reliable").all():
+                w = np.mean(np.abs(e) <= r.WITHIN_SD[k]); c4 = f"{w:.0%} {'pass' if w >= 0.85 else 'FAIL'}"
+            lines.append(f"{k:6s}  {e.mean():+6.1f}  {e.std(ddof=1):6.1f}  {r.WITHIN_SD[k]:6.1f}    {c1:5s}  {cov.mean():5.0%}     "
+                         f"[{lo:.0%}, {hi:.0%}]  {'pass' if 0.80 <= cov.mean() <= 0.95 else 'FAIL':11s}  {c4}")
+    Hm = pd.DataFrame(human)
+    lines += ["", f"## Human benchmark: each scorer vs consensus of the other four ({len(Hm)} scorer-nights)",
+              f"epoch agreement {Hm.acc.mean():.3f} (per scorer: " + ", ".join(f"{s} {g.acc.mean():.3f}" for s, g in Hm.groupby('scorer')) + ")",
+              "metric  bias    errSD   (compare with the model's errSD above)"]
+    for k in NAMES:
+        e = Hm[f"err_{k}"]
+        lines.append(f"{k:6s}  {e.mean():+6.1f}  {e.std(ddof=1):6.1f}")
+    (folder / "score.txt").write_text("\n".join(lines) + "\n")
+    print("\n".join(lines))
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("step", choices=["blind", "score"])
+    ap.add_argument("--eeg", required=True)
+    ap.add_argument("--eog", required=True)
+    a = ap.parse_args()
+    (blind if a.step == "blind" else score)(a.eeg, a.eog)

@@ -101,6 +101,9 @@ def night(recording, stager, lights_off=None, lights_on=None, profile=None):
         + ([] if stager.name == profile.stager_name else [
             f"Ranges, corrections and labels were calibrated for {profile.stager_name}, not for {stager.name}; "
             "they do not apply to this report."])
+        + ([] if not getattr(recording, "rescaled", None) else [
+            "Amplitude rescaled to the Sleep-EDF reference (file has no physical calibration); factors: "
+            + ", ".join(f"{c} x{f:.3g}" for c, f in recording.rescaled.items())])
         + ([] if getattr(stager, "has_metadata", True) else [
             "Age and sex not given: the v2 rules were calibrated with them, so ranges may not hold."]),
         quality=quality,

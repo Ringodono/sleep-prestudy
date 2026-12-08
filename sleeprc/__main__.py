@@ -6,7 +6,8 @@ import sys
 import time
 from datetime import datetime
 
-from .edf import load_recording
+from .edf import load_recording as _load
+from .quality import rescale_to_reference
 from .report import Profile, comparison, night
 from .stager import LightGBMStager, V2Stager, YasaStager
 
@@ -30,6 +31,8 @@ def main(argv=None):
                     help="v1 = primary frozen rules (2 Dec); v2 = pre-registered candidate (8 Dec), uses its own stager")
     ap.add_argument("--stager", choices=["team", "yasa"], default="team",
                     help="team = default, calibrated stager; yasa = Week 10 trial stager (uncalibrated)")
+    ap.add_argument("--rescale", action="store_true",
+                    help="scale channels to the Sleep-EDF reference amplitude (files without physical calibration)")
     ap.add_argument("--age", type=int, help="participant age (YASA only)")
     ap.add_argument("--sex", choices=["F", "M"], help="participant sex (YASA only)")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -56,6 +59,10 @@ def main(argv=None):
         stager = YasaStager(args.eeg, args.eog, args.age, male)
     else:
         stager = LightGBMStager(args.eeg, args.eog)
+    def load_recording(path, channels):
+        rec = _load(path, channels)
+        return rescale_to_reference(rec, channels) if args.rescale else rec
+
     if args.cmd == "report":
         rep, _ = night(load_recording(args.edf, stager.channels), stager, args.lights_off, args.lights_on, profile)
     else:

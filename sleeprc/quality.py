@@ -23,6 +23,28 @@ UNIT_SD = (2.0, 300.0)       # microvolts
 FLAT_SD = 0.5                # microvolts
 EXTREME_RATIO = 10.0         # x median epoch SD of the channel (Sleep-EDF: 99.9th pct is about 3-4x)
 MAX_BAD_FRACTION = 0.20
+# typical (median) epoch SD in the 153 Sleep-EDF cassette nights, used only by rescale_to_reference
+REFERENCE_SD = (13.97, 17.62)  # EEG, EOG in microvolts (results/quality_calibration.csv)
+
+
+def rescale_to_reference(recording, channels):
+    """For files without a physical calibration: scale each channel so that its typical epoch SD
+    equals the Sleep-EDF reference. Opt-in only (it hides genuine amplitude differences); the
+    report records it."""
+    from .edf import Recording
+    sig = dict(recording.signals)
+    factors = {}
+    for c, ref in zip(channels, REFERENCE_SD):
+        x, fs = sig[c]
+        n = int(len(x) / fs // EPOCH)
+        sd, _, _ = epoch_stats(x, fs, 0, n)
+        sd = sd[sd > 0]
+        med = float(np.median(sd)) if len(sd) else 0.0
+        factors[c] = ref / med if med > 0 else 1.0
+        sig[c] = (x * factors[c], fs)
+    out = Recording(recording.path, recording.start, sig)
+    out.rescaled = factors
+    return out
 
 
 def epoch_stats(x, fs, a, b):
