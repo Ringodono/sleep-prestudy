@@ -17,6 +17,7 @@ from .ranges import interval
 from .rules import COHORT_REFERENCE_SOURCE, RULES_VERSION, TRAILING_WAKE_EPOCHS, WITHIN_SD
 
 SCHEMA_VERSION = "0.1"
+CALIBRATED_STAGER = "team-lightgbm-eeg-eog-v1"  # the stager the frozen rules were derived on
 
 
 def _fmt(metric, v):
@@ -74,7 +75,10 @@ def night(recording, stager, lights_off=None, lights_on=None, correction=None):
                     lights_off_given=bool(lights_off), lights_on_given=bool(lights_on)),
         warnings=([] if lights_off else [
             "No lights-off time given: the window starts at the beginning of the recording, so SOL, SE "
-            "and WASO include any wake before bedtime. The ranges were calibrated on lights-off windows."]),
+            "and WASO include any wake before bedtime. The ranges were calibrated on lights-off windows."])
+        + ([] if stager.name == CALIBRATED_STAGER else [
+            f"Ranges, corrections and labels were calibrated for {CALIBRATED_STAGER}, not for {stager.name}; "
+            "they do not apply to this report."]),
         hypnogram=[int(s) for s in P.argmax(1)],
         metrics=metrics,
     )

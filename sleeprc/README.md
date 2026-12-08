@@ -29,5 +29,25 @@ data). `python scripts/check_against_pilot.py 8 13` checks that the library repr
 pilot's numbers on held-out telemetry nights (current result: identical, difference 0.000).
 Example output: `examples/subject8_placebo_vs_temazepam.json` (about 3 s for two nights).
 
+## Week 10 stager decision (frozen rule)
+
+`results/stager_trial.txt` (`src/yasa_probs.py`, `src/stager_trial.py`): same trust layer,
+leave-one-person-out on 153 nights, drug test on 22 pairs.
+
+| | Team model | YASA 0.8.1 (zero-shot) | Average of both (exploratory) |
+|---|---|---|---|
+| Epoch accuracy, Sleep-EDF healthy | 0.804 | 0.775 | 0.811 |
+| Epoch accuracy, drug study (other population) | 0.715 | **0.809** | 0.815 |
+| TST error SD / half-width / label | 32.7 / 47.9 / reliable | 35.0 / 57.4 / caution | 31.7 / 47.8 / reliable |
+| SE error SD / half-width / label | 5.7 / 8.7 / reliable | 6.0 / 9.3 / reliable | 5.3 / 7.9 / reliable |
+| C3 coverage, all metrics | pass | pass | pass |
+| C5 individual change | not validated | not validated | not validated |
+
+Decision under the frozen rule: **the team model stays the default stager** (YASA meets C3
+but its TST and SE errors are larger, and TST would drop to "caution"). The nested run also
+reproduces the frozen half-widths (47.9, 8.7, 16.7, 53.0, 8.1, 7.6). YASA is available as
+`--stager yasa` (uncalibrated; the report says so). Its better accuracy on the drug-study
+population and the stronger average of both are exploratory findings, not frozen options.
+
 Open points: label texts are placeholders until the BME wording sheet; the JSON schema is a
-draft for the interface; YASA as a second stager is the Week 10 stretch task.
+draft for the interface.
