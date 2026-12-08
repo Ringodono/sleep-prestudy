@@ -1,0 +1,180 @@
+<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><title>Sleep Report Card – 10. Hafta Sonuç Raporu</title>
+<style>
+@page{size:A4;margin:15mm 15mm}
+body{font-family:-apple-system,"Helvetica Neue",Arial,sans-serif;font-size:10pt;line-height:1.45;color:#1d1d1f}
+h1{font-size:18pt;margin:0 0 2px} .sub{color:#555;margin:0 0 12px}
+h2{font-size:13pt;margin:18px 0 6px;padding-bottom:3px;border-bottom:2px solid #2b5c8a;color:#2b5c8a;page-break-after:avoid}
+h3{font-size:10.8pt;margin:10px 0 4px;page-break-after:avoid}
+table{border-collapse:collapse;width:100%;margin:6px 0 10px}
+th,td{border:1px solid #c9ced6;padding:4px 6px;vertical-align:top;text-align:left}
+th{background:#eaf0f6} tr{page-break-inside:avoid} td.n{text-align:right;font-variant-numeric:tabular-nums}
+.box{page-break-inside:avoid;background:#f5f7fa;border-left:4px solid #2b5c8a;padding:7px 10px;margin:8px 0}
+.warn{border-left-color:#b26a00;background:#fff7ea}
+.good{color:#1b6e3a;font-weight:600}.bad{color:#a33;font-weight:600}
+code{font-family:Menlo,monospace;font-size:8.5pt;background:#eef1f4;padding:0 3px;border-radius:3px}
+ul{margin:3px 0 6px 18px;padding:0} li{margin:2px 0} .small{font-size:8.8pt;color:#555}
+</style></head><body>
+
+<h1>Sleep Report Card: 10. Hafta Sonuç Raporu</h1>
+<p class="sub">Team01 · 8 Aralık 2026 · Hazırlayan: Erin Su Öz (koordinatör) · Repo: <code>Ringodono/sleep-prestudy</code></p>
+
+<div class="box"><b>Beş cümlede sonuç</b>
+<ul>
+<li><b>Ürün çalışıyor.</b> Kütüphane bir EDF gecesinden güven etiketli bir JSON rapor üretiyor. Pilotla birebir aynı sonucu veriyor ve bir gece için 2–5 saniye sürüyor.</li>
+<li><b>Stager seçimi kurala göre yapıldı.</b> Kendi modelimiz YASA'ya karşı kazandı. İkisinin ortalamasına normalizasyon eklenmiş hali (<b>v2</b>) ise en iyi sonucu verdi ve dış testlerden önce donduruldu.</li>
+<li><b>Dış testler önemli bir şey gösterdi.</b> İki farklı hastanede (UCDDB ve DOD-H) model tutarlı ölçüyor. v2'nin evre uyumu tek bir uzmanınkiyle neredeyse aynı (0,826'ya 0,833). Ama model uykuyu her iki hastanede de sistematik olarak <b>15–25 dk fazla</b> buluyor.</li>
+<li><b>Yerel kalibrasyon bu kaymayı gideriyor.</b> Yeni hastanenin kendi uzmanlarının puanladığı 5 gece yetiyor. Bunu DOD'de, sonuçlara bakmadan önce dondurulmuş bir prosedürle gösterdik.</li>
+<li><b>Bireysel değişim yorumu çalışıyor.</b> 75 sağlıklı kişide TST'deki anlamlı değişimlerin %58'i, SE'dekilerin %68'i yakalandı. İlaç testinde geçememesinin sebebi örnek azlığıydı.</li>
+</ul></div>
+
+<div class="box warn"><b>Nasıl okunmalı?</b> Hocamız proposal'a bağlı kalmamız gerekmediğini, yalnızca raporlamanın iyi yapılmasını istediğini söyledi. Bu yüzden her sonucun yanında türü açıkça yazıyor:
+<ul>
+<li><b>Önceden kaydedilmiş:</b> Kural ya da prosedür, verinin sonucu görülmeden donduruldu. Güçlü kanıt sayılır.</li>
+<li><b>Keşifsel:</b> Sonuç görüldükten sonra yapılan analiz. Fikir verir, kanıt sayılmaz.</li>
+</ul>
+Bölüm 9'da hepsi tek tabloda.</div>
+
+<h2>1. Bu hafta ne yapıldı?</h2>
+<table>
+<tr><th style="width:22%">İş</th><th>Sonuç</th><th style="width:18%">Repoda</th></tr>
+<tr><td>Güven katmanı kütüphanesi</td><td>Stager arayüzü, dondurulmuş sayılar tek dosyada, EDF → JSON komut satırı. Pilotla fark 0,000.</td><td><code>sleeprc/</code></td></tr>
+<tr><td>Stager denemesi (bizim model ve YASA)</td><td>Kural gereği bizim model kaldı. YASA, eğitilmediği gruplara daha iyi uyum sağlıyor.</td><td><code>results/stager_trial.txt</code></td></tr>
+<tr><td>İyileştirmeler ve v2</td><td>Gece içi normalizasyon ve iki modelin ortalaması. v2 olarak donduruldu (<code>rules-v2-2026-12-08</code>).</td><td><code>docs/rules/v2_freeze.md</code></td></tr>
+<tr><td>Bireysel değişim, ek analiz</td><td>75 sağlıklı kişinin iki gecesi; yöntem çalışıyor.</td><td><code>results/c5_healthy_pairs.txt</code></td></tr>
+<tr><td>Sinyal kalitesi kontrolü</td><td>Bozuk ya da yanlış birimli kayda rapor verilmiyor. İlk günden iki gerçek hata yakaladı.</td><td><code>sleeprc/quality.py</code></td></tr>
+<tr><td>Dış test 1: UCDDB</td><td>İkinci hastane, apne şüpheli 25 gece; tek koşu.</td><td><code>results/ucddb/</code></td></tr>
+<tr><td>Dış test 2: DOD-H</td><td>25 sağlıklı gece, her gece 5 uzman; uzman karşılaştırması dahil.</td><td><code>results/dod/</code></td></tr>
+<tr><td>Yerel kalibrasyon</td><td>5 yerel gece kaymayı gideriyor. DOD'den önce donduruldu (<code>site-cal-2026-12-08</code>).</td><td><code>docs/rules/site_calibration.md</code></td></tr>
+</table>
+
+<h2>2. Ürün: kütüphane</h2>
+<ul>
+<li><b>Kullanım:</b> <code>python -m sleeprc report gece.edf --lights-off 23:20</code> tek gece için, <code>compare</code> iki gece için. <code>--rules v2</code> ikinci adayı kullanır.</li>
+<li><b>Rapor içeriği:</b> Her metrik için düzeltilmiş değer, %90 aralık, etiket (reliable / caution / not eligible) ve açıklama metni. İki gece karşılaştırmasında kural izin veriyorsa bireysel değişim, vermiyorsa grup referansı.</li>
+<li><b>Doğrulama:</b> Telemetri katılımcıları 8 ve 13'ün dört gecesinde pilotla fark 0,000; v2 için de deneyle fark 0,000.</li>
+<li><b>Süre (C7, sınır 60 sn):</b> v1 gece başına yaklaşık 2 sn, v2 yaklaşık 5 sn. En kötü gece 6,9 sn.</li>
+<li><b>Türetilmiş kanal desteği:</b> Örneğin <code>Lefteye-RightEye</code>. Farklı örnekleme hızları da destekleniyor (UCDDB'de EEG 128 Hz, EOG 64 Hz).</li>
+</ul>
+<div class="box warn"><b>Karar bekleyen konu (worked example):</b> Proposal'daki worked example'da katılımcı 8'in plasebo gecesi için TST 6 sa 05 dk yazıyor. Bu, düzeltilmemiş tahmin. Kütüphane kurala uygun olarak düzeltilmiş tahmini gösteriyor: <b>6 sa 14 dk</b> (aralık 5 sa 26 dk – 7 sa 02 dk). Uzman değeri 6 sa 28 dk; iki aralık da bunu içeriyor ve etiketler değişmiyor. C6 kullanılabilirlik testinde ekrandaki sayılar kullanılmalı; final raporuna da bunu açıklayan bir not eklenmeli.</div>
+
+<h2>3. Stager denemesi ve v2</h2>
+<p>Bütün seçenekler aynı güven katmanından geçirildi. Sleep-EDF'in 153 gecesinde her kişi sırayla dışarıda bırakıldı; ilaç çalışmasından 44 gece ayrıca test edildi.</p>
+<table>
+<tr><th>Aday</th><th>Doğruluk, sağlıklı</th><th>Doğruluk, ilaç çalışması</th><th>TST hata SD'si</th><th>TST aralığı</th><th>SE hata SD'si</th><th>TST etiketi</th></tr>
+<tr><td>v1: bizim model</td><td class="n">0,804</td><td class="n">0,715</td><td class="n">32,7</td><td class="n">±47,9</td><td class="n">5,7</td><td>reliable</td></tr>
+<tr><td>YASA (hazır model)</td><td class="n">0,775</td><td class="n">0,809</td><td class="n">35,0</td><td class="n">±57,4</td><td class="n">6,0</td><td>caution</td></tr>
+<tr><td>Bizim model + normalizasyon</td><td class="n">0,815</td><td class="n">0,732</td><td class="n">29,6</td><td class="n">±45,1</td><td class="n">5,0</td><td>reliable</td></tr>
+<tr><td><b>v2: normalize edilmiş model + YASA</b></td><td class="n"><b>0,813</b></td><td class="n"><b>0,815</b></td><td class="n"><b>29,8</b></td><td class="n"><b>±44,8</b></td><td class="n"><b>5,0</b></td><td>reliable</td></tr>
+</table>
+<ul>
+<li><b>Kurala göre seçim:</b> Proposal'daki dondurulmuş kurala göre YASA bizim modelin yerine geçemedi; TST ve SE hataları daha büyük, TST etiketi "caution"a düşüyor. <span class="small">(önceden kaydedilmiş)</span></li>
+<li><b>v2'nin seçilmesi:</b> v2 bu sonuçlar görüldükten sonra seçildi, bu yüzden Sleep-EDF'teki sonuçları <b>keşifsel</b>. Ama bütün sayıları dış testlerden önce donduruldu; UCDDB ve DOD'deki sonuçları temiz.</li>
+<li><b>Tutarlılık kontrolü:</b> İç içe doğrulama, v1'in dondurulmuş aralık genişliklerini yeniden aynı çıkardı (47,9 / 8,7 / 16,7 / 53,0 / 8,1 / 7,6).</li>
+</ul>
+
+<h2>4. Bireysel değişim (C5): ek analiz</h2>
+<ul>
+<li><b>Dondurulmuş C5'in sonucu:</b> 22 ilaç çiftinde anlamlı değişim çok az (TST 3, SE 1). Bu yüzden hiçbir metrik "doğrulandı" sayılamıyor.</li>
+<li><b>Ek analizin yöntemi:</b> 75 sağlıklı kişinin iki gecesi kullanıldı. Her kişi sırayla dışarıda bırakıldı; eşikler diğer 74 kişiden hesaplandı. <span class="small">(keşifsel; yanlış rapor sınırı "22'de 2" kuralından oranlanarak çiftlerin %10'u alındı ve bu sınır sonradan seçildi)</span></li>
+</ul>
+<table>
+<tr><th>Metrik (v1)</th><th>Anlamlı değişim</th><th>Yakalanan</th><th>Yanlış rapor</th><th>Sonuç</th></tr>
+<tr><td>TST</td><td class="n">31</td><td class="n">18 (%58)</td><td class="n">2 / 44</td><td class="good">geçti</td></tr>
+<tr><td>SE</td><td class="n">28</td><td class="n">19 (%68)</td><td class="n">3 / 47</td><td class="good">geçti</td></tr>
+<tr><td>REM</td><td class="n">20</td><td class="n">1 (%5)</td><td class="n">1 / 55</td><td class="bad">kaldı</td></tr>
+<tr><td>N3</td><td class="n">25</td><td class="n">7 (%28)</td><td class="n">0 / 50</td><td class="bad">kaldı</td></tr>
+</table>
+<p><b>Yorum:</b> TST ve SE'de bireysel değişim yorumu çalışıyor. REM ve N3'te çalışmıyor; bu, etiket kuralının bu iki metrik için verdiği "caution" uyarısıyla tutarlı.</p>
+
+<h2>5. Sinyal kalitesi kontrolü</h2>
+<ul>
+<li><b>Reddetme koşulları:</b> pencere 3 saatten kısa, örnekleme 60 Hz'in altında, tipik genlik 2–300 µV dışında (yanlış birim ya da kanal), ya da epoch'ların %20'sinden fazlası düz, artefaktlı veya bozuk.</li>
+<li><b>Kalibrasyon:</b> Sleep-EDF'in 197 gecesinin hiçbiri reddedilmiyor (en kötü gecede sorunlu epoch oranı %11,7). Bilerek bozulan kayıtlarla yazılan 5 testin beşi de geçiyor.</li>
+<li><b>Yakaladığı gerçek hatalar:</b>
+  <ul>
+  <li><b>UCDDB'de kalibrasyon yok:</b> dosyaların birimi "NV", aralığı 0–1. 25 gecenin 25'i reddedildi. Kontrol olmasaydı v1 sessizce yanlış rapor üretecekti.</li>
+  <li><b>DOD'de yanlış birim etiketi:</b> dosyalar "mV" diyor ama değerler µV.</li>
+  </ul></li>
+</ul>
+
+<h2>6. Dış test 1: UCDDB (ikinci hastane, apne şüpheli 25 gece)</h2>
+<p class="small">Önceden kaydedilmiş, tek koşu. Kanallar C3A2 ve Lefteye−RightEye; genlik Sleep-EDF referansına ölçeklendi.</p>
+<table>
+<tr><th>Ölçüt</th><th>v1</th><th>v2</th></tr>
+<tr><td>TST bias / hata SD'si (C1: |bias| ≤ 10)</td><td class="bad">+26,2 / 31,4 → kaldı</td><td class="bad">+20,4 / 25,4 → kaldı</td></tr>
+<tr><td>SE bias (C1: |bias| ≤ 2)</td><td class="bad">+2,7 → kaldı</td><td class="bad">+2,1 → kaldı</td></tr>
+<tr><td>C3 kapsam, TST / SE / N3 (hedef %80–95)</td><td>%72 / %76 / %24</td><td>%76 / %76 / %40 (SOL, WASO, REM geçti)</td></tr>
+<tr><td>C4, TST / SE (≥ %85)</td><td class="bad">%72 / %76 → kaldı</td><td class="good">%88 / %88 → geçti</td></tr>
+</table>
+
+<h2>7. Dış test 2: DOD-H (25 sağlıklı gece, her gece 5 uzman)</h2>
+<p class="small">Önceden kaydedilmiş, tek koşu. Kanallar C3-M2 ve EOG1−EOG2. Referans 5 uzmanın uzlaşısı: çoğunluk oyu, eşitlikte diğerleriyle en iyi uyuşan uzmanın puanı.</p>
+<table>
+<tr><th>Ölçüt</th><th>v1</th><th>v2</th><th>Tek bir uzman (diğer 4'ün uzlaşısına karşı)</th></tr>
+<tr><td>Epoch uyumu</td><td class="n">0,721</td><td class="n"><b>0,826</b></td><td class="n">0,833</td></tr>
+<tr><td>TST bias / hata SD'si</td><td class="n">+14,2 / 23,6</td><td class="n">+14,4 / <b>13,2</b></td><td class="n">−2,3 / 29,5</td></tr>
+<tr><td>SE bias / hata SD'si</td><td class="n">+3,4 / 4,3</td><td class="n">+2,7 / <b>2,3</b></td><td class="n">−0,4 / 5,9</td></tr>
+<tr><td>C1 (TST, SE)</td><td class="bad">kaldı (bias)</td><td class="bad">kaldı (bias)</td><td>–</td></tr>
+<tr><td>C3 kapsam, TST / N3</td><td>%88 / %56</td><td>%100 / %80</td><td>–</td></tr>
+<tr><td>C4, TST / SE</td><td class="good">%92 / %92 → geçti</td><td class="good">%100 / %100 → geçti</td><td>–</td></tr>
+</table>
+<ul>
+<li><b>v2 insan düzeyinde:</b> Evre uyumu tek bir uzmanınkiyle neredeyse aynı. Gecelik TST ve SE'de tek bir uzmandan daha tutarlı. <span class="small">Çekince: model 5 uzmanın, uzmanlar 4'ün uzlaşısına karşı ölçüldü; bu modele küçük bir avantaj sağlıyor.</span></li>
+<li><b>C3 "kaldı" ama güvenli yönde:</b> v2'nin aralıkları DOD'de fazla geniş (kapsam %100; C3'ün üst sınırı %95). Araç olduğundan daha az emin görünüyor.</li>
+</ul>
+
+<h2>8. Yerel kalibrasyon</h2>
+<p><b>Neden gerekti:</b> İki dış testte de aynı yönde bir kayma var: model uykuyu fazla buluyor (TST'de +14 ile +26 dk). Ama hata yayılımı küçük. Yani sorun gürültü değil, hastaneye özgü sabit bir kayma. Büyük olasılıkla Sleep-EDF'ten öğrenilen puanlama alışkanlığından kaynaklanıyor.</p>
+<p><b>Prosedür:</b> Yeni laboratuvar kendi uzmanlarının puanladığı 5 geceyi verir. Her metrik için ortalama kayma çıkarılır; aralık √(1 + 1/5) katı genişletilir; etiket kuralı aynen uygulanır. Değerlendirmede 500 rastgele bölünme kullanıldı: 5 gece kalibrasyona, kalan 20 gece teste.</p>
+<table>
+<tr><th>v2 + 5 yerel gece</th><th>UCDDB <span class="small">(keşifsel)</span></th><th>DOD-H <span class="small">(önceden kaydedilmiş)</span></th></tr>
+<tr><td>TST bias (kalibrasyonsuz → kalibrasyonlu)</td><td>+20,4 → −0,1 dk</td><td>+14,4 → −0,2 dk</td></tr>
+<tr><td>C1 TST / SE geçen bölünme oranı</td><td>%56 / %50</td><td class="good">%88 / %94</td></tr>
+<tr><td>C4 TST / SE geçen bölünme oranı</td><td>%99 / %82</td><td class="good">%100 / %100</td></tr>
+<tr><td>Kapsam, TST / N3</td><td>%93 / %89</td><td>%100 / %91</td></tr>
+</table>
+<ul>
+<li><b>UCDDB'de C1'in sınırı:</b> 5 geceden hesaplanan kaymanın belirsizliği yaklaşık ±11 dk, C1'in 10 dk'lık toleransından büyük. 10 yerel geceyle C1'in geçme oranı %64'e çıkıyor.</li>
+<li><b>DOD'de neden daha iyi:</b> Gürültü daha düşük (TST hata SD'si 13 dk), bu yüzden 5 gece yetiyor.</li>
+</ul>
+
+<h2>9. Hangi sonuç ne kadar güçlü?</h2>
+<table>
+<tr><th>Sonuç</th><th>Tür</th><th>Not</th></tr>
+<tr><td>Stager seçimi (v1 kaldı)</td><td>önceden kaydedilmiş</td><td>proposal kuralı, 2 Aralık</td></tr>
+<tr><td>v2'nin Sleep-EDF ve ilaç çalışması sonuçları</td><td>keşifsel</td><td>sonuçlar görüldükten sonra seçildi</td></tr>
+<tr><td>v1 ve v2'nin UCDDB ve DOD sonuçları</td><td>önceden kaydedilmiş</td><td>kurallar 2 ve 8 Aralık'ta, planlar puanlamadan önce donduruldu (<code>plans-approved-2026-12-08</code>)</td></tr>
+<tr><td>Uzman karşılaştırması (DOD)</td><td>önceden kaydedilmiş, betimsel</td><td>geçme/kalma eşiği yok</td></tr>
+<tr><td>Yerel kalibrasyon, UCDDB</td><td>keşifsel</td><td>UCDDB sonucu görüldükten sonra geliştirildi</td></tr>
+<tr><td>Yerel kalibrasyon, DOD</td><td>önceden kaydedilmiş</td><td><code>site-cal-2026-12-08</code>, DOD'den önce</td></tr>
+<tr><td>Bireysel değişim, sağlıklı çiftler</td><td>keşifsel</td><td>yanlış rapor sınırı sonradan seçildi</td></tr>
+<tr><td>Kalite kontrolü eşikleri</td><td>Sleep-EDF'te ayarlandı</td><td>ölçüm kuralı değil, girdi kontrolü</td></tr>
+</table>
+
+<h2>10. Kısıtlar ve şeffaflık notları</h2>
+<ul>
+<li><b>Ekrana gelen veriler:</b>
+  <ul>
+  <li>UCDDB kayıt tablosuna bakarken hastanenin ölçtüğü 3 uyku verimi değeri ekrana geldi.</li>
+  <li>DOD dosya yapısına bakarken bir uzmanın tek kayıttaki ilk 30 dakikalık puanlaması ekrana geldi.</li>
+  </ul>
+  İkisi de hiçbir kuralı etkilemedi, çünkü kurallar önceden dondurulmuştu.</li>
+<li><b>UCDDB'nin önceki kullanımı:</b> Proposal'dan önce bir kez, yalnızca EEG ile yapılan bir aktarım denemesinde kullanılmıştı (doğruluk 0,54).</li>
+<li><b>UCDDB'de genlik ölçekleme:</b> Dosyalarda kalibrasyon olmadığı için genlik ölçeklendi. Bu, gerçek genlik farklarını da gizliyor.</li>
+<li><b>DOD'de v2:</b> DOD'de yaş ve cinsiyet bilgisi yok; v2 bu bilgiler olmadan çalıştı.</li>
+<li><b>Kanal farkı:</b> Dış testlerde Fpz-Cz yerine merkezi bir kanal (C3) kullanıldı.</li>
+<li><b>Sleep-EDF referansı:</b> Her gece tek bir teknisyen tarafından ve eski R&amp;K kurallarıyla puanlanmış. Gördüğümüz kaymanın bir kısmı bundan kaynaklanıyor olabilir.</li>
+<li><b>Onaylar:</b> Test planları ve prosedürler koordinatör (Erin) tarafından ekip adına onaylandı.</li>
+</ul>
+
+<h2>11. Sıradaki adımlar</h2>
+<table>
+<tr><th>Kim</th><th>İş</th></tr>
+<tr><td>Ömer</td><td>JSON şemasını kesinleştir ve Streamlit arayüzünü bağla. Arayüzde lights-off saati zorunlu olsun. Kalite kontrolünün "rapor verilmedi" ekranı ve <code>--rules v2</code> seçeneği eklensin.</td></tr>
+<tr><td>Meva</td><td>Etiket metinleri ve "rapor verilmedi" metni. C6 protokolünde worked example'ın yeni sayıları kullanılsın.</td></tr>
+<tr><td>Atakan (Meva ile)</td><td>Hata modu analizi. Elimizde artık iki dış veri seti var; neden kayma olduğu ve N3'ün neden en kötü metrik olduğu biyolojik açıdan açıklansın.</td></tr>
+<tr><td>Esma</td><td>Sonuç tablolarını güven aralıklarıyla final raporuna taşı; Gantt ve risk kaydını güncelle.</td></tr>
+<tr><td>Erin</td><td>Final raporun analiz bölümü. İstenirse v2'yi varsayılan yapma kararı (dış testlerde her ölçüde v1'den iyi).</td></tr>
+</table>
+<p class="small">Bütün kod, sonuç dosyaları ve dondurma etiketleri repoda: <code>rules-2026-12-02</code>, <code>rules-v2-2026-12-08</code>, <code>plans-approved-2026-12-08</code>, <code>site-cal-2026-12-08</code>.</p>
+</body></html>
