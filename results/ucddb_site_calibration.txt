@@ -1,0 +1,55 @@
+Site calibration on UCDDB (exploratory); 500 random splits
+
+## v1, k = 3 calibration nights, 22 test nights per split
+metric  bias   errSD  coverage  C1 pass  C3 pass  C4 pass   (share of splits)
+TST      -0.5   31.3     87%      36%      73%        -
+SE       -0.2    7.0     78%      32%      48%        -
+SOL      +0.4   19.6     70%        -      34%        -
+WASO     -0.0   29.0     94%        -      37%        -
+REM      +0.0    9.6     65%        -       9%        -
+N3       -0.1    6.0     78%        -      48%        -
+
+## v1, k = 5 calibration nights, 20 test nights per split
+metric  bias   errSD  coverage  C1 pass  C3 pass  C4 pass   (share of splits)
+TST      -0.5   31.4     86%      45%      93%      79%
+SE       -0.1    7.0     78%      41%      53%      30%
+SOL      +0.2   19.5     72%        -      42%        -
+WASO     +0.1   29.0     94%        -      50%        -
+REM      -0.1    9.6     65%        -      15%        -
+N3       -0.1    6.0     76%        -      42%        -
+
+## v1, k = 10 calibration nights, 15 test nights per split
+metric  bias   errSD  coverage  C1 pass  C3 pass  C4 pass   (share of splits)
+TST      -1.5   31.1     86%      56%      87%      83%
+SE       -0.4    6.9     78%      49%      56%      41%
+SOL      +0.5   18.9     75%        -      50%        -
+WASO     +0.8   28.7     96%        -      38%        -
+REM      -0.2    9.4     63%        -       6%        -
+N3       -0.0    6.0     74%        -      36%        -
+
+## v2, k = 3 calibration nights, 22 test nights per split
+metric  bias   errSD  coverage  C1 pass  C3 pass  C4 pass   (share of splits)
+TST      -0.3   25.4     93%      44%      26%      95%
+SE       -0.1    5.9     81%      40%      77%      67%
+SOL      +0.2   25.1     65%        -      27%        -
+WASO     -0.2   24.7     94%        -      29%        -
+REM      +0.0    4.7     91%        -      41%        -
+N3       -0.0    5.0     90%        -      15%        -
+
+## v2, k = 5 calibration nights, 20 test nights per split
+metric  bias   errSD  coverage  C1 pass  C3 pass  C4 pass   (share of splits)
+TST      -0.1   25.3     93%      56%      91%      99%
+SE       -0.0    5.9     81%      50%      79%      82%
+SOL      -0.0   24.8     67%        -      47%        -
+WASO     +0.2   24.6     93%        -      95%        -
+REM      -0.0    4.7     90%        -      92%        -
+N3       -0.0    5.0     89%        -      74%        -
+
+## v2, k = 10 calibration nights, 15 test nights per split
+metric  bias   errSD  coverage  C1 pass  C3 pass  C4 pass   (share of splits)
+TST      -0.6   25.1     95%      64%      73%     100%
+SE       -0.1    5.8     81%      57%      69%      91%
+SOL      +0.6   24.0     76%        -      56%        -
+WASO     -0.3   24.2     93%        -      82%        -
+REM      +0.0    4.7     90%        -      82%        -
+N3       +0.0    5.0     92%        -      69%        -

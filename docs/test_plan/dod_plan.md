@@ -40,3 +40,9 @@
 ```
 
 **Onay:** Erin Su Öz, Esma Sultan Doğan'ın onayıyla, 8 Aralık 2026. Taslaktaki bütün öneriler değiştirilmeden kabul edildi.
+
+## Ek (8 Aralık 2026, puanlamadan önce): hastaneye özgü kalibrasyon
+- DOD'de ayrıca `docs/rules/site_calibration.md` prosedürü (k = 5 yerel gece, 500 bölünme) v1 ve v2 için uygulanır.
+- Komut: `.venv/bin/python src/site_calibration.py dod`
+- Asıl plandaki kalibrasyonsuz sonuçlar değişmez; bu ek sonuç onların yanında raporlanır.
+- **Onay:** Erin Su Öz (koordinatör).
