@@ -77,11 +77,14 @@ class Profile:
         elif version == "v2.1":
             from . import rules_v21
             self.rules, self.correction, self.stager_name = rules_v21, None, rules_v21.STAGER
+        elif version == "v3":
+            from . import rules_v3
+            self.rules, self.correction, self.stager_name = rules_v3, None, rules_v3.STAGER
         else:
             raise ValueError(version)
 
 
-DEFAULT_RULES = "v2.1"  # 8 Dec 2026: v2 stager without the per-night correction (docs/rules/v21_default.md)
+DEFAULT_RULES = "v3"  # 9 Dec 2026: whole-night window finder, v2 stager, three-dataset ranges (docs/rules/v3_default.md)
 
 
 def night(recording, stager, lights_off=None, lights_on=None, profile=None):
@@ -92,7 +95,8 @@ def night(recording, stager, lights_off=None, lights_on=None, profile=None):
     b = recording.epoch_at(lights_on) if lights_on else None
     if getattr(stager, "needs_window", False):
         # window first (v1 stager, frozen window method), then stage inside the window
-        a, b = analysis_window(LightGBMStager(*stager.channels).predict_proba(recording), a, b)
+        window_model = MODELS / getattr(r, "WINDOW_MODEL", "lgbm_eeg_eog_v1.txt")
+        a, b = analysis_window(LightGBMStager(*stager.channels, model_file=window_model).predict_proba(recording), a, b)
         P = stager.predict_window(recording, a, b)
     else:
         P_all = stager.predict_proba(recording)

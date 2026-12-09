@@ -42,6 +42,8 @@ Hızlı kontrol (Sleep-EDF verisi gerekiyor):
 
 **Adım 3b, evre modeli (`src/v3_stager.py`, `results/v3_stager.txt`), tamam:** 15 aday (eğitim verisi × YASA ağırlığı), iç içe CV, üç veri seti. Çok merkezli eğitim hiçbir katmanda seçilmedi. İç seçim 10 katmanın 8'inde "sedf, YASA ağırlığı 0,25" seçti. Dış döngüde v2.1'i geçmedi: seçim ölçütü 0,374 (v2.1: 0,371). Sleep-EDF'te biraz daha iyi (TST MAE 25,9 / 27,9), UCDDB ve DOD-H'de biraz daha kötü (DOD TST SD 17,5 / 14,6). Sonuç: evre modeli v2.1 olarak kalır (Sleep-EDF, ağırlık 0,5).
 
+**Adım 4a, dondurma, tamam:** v3 = tüm kayıtla eğitilmiş pencere bulucu + v2 evre modeli + üç setten eşit ağırlıklı aralıklar. Etiket `rules-v3-2026-12-09`, belge `docs/rules/v3_default.md`, varsayılan kural seti v3. **Sıradaki:** DOD-O test planı (`docs/test_plan/dodo_plan.md`), Erin'in onayı, sonra DOD-O indirme → blind → bir kez score.
+
 Yeniden çalıştırmak için (PowerShell, Windows'ta OpenBLAS çökmesine karşı tek iş parçacığı):
 ```
 $env:OPENBLAS_NUM_THREADS='1'; $env:MKL_NUM_THREADS='1'; $env:THREADS='2'
