@@ -13,6 +13,10 @@
 - **Confirmatory test (DOD-O, 55 apnoea patients, 5 scorers):** [docs/reports/dodo_sonuc.md](docs/reports/dodo_sonuc.md).
   v3 failed C1/C3/C4 for TST and SE (bias +17.5 min); epoch agreement 0.839 vs 0.806 for a single scorer.
   Run 1 was invalid (alignment bug in the evaluation code, [docs/test_plan/dodo_plan.md](docs/test_plan/dodo_plan.md) Ek 1).
+- **Second confirmatory test (HMC, new hospital and device, 151 patients):** [docs/reports/hmc_sonuc.md](docs/reports/hmc_sonuc.md).
+  TST passes C3 and C4 but fails C1 (bias −18.9 min); with 15 locally scored nights (`--site`), TST passes C1/C3/C4
+  in most splits. The sign of the offset depends on the group (DOD-O +17.5, HMC −18.9 min).
+- **Site calibration in the product:** `python -m sleeprc calibrate local.csv -o site.json`, then `--site site.json` ([sleeprc/README.md](sleeprc/README.md)).
 - **v3 pipeline scripts** (Windows: set `OPENBLAS_NUM_THREADS=1`): `src/v3_baseline.py`, `src/v3_window.py`,
   `src/v3_stager.py`, `scripts/freeze_v3.py`, `src/dod_run.py --set dodo`, `src/export_per_night_v3.py`.
 - **Handover / how to continue on another machine:** [docs/DEVAM.md](docs/DEVAM.md).

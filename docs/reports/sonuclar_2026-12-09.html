@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><title>Sleep Report Card – v3 ve DOD-O Sonuç Raporu</title>
+<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><title>Sleep Report Card – v3, DOD-O ve HMC Sonuç Raporu</title>
 <style>
 @page{size:A4;margin:15mm 15mm}
 body{font-family:-apple-system,"Segoe UI","Helvetica Neue",Arial,sans-serif;font-size:10pt;line-height:1.45;color:#1d1d1f}
@@ -17,7 +17,7 @@ li::before{content:"";position:absolute;left:2px;top:.62em;width:5px;height:5px;
 ul ul li::before{background:none;border:1px solid #2b5c8a;width:4px;height:4px} .small{font-size:8.8pt;color:#555}
 </style></head><body>
 
-<h1>Sleep Report Card: v3 ve DOD-O Sonuç Raporu</h1>
+<h1>Sleep Report Card: v3, DOD-O ve HMC Sonuç Raporu</h1>
 <p class="sub">Team01 · 9 Aralık 2026 · Hazırlayan: Erin Su Öz (koordinatör) · Repo: <code>Ringodono/sleep-prestudy</code> · Önceki rapor: <code>sonuclar_2026-12-08.pdf</code></p>
 
 <div class="box"><b>Beş cümlede sonuç</b>
@@ -27,6 +27,7 @@ ul ul li::before{background:none;border:1px solid #2b5c8a;width:4px;height:4px} 
 <li><b>Bütün seçimler iç içe çapraz doğrulamayla yapıldı.</b> Pencere kuralı 14 aday arasından seçildi. Evre modeli için 15 aday denendi; hiçbiri mevcut modeli güvenilir şekilde geçemedi, bu yüzden değiştirilmedi. Sonuç <b>v3</b> olarak donduruldu.</li>
 <li><b>Temiz onay testi (DOD-O, 55 apneli hasta, 5 uzman) karışık sonuç verdi.</b> Modelin evre uyumu (0,839) tek bir uzmanınkinden (0,806) yüksek ve gece gece dağılımı uzmanlar arası farkla aynı düzeyde. Ama model apneli hastalarda uykuyu sistematik olarak fazla buluyor (TST +17,5 dk). Bu yüzden TST ve SE kriterleri <b>geçilemedi</b>.</li>
 <li><b>Zor gece göstergesi temiz testte doğrulandı.</b> İşaretli gecelerde TST hatası 43 dk, diğerlerinde 16 dk. Bu gecelerde uzmanlar da birbirinden belirgin biçimde daha fazla ayrışıyor.</li>
+<li><b>İkinci temiz test, yeni bir hastane ve cihazla (HMC, 151 hasta):</b> TST için C3 ve C4 geçti, C1 sapma yüzünden kaldı (−18,9 dk; bu sefer uykuyu az buluyor). 15 yerel geceyle kalibre edilince TST'de üç kriter de bölünmelerin çoğunda geçiyor.</li>
 </ul></div>
 
 <div class="box warn"><b>8 Aralık raporundan geçersiz kalanlar.</b>
@@ -120,6 +121,22 @@ ul ul li::before{background:none;border:1px solid #2b5c8a;width:4px;height:4px} 
 <li><b>v2.1 (ikincil, betimsel):</b> Aynı evre modeli olduğu için sapma ve SD neredeyse aynı. Aralıkları daha geniş (TST ±51,3) olduğundan TST'de C3 ve C4 geçiyor. Bu bir model farkı değil, aralık genişliği farkı.</li>
 </ul>
 
+<h2>6b. İkinci onay testi: HMC (yeni hastane ve cihaz, 151 hasta)</h2>
+<p class="small">Önceden kaydedilmiş: plan veri indirilmeden onaylandı (<code>plan-hmc-approved-2026-12-09</code>). Haaglanden Medisch Centrum (Hollanda), karışık uyku bozuklukları, SOMNOmedics cihazı, AASM 2.4, tek puanlama. Projenin hiçbir aşamasında kullanılmadı. Kanallar C3-M2 ve E1−E2; 151 gecenin hepsi kalite kontrolünden geçti. Ayrıntılar: <code>docs/reports/hmc_sonuc.md</code>.</p>
+<table>
+<tr><th>Metrik</th><th>Sapma</th><th>Hata SD</th><th>C1</th><th>Kapsam [%95 GA]</th><th>C3 (%80–95)</th><th>C4 (≥%85)</th></tr>
+<tr><td>TST</td><td class="n">−18,9 dk</td><td class="n">37,3</td><td class="bad">kaldı</td><td class="n">%81 [75, 87]</td><td class="good">geçti</td><td class="good">%87 geçti</td></tr>
+<tr><td>SE</td><td class="n">−4,1</td><td class="n">7,9</td><td class="bad">kaldı</td><td class="n">%75 [68, 82]</td><td class="bad">kaldı</td><td class="bad">%82 kaldı</td></tr>
+<tr><td>SOL / WASO</td><td class="n">+3,1 / +18,6 dk</td><td class="n">10,2 / 32,0</td><td>–</td><td class="n">%94 / %83</td><td class="good">geçti / geçti</td><td>–</td></tr>
+<tr><td>REM</td><td class="n">+2,8</td><td class="n">4,0</td><td>–</td><td class="n">%90 [84, 94]</td><td class="good">geçti</td><td>–</td></tr>
+<tr><td>N3</td><td class="n">−10,1</td><td class="n">7,1</td><td>–</td><td class="n">%64 [56, 71]</td><td class="bad">kaldı</td><td>–</td></tr>
+</table>
+<ul>
+<li><b>Epoch uyumu 0,738.</b> Teknisyenlerin N1 dediği epoch'ların %38'ine model "uyanık" diyor; uykunun eksik bulunmasının ana nedeni bu. N3'ün yarısı N2 olarak tahmin ediliyor.</li>
+<li><b>Zor gece göstergesi:</b> Gecelerin %60'ını işaretledi; Sleep-EDF eşiği bu grup için düşük kalıyor. Yine de işaretli gecelerde TST hatası 37,6 dk, diğerlerinde 16,4 dk (p &lt; 0,001).</li>
+<li><b>Yerel kalibrasyon (önceden belirlenmiş):</b> TST'de C1 / C3 / C4'ün geçtiği bölünme oranı 5 geceyle %53 / %87 / %88, <b>15 geceyle %67 / %96 / %98</b>. SE'de 15 geceyle %63 / %87 / %63.</li>
+</ul>
+
 <h2>7. Değerlendirme kodundaki hizalama hatası</h2>
 <div class="box warn">
 <b>Ne oldu?</b> DOD-O'nun ilk puanlamasında epoch uyumu 0,41 çıktı. Teşhis şunu gösterdi: DOD-O'nun sinyal dosyaları, beş uzmanın da puanladığı ilk epoch'tan başlıyor. Uzman dosyaları ise kaydın tamamını kapsıyor. Kodumuz lights-off kaymasını sinyale ikinci kez uyguladı. Sonuçta 51 gecede tahmin ile uzman puanı 4 dk ile 3,8 saat arasında kaydı.<br>
@@ -141,7 +158,10 @@ ul ul li::before{background:none;border:1px solid #2b5c8a;width:4px;height:4px} 
 <tr><td>UCDDB (apne şüphesi)</td><td>keşifsel</td><td class="n">25</td><td class="n">+0,7 / 22,6</td><td class="n">+0,2 / 5,4</td><td class="n">%92</td></tr>
 <tr><td>DOD-H (sağlıklı, hastane)</td><td>keşifsel</td><td class="n">25</td><td class="n">−0,8 / 12,3</td><td class="n">−0,1 / 2,6</td><td class="n">%100</td></tr>
 <tr><td><b>DOD-O (apne, hastane)</b></td><td><b>onay testi</b></td><td class="n">55</td><td class="n"><b>+17,5 / 32,4</b></td><td class="n"><b>+3,6 / 6,9</b></td><td class="n"><b>%78</b></td></tr>
+<tr><td><b>HMC (karışık, yeni hastane)</b></td><td><b>onay testi</b></td><td class="n">151</td><td class="n"><b>−18,9 / 37,3</b></td><td class="n"><b>−4,1 / 7,9</b></td><td class="n"><b>%81</b></td></tr>
+<tr><td>İlaç çalışması (yaşlı, hastane)</td><td>keşifsel</td><td class="n">44</td><td class="n">−18,1 / 18,6</td><td class="n">−7,6 / 3,5</td><td class="n">%93</td></tr>
 </table>
+<p><b>Ortak örüntü:</b> Hata dağılımı gruptan gruba benzer (temiz testlerde TST SD 32–37 dk, uzmanlar arası düzeyde). Değişen, sabit sapmanın yönü ve büyüklüğü: −19 ile +18 dk arasında. Bu yüzden ürün mutlak değerler için yerel kalibrasyona ihtiyaç duyuyor; aynı kişide geceler arası farkı ise iyi ölçüyor (ilaç çalışmasında kişi bazında r = 0,91).</p>
 <p class="small">Gece başına değerler <code>results/per_night_v3.csv</code> dosyasında (Esma'nın orantılı sapma analizi için). Sleep-EDF ve UCDDB, Sleep-EDF'te eğitilmiş modellerle; DOD-H satırları düzeltilmiş hizalamayla.</p>
 
 <h2>9. Hangi sonuç ne kadar güçlü?</h2>
@@ -152,6 +172,8 @@ ul ul li::before{background:none;border:1px solid #2b5c8a;width:4px;height:4px} 
 <tr><td>v3'ün Sleep-EDF sayıları</td><td>dış döngü (kişi bazlı)</td><td>test kişileri hiçbir seçimde kullanılmadı</td></tr>
 <tr><td>v3'ün UCDDB ve DOD-H sayıları</td><td>keşifsel</td><td>iki set de daha önce görülmüştü</td></tr>
 <tr><td><b>v3'ün DOD-O sonucu</b></td><td><b>önceden kaydedilmiş</b></td><td>tek temiz test; ilk çalıştırma kod hatası yüzünden geçersiz (Bölüm 7)</td></tr>
+<tr><td><b>v3'ün HMC sonucu</b></td><td><b>önceden kaydedilmiş</b></td><td>yeni hastane ve cihaz; plan indirmeden önce onaylandı</td></tr>
+<tr><td>Yerel kalibrasyon k = 15, HMC</td><td>önceden kaydedilmiş, ek analiz</td><td>k = 15 önerisi DOD-O'dan sonra keşifsel olarak çıkmıştı; HMC'de önceden belirlendi</td></tr>
 <tr><td>Zor gece göstergesi, DOD-O</td><td>önceden kaydedilmiş, betimsel</td><td>eşik Sleep-EDF'ten, ilişki DOD-H'de bulunmuştu</td></tr>
 <tr><td>Hastaneye özgü kalibrasyon, DOD-O</td><td>önceden kaydedilmiş, ek analiz</td><td>prosedür 8 Aralık'ta donduruldu</td></tr>
 <tr><td>DOD-H düzeltilmiş puanlama</td><td>keşifsel</td><td>hizalama düzeltmesi</td></tr>
@@ -160,7 +182,8 @@ ul ul li::before{background:none;border:1px solid #2b5c8a;width:4px;height:4px} 
 <h2>10. Kısıtlar ve şeffaflık notları</h2>
 <ul>
 <li><b>DOD-O testinin niteliği:</b> DOD-O, DOD-H ile aynı cihaz ve aynı ekipten geliyor ve DOD-H geliştirmede kullanıldı. Bu, "aynı cihaz, yeni hasta grubu" testi, "yeni hastane" testi değil.</li>
-<li><b>Temiz test seti kalmadı:</b> DOD-O da kullanıldı. Bundan sonraki iyileştirmeler (örneğin apne grubu için sapma düzeltmesi) ancak keşifsel olarak raporlanabilir.</li>
+<li><b>Temiz test setleri kullanıldı:</b> DOD-O ve HMC de kullanıldı. Bundan sonraki iyileştirmeler (örneğin N1/uyanıklık ayrımı, sapma düzeltmesi) ancak keşifsel olarak raporlanabilir ya da yeni bir veri setinde test edilmelidir.</li>
+<li><b>HMC:</b> Tek puanlama; kişi bazında yaş ve cinsiyet yok; hastane içi ve ambulatuvar kayıtlar ayrı işaretlenmemiş.</li>
 <li><b>İkinci çalıştırma:</b> DOD-O planı tek puanlama öngörüyordu. İlk çalıştırma kod hatası yüzünden geçersiz sayıldı. Karar ve gerekçe ikinci çalıştırmadan önce plana yazıldı; iki çalıştırma da repoda.</li>
 <li><b>Taşınan değerler:</b> C5 ve kohort referansı v2'den taşınmıştı. v3 ile ilaç çalışmasının 44 gecesinde yeniden türetildi: kohort referansı neredeyse aynı (TST +22,0 dk, taşınan +22,8), C5 yine doğrulanamıyor (anlamlı değişim çok az). <span class="small">(<code>results/v3_telemetry.txt</code>)</span></li>
 <li><b>Sapmanın yönü gruba göre değişiyor (keşifsel):</b> İlaç çalışmasının tek gecelerinde v3 uykuyu az buluyor (TST −18,1 dk, SE kapsamı %57), DOD-O'da fazla (+17,5 dk). Kişi bazındaki ilaç etkileri ise iyi yakalanıyor (TST için r = 0,91). Bu, yeni her grup için yerel kalibrasyon gerektiği sonucunu destekliyor.</li>
@@ -180,5 +203,5 @@ ul ul li::before{background:none;border:1px solid #2b5c8a;width:4px;height:4px} 
 <tr><td>Atakan (Meva ile)</td><td>Apneli hastalarda neden uykunun fazla bulunduğunu biyolojik açıdan açıklamak (hata modu analizi).</td></tr>
 <tr><td>Erin</td><td>Final raporun analiz bölümü. İsteğe bağlı keşifsel analiz: DOD-O'daki sapmanın apne şiddetiyle ilişkisi.</td></tr>
 </table>
-<p class="small">Etiketler: <code>rules-v3-2026-12-09</code>, <code>plan-dodo-approved-2026-12-09</code>, <code>dodo-blind-2026-12-09</code> (geçersiz), <code>dodo-blind2-2026-12-09</code>, <code>dodo-scored-2026-12-09</code>.</p>
+<p class="small">Etiketler: <code>rules-v3-2026-12-09</code>, <code>plan-dodo-approved-2026-12-09</code>, <code>dodo-blind-2026-12-09</code> (geçersiz), <code>dodo-blind2-2026-12-09</code>, <code>dodo-scored-2026-12-09</code>, <code>plan-hmc-approved-2026-12-09</code>, <code>hmc-blind-2026-12-09</code>, <code>hmc-scored-2026-12-09</code>.</p>
 </body></html>

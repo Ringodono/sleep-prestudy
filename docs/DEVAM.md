@@ -48,6 +48,14 @@ Hızlı kontrol (Sleep-EDF verisi gerekiyor):
 
 **9 Aralık akşamı:** Worked example v3 ile yeniden üretildi (`docs/worked_example.md`). Yeni sonuç raporu: `docs/reports/sonuclar_2026-12-09.pdf` (8 Aralık raporunun yerine geçer). README'ye güncel durum bölümü eklendi. Ekip ve hoca DOD-O sonucu ile hizalama hatası hakkında bilgilendirildi.
 
+**9 Aralık gece, ek işler:**
+- Hata modu analizi (`results/v3_error_modes.txt`).
+- Kohort referansı ve C5'in v3 ile yeniden türetilmesi (`results/v3_telemetry.txt`); değerler aynı çıktı.
+- Kalibrasyon için kaç gece gerektiği (`results/v3_calibration_k.txt`).
+- Ürüne `calibrate` komutu ve `--site` seçeneği.
+- Regresyon testleri (`tests/test_regressions.py`); toplam 11 test geçiyor.
+- **HMC yeni hastane testi (`docs/reports/hmc_sonuc.md`):** Plan onaylandı, veri indirildi, kör adım ve tek puanlama yapıldı. TST'de C3 ve C4 geçti, C1 sapma yüzünden kaldı (−18,9 dk). k = 15 kalibrasyonla TST'de üç kriter de bölünmelerin çoğunda geçiyor. Artık temiz test seti kalmadı.
+
 Yeniden çalıştırmak için (PowerShell, Windows'ta OpenBLAS çökmesine karşı tek iş parçacığı):
 ```
 $env:OPENBLAS_NUM_THREADS='1'; $env:MKL_NUM_THREADS='1'; $env:THREADS='2'
