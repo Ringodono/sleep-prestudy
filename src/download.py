@@ -28,6 +28,8 @@ SETS = {
     "sleep-accel/1.0.0": r"(heart_rate|labels|motion)/\d+_\w+\.txt|LICENSE\.txt",
     "sleep-edfx/1.0.0": r"sleep-cassette/SC4\d\d\d\w\w-(PSG|Hypnogram)\.edf|SC-subjects\.xls"
                         r"|sleep-telemetry/ST7\d\d\d\w\w-(PSG|Hypnogram)\.edf|ST-subjects\.xls",
+    # HMC (new-hospital test, docs/test_plan/hmc_plan.md); only after the plan was approved
+    "hmc-sleep-staging/1.1": r"recordings/SN\d{3}(\.edf|_sleepscoring\.txt)|Subjects_info_aggregated\.txt|LICENSE\.txt",
 }
 
 
