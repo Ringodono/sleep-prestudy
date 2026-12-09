@@ -1,6 +1,8 @@
 # Görev: orantılı sapma analizi (Esma)
 
-**Verilen:** 8 Aralık 2026, Erin (koordinatör) · **Teslim:** 11 Aralık Perşembe akşamı · **Sonucu koyacağın yer:** `docs/test_plan/oransal_sapma_sonuc.md` (grafikler aynı klasöre)
+**Verilen:** 8 Aralık 2026, Erin (koordinatör) · **Güncellendi:** 9 Aralık 2026 (v3'e geçildi, veri dosyası değişti) · **Teslim:** 11 Aralık Perşembe akşamı · **Sonucu koyacağın yer:** `docs/test_plan/oransal_sapma_sonuc.md` (grafikler aynı klasöre)
+
+> **9 Aralık güncellemesi:** Analiz **v3** (yeni varsayılan ürün, `docs/rules/v3_default.md`) için yapılır. Eski dosya `results/per_night_v2.csv` **kullanılmamalı**: Sleep-EDF satırları sızmalı pencereyle üretilmişti (`docs/rules/protokol_v3.md`, S1) ve DOD-H'de 2 gecede hizalama hatası vardı (`docs/test_plan/dodo_plan.md`, Ek 1). Yeni dosya: `results/per_night_v3.csv`.
 
 ## Soru
 Aracın hatası gecenin kendisine bağlı mı? Örneğin az uyuyan kişilerde TST hatası daha mı büyük, ya da yönü mü değişiyor?
@@ -8,19 +10,22 @@ Aracın hatası gecenin kendisine bağlı mı? Örneğin az uyuyan kişilerde TS
 Bağlıysa, şu an kullandığımız "metrik başına tek genişlikli aralık" bazı gecelerde gereğinden dar, bazılarında gereğinden geniş kalır. Bu, ölçüm sistemi analizinin (IE) tam olarak cevaplaması gereken bir soru.
 
 ## Veri
-**Dosya:** `results/per_night_v2.csv`. Excel'de açılabilir; her satır bir gece ve bir metrik.
+**Dosya:** `results/per_night_v3.csv` (`src/export_per_night_v3.py` ile üretildi). Excel'de açılabilir; her satır bir gece ve bir metrik.
 
 | Sütun | Anlamı |
 |---|---|
-| `dataset` | `sleepedf` (153 gece), `ucddb` (25), `dod` (25) |
+| `dataset` | `sleepedf` (153 gece, 78 kişi), `ucddb` (25), `dod` (DOD-H, 25); puanlamadan sonra `dodo` (DOD-O, 54) eklenecek |
+| `person`, `night` | Kişi ve gece. Sleep-EDF'te çoğu kişinin 2 gecesi var; diğer setlerde her kişi tek gece (`night` = 1) |
 | `metric` | TST, SE, SOL, WASO, REM, N3 |
-| `variant` | `correction` = şu anki ürün (v2 + düzeltme); `none` = düzeltmesiz v2 |
-| `expert` | Uzmanın değeri (DOD'de 5 uzmanın uzlaşısı) |
+| `variant` | `v3` = şu anki ürün (tüm geceyle eğitilmiş pencere bulucu, düzeltme yok); `v2.1` = aynı model, eski pencere kuralı |
+| `expert` | Uzmanın değeri, aracın penceresinde (DOD'de 5 uzmanın uzlaşısı) |
 | `estimate` | Aracın değeri |
 | `error` | estimate − expert |
-| `half_width` | Aracın %90 aralığının yarı genişliği |
+| `half_width` | O variant'ın donmuş %90 aralığının yarı genişliği |
 
-**Öncelik:** TST ve SE, iki variant da, üç veri seti ayrı ayrı.
+Sleep-EDF değerleri kişi bazlı çapraz doğrulamadan (test kişisi modeli hiç görmedi). UCDDB ve DOD-H daha önce görüldü, sonuçları keşifsel. DOD-O tek temiz test seti; satırları gelince ayrıca raporla.
+
+**Öncelik:** TST ve SE, iki variant da, veri setleri ayrı ayrı. Sleep-EDF'te aynı kişinin iki gecesi bağımsız değil; regresyonda bunu kısıt olarak not etmen yeterli.
 
 ## Yöntem: regresyon tabanlı Bland–Altman (Bland ve Altman, 1999)
 1. **Orantılı sapma:** x = (expert + estimate) / 2, y = error. y'yi x'e doğrusal regresyonla bağla. Eğim 0'dan anlamlı derecede farklıysa (eğimin %95 güven aralığı 0'ı içermiyorsa) orantılı sapma var demektir.
@@ -36,7 +41,9 @@ Araç serbest: Excel (doğrusal regresyon: Veri Çözümleme eklentisi) ya da Py
 - **Öneri (2–3 cümle):** Tek genişlikli aralık yeterli mi, yoksa genişlik gecenin uzunluğuna göre mi değişmeli?
 
 ## Arka plan: neden şimdi önemli?
-- Dış testlerde düzeltmesiz v2'nin sapması neredeyse sıfır çıktı (TST +1 dk). Düzeltmeli ürünün sapması ise +14 ile +20 dk arasındaydı (`results/no_correction.txt`). Hangi variantın varsayılan olacağına karar vermemize senin analizin de yardım edecek.
+- v3'ün aralıkları metrik başına tek genişlikli (örneğin TST ±40,6 dk) ve üç veri setinden eşit ağırlıkla hesaplandı. Senin analizin bu genişliğin gecenin uzunluğuna göre değişmesi gerekip gerekmediğini söyleyecek.
+- Sleep-EDF'te pencere bazı gecelerde hâlâ fazla uzuyor ve TST hatası büyüyor (`results/v3_window.txt`). Bu geceler grafikte uç değer olarak görünebilir; varsa ayrıca belirt.
+- Düzeltmeli/düzeltmesiz v2 sorusu kapandı: düzeltme dış testlerde sapma ürettiği için ürün düzeltmesiz (`docs/rules/v21_default.md`).
 - DOD'de 5 uzman aynı gecenin TST'si için kendi aralarında ortalama yaklaşık 49 dk ayrışıyor (en yüksek ile en düşük değer arası; `results/dod_human_uncertainty.txt`).
 
 **Kaynak:** Bland, J. M., and Altman, D. G. (1999). Measuring agreement in method comparison studies. *Statistical Methods in Medical Research*, 8(2), 135–160.
