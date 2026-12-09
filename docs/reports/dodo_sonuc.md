@@ -1,0 +1,46 @@
+# DOD-O onay testi sonuçları (9 Aralık 2026)
+
+**Ne test edildi?** v3 (`rules-v3-2026-12-09`), DOD-O'ya bakılmadan donduruldu. Plan: `docs/test_plan/dodo_plan.md` (onay etiketi `plan-dodo-approved-2026-12-09`). Veri: 55 apneli hasta, her gece 5 uzman. Ham çıktı: `results/dodo/C3_M2_EOG1mEOG2/score.txt`, `results/dodo_site_calibration.txt`.
+
+**İki çalıştırma.** İlk puanlama bir veri hizalama hatası yüzünden geçersiz (`results/dodo/run1_INVALID_alignment/`, plan Ek 1). Hata v3'ün kendisinde değil, değerlendirme kodundaydı. Aşağıdaki sonuçlar, düzeltilmiş hizalamayla yapılan ikinci çalıştırmadan (etiket `dodo-blind2-2026-12-09`). v3'ün kuralları ve modeli iki çalıştırmada da aynı.
+
+## Ana sonuç: v3, 55 gece (hepsi kalite kontrolünden geçti)
+
+| Metrik | Sapma | Hata SD | Kişi içi SD | C1 | Kapsam [%95 GA] | C3 (%80–95) | C4 (≥%85) |
+|---|---|---|---|---|---|---|---|
+| TST | +17,5 dk | 32,4 | 53,4 | **kaldı** (sapma > 10) | %78 [66, 87] | **kaldı** | %84, **kaldı** |
+| SE | +3,6 puan | 6,9 | 9,9 | **kaldı** (sapma > 2) | %78 [66, 87] | **kaldı** | %82, **kaldı** |
+| SOL | −3,8 dk | 10,8 | 22,4 | | %96 [88, 99] | kaldı (fazla geniş) | |
+| WASO | −8,5 dk | 29,8 | 93,9 | | %78 [66, 87] | kaldı | |
+| REM | +2,6 puan | 4,2 | 6,0 | | %89 [78, 95] | **geçti** | |
+| N3 | −2,1 puan | 4,7 | 4,8 | | %95 [85, 98] | **geçti** | |
+
+## Uzmanlarla karşılaştırma (betimsel)
+- **Epoch uyumu:** model ile 5 uzmanın uzlaşısı **0,839**. Bir uzman ile diğer dördünün uzlaşısı 0,806.
+- **Hata SD'si (model / uzman):** TST 32,4 / 33,0 dk; SE 6,9 / 7,2; REM 4,2 / 3,9; N3 4,7 / 12,0.
+- **Sonuç:** Modelin gece gece dağılımı tek bir uzmanınkiyle aynı düzeyde. Farkı yaratan, sabit bir yöndeki sapma: model apneli hastalarda uykuyu fazla tahmin ediyor (TST +17,5 dk, SE +3,6 puan).
+
+## Zor gece göstergesi (betimsel)
+- 55 gecenin 18'i işaretlendi.
+- **TST mutlak hatası:** işaretli gecelerde 42,8 dk, diğerlerinde 16,3 dk (p = 0,004).
+- **REM mutlak hatası:** işaretli gecelerde 6,1, diğerlerinde 2,5 (p < 0,001).
+- **Uzmanlar da işaretli gecelerde daha çok ayrışıyor:** uzman entropisi 0,34'e karşı 0,24 (p = 0,001), 5 uzman arasında TST SD'si 27,5'e karşı 10,0 dk (p < 0,001).
+- **Yorum:** DOD-H'de keşfedilen ilişki, temiz test setinde doğrulandı.
+
+## Hastaneye özgü kalibrasyon (plandaki ek analiz; k = 5 yerel gece, 500 bölünme)
+- Sapma ortadan kalkıyor: TST −0,3 dk, SE −0,1 puan. TST ve SE kapsamı %81.
+- Ancak 5 gecelik kalibrasyon kararsız. TST'de C1 bölünmelerin %49'unda, C3 %84'ünde, C4 %70'inde geçiyor. SE'de C1 %46, C4 %36.
+
+## İkincil analiz: v2.1 (betimsel, geçme/kalma kararı yok)
+- Aynı evre modeli olduğu için sapma ve SD neredeyse aynı (TST +18,2 / 30,5).
+- v2.1'in aralıkları daha geniş (TST ±51,3 dk). Bu yüzden TST'de C3 ve C4 geçiyor. Bu bir model farkı değil, aralık genişliği farkı.
+
+## Değerlendirme
+- **v3 onay testini TST ve SE için geçemedi.** Temel neden, apneli hasta grubunda sistematik olarak uykunun fazla tahmin edilmesi. Hata dağılımı uzmanlar arası farkla aynı düzeyde.
+- **v3'ün aralıkları bu grup için biraz dar kaldı.** Kapsam %78; hedef en az %80.
+- **Bu sonuç bir sonraki adımı gösteriyor:** yeni bir hasta grubunda sabit kaymayı düzeltmek gerekiyor. Hastaneye özgü kalibrasyon bunu yapıyor, ama 5 gece kararlı bir düzeltme için az. Bu, ileride test edilecek bir hipotez.
+
+## Kısıtlar
+- DOD-O, DOD-H ile aynı cihaz ve aynı ekipten geliyor. Bu test "aynı cihaz, yeni hasta grubu" testi, "yeni hastane" testi değil.
+- v3'ün aralıkları, DOD-H'nin hizalaması kaymış 2 gecesini hatalı haliyle içeriyor.
+- İlk çalıştırma geçersiz sayıldı. Hizalama düzeltmesi, sonuçlara bakarak değil, dosyanın kendi hipnogramıyla doğrulandı. Gerekçe ve karar plan Ek 1'de.

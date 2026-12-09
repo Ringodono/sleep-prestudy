@@ -42,7 +42,9 @@ Hızlı kontrol (Sleep-EDF verisi gerekiyor):
 
 **Adım 3b, evre modeli (`src/v3_stager.py`, `results/v3_stager.txt`), tamam:** 15 aday (eğitim verisi × YASA ağırlığı), iç içe CV, üç veri seti. Çok merkezli eğitim hiçbir katmanda seçilmedi. İç seçim 10 katmanın 8'inde "sedf, YASA ağırlığı 0,25" seçti. Dış döngüde v2.1'i geçmedi: seçim ölçütü 0,374 (v2.1: 0,371). Sleep-EDF'te biraz daha iyi (TST MAE 25,9 / 27,9), UCDDB ve DOD-H'de biraz daha kötü (DOD TST SD 17,5 / 14,6). Sonuç: evre modeli v2.1 olarak kalır (Sleep-EDF, ağırlık 0,5).
 
-**Adım 4a, dondurma, tamam:** v3 = tüm kayıtla eğitilmiş pencere bulucu + v2 evre modeli + üç setten eşit ağırlıklı aralıklar. Etiket `rules-v3-2026-12-09`, belge `docs/rules/v3_default.md`, varsayılan kural seti v3. **Sıradaki:** DOD-O test planı (`docs/test_plan/dodo_plan.md`), Erin'in onayı, sonra DOD-O indirme → blind → bir kez score.
+**Adım 4a, dondurma, tamam:** v3 = tüm kayıtla eğitilmiş pencere bulucu + v2 evre modeli + üç setten eşit ağırlıklı aralıklar. Etiket `rules-v3-2026-12-09`, belge `docs/rules/v3_default.md`, varsayılan kural seti v3. 
+
+**Adım 4b, DOD-O onay testi, tamam (`docs/reports/dodo_sonuc.md`):** İlk puanlama hizalama hatası yüzünden geçersiz sayıldı (plan Ek 1); düzeltilmiş ikinci çalıştırmanın sonuçları şöyle. v3 TST ve SE'de C1, C3 ve C4'ü geçemedi: sapma +17,5 dk / +3,6 puan, kapsam %78. Epoch uyumu 0,839, tek uzmanın uyumu 0,806; hata SD'si uzmanlar arası farkla aynı düzeyde. REM ve N3'te C3 geçti. Zor gece göstergesi doğrulandı. 5 gecelik kalibrasyon sapmayı siliyor ama kararsız. Aynı hizalama hatası DOD-H'de de 2 geceyi etkilemişti; DOD-H yeniden puanlandı, geçme/kalma durumları değişmedi. Esma'nın verisi: `results/per_night_v3.csv` (DOD-O dahil).
 
 Yeniden çalıştırmak için (PowerShell, Windows'ta OpenBLAS çökmesine karşı tek iş parçacığı):
 ```

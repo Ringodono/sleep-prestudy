@@ -1,0 +1,10 @@
+Site calibration on DODO (clean, frozen before scoring); 500 random splits
+
+## v3, k = 5 calibration nights, 50 test nights per split
+metric  bias   errSD  coverage  C1 pass  C3 pass  C4 pass   (share of splits)
+TST      -0.3   32.3     81%      49%      84%      70%
+SE       -0.1    6.8     81%      46%      79%      36%
+SOL      -0.2   10.8     96%        -       0%        -
+WASO     +0.5   29.8     80%        -      57%        -
+REM      +0.0    4.2     94%        -      62%        -
+N3       +0.1    4.7     98%        -       9%        -

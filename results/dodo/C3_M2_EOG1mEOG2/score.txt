@@ -1,0 +1,33 @@
+DOD-O external test, channels C3_M2 + EOG1-EOG2; reference = five-scorer consensus; primary analysis v3
+
+## v3 (rules-v3-2026-12-09): 55 nights scored, 0 withheld; epoch agreement with consensus 0.839
+metric  bias    errSD  withinSD  C1     coverage  95% CI       C3 (80-95%)  C4 (>=85% within SD, reliable only)
+TST      +17.5    32.4    53.4    FAIL     78%     [66%, 87%]  FAIL         84% FAIL
+SE        +3.6     6.9     9.9    FAIL     78%     [66%, 87%]  FAIL         82% FAIL
+SOL       -3.8    10.8    22.4             96%     [88%, 99%]  FAIL         
+WASO      -8.5    29.8    93.9             78%     [66%, 87%]  FAIL         
+REM       +2.6     4.2     6.0             89%     [78%, 95%]  pass         
+N3        -2.1     4.7     4.8             95%     [85%, 98%]  pass         
+
+## v2.1 (rules-v21-2026-12-08): 55 nights scored, 0 withheld; epoch agreement with consensus 0.841
+metric  bias    errSD  withinSD  C1     coverage  95% CI       C3 (80-95%)  C4 (>=85% within SD, reliable only)
+TST      +18.2    30.5    53.4    FAIL     85%     [74%, 92%]  pass         85% pass
+SE        +3.7     6.5     9.9    FAIL     78%     [66%, 87%]  FAIL         82% FAIL
+SOL       -3.8    10.8    22.4             93%     [83%, 97%]  pass         
+WASO      -9.3    27.9    93.9             85%     [74%, 92%]  pass         
+REM       +2.6     4.2     6.0             89%     [78%, 95%]  pass         
+N3        -2.1     4.7     4.8             93%     [83%, 97%]  pass         
+
+## Human benchmark: each scorer vs consensus of the other four (275 scorer-nights)
+epoch agreement 0.806 (per scorer: scorer_1 0.804, scorer_2 0.792, scorer_3 0.801, scorer_4 0.804, scorer_5 0.829)
+metric  bias    errSD   (compare with the model's errSD above)
+TST       +2.1    33.0
+SE        +0.5     7.2
+SOL       +0.3    15.3
+WASO      -2.6    26.0
+REM       -0.2     3.9
+N3        +1.4    12.0
+
+## Hard-night indicator (v3, descriptive): flagged 18/55
+TST |error| flagged 42.8 vs other 16.3 min (p = 0.004); REM |error| 6.1 vs 2.5 (p = 0.000)
+expert entropy 0.34 vs 0.24 (p = 0.001); TST SD between the five scorers 27.5 vs 10.0 min (p = 0.000)
