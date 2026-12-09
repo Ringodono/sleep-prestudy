@@ -48,7 +48,7 @@ def nights_dod(rules, which="dod"):
             continue
         rid = f.stem.rsplit("_", 1)[0]
         a, b = rep["window"]["start_epoch"], rep["window"]["end_epoch"]
-        out.append(({m: rep["metrics"][m]["value"] for m in NAMES}, d.window_metrics(d.consensus(d.scorer_hypnograms(rid)), a, b)))
+        out.append(({m: rep["metrics"][m]["value"] for m in NAMES}, d.window_metrics(d.consensus(d.aligned_hypnograms(rid)), a, b)))
     return out
 
 

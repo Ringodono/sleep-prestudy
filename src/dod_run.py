@@ -64,6 +64,46 @@ def lights_off_index(hyps):
     return max(int(np.flatnonzero(h >= 0)[0]) for h in hyps.values())
 
 
+def h5_epochs(path):
+    with h5py.File(path, "r") as f:
+        return f["signals/eeg/C3_M2"].shape[0] // (250 * 30)
+
+
+def signal_start_blind(path, hyps):
+    """Epoch (scorer coordinates) at which the h5 signal starts, from the scored/unscored pattern and the
+    file length only (no stages): DOD-O files hold exactly the span scored by all five scorers
+    (index_min..index_max, Dreem's convention); otherwise assume the signal starts with the scorer files.
+    See docs/test_plan/dodo_plan.md, Ek 1."""
+    H = list(hyps.values())
+    imin = lights_off_index(hyps)
+    imax = len(H[0]) - max(int(np.flatnonzero(h[::-1] >= 0)[0]) for h in H)
+    return imin if h5_epochs(path) == imax - imin else 0
+
+
+def signal_start_scored(path, hyps):
+    """Scoring step only: offset where the h5's own hypnogram best matches the scorer consensus,
+    searched over 0..len(scorer files) - h5 length."""
+    with h5py.File(path, "r") as f:
+        hh = np.array(f["hypnogram"][:])
+    cons = consensus(hyps)
+    best = (0, -1.0)
+    for o in range(0, max(len(cons) - len(hh), 0) + 1):
+        seg = cons[o:o + len(hh)]
+        m = (hh[:len(seg)] >= 0) & (seg >= 0)
+        if m.any():
+            a = float((hh[:len(seg)][m] == seg[m]).mean())
+            if a > best[1]:
+                best = (o, a)
+    return best[0]
+
+
+def aligned_hypnograms(rid):
+    """Scorer hypnograms in signal coordinates (epoch 0 = first epoch of the h5 signal)."""
+    hyps = scorer_hypnograms(rid)
+    o = signal_start_scored(DOD / SET / f"{rid}.h5", hyps)
+    return {n: h[o:] for n, h in hyps.items()}
+
+
 def tag(eeg, eog):
     return f"{eeg}_{eog}".replace("-", "m")
 
@@ -78,7 +118,9 @@ def blind(eeg, eog):
             skipped.append(rid)
             continue
         rec = load(path, eeg, eog)
-        off = rec.start + timedelta(seconds=30 * lights_off_index(scorer_hypnograms(rid)))
+        hyps = scorer_hypnograms(rid)
+        off_epoch = max(lights_off_index(hyps) - signal_start_blind(path, hyps), 0)  # signal coordinates
+        off = rec.start + timedelta(seconds=30 * off_epoch)
         for rules in SETS[SET]["rules"]:
             make = (lambda: LightGBMStager(eeg, eog)) if rules == "v1" else (lambda: V2Stager(eeg, eog))
             t = time.perf_counter()
@@ -144,7 +186,7 @@ def score(eeg, eog):
             rep = json.loads(f.read_text())
             if rep["metrics"] is None:
                 rows.append(dict(record=rid, excluded=True)); continue
-            hyps = scorer_hypnograms(rid)
+            hyps = aligned_hypnograms(rid)  # signal coordinates (Ek 1)
             a, b = rep["window"]["start_epoch"], rep["window"]["end_epoch"]
             true = window_metrics(consensus(hyps), a, b)
             row = dict(record=rid, excluded=False)
@@ -180,7 +222,7 @@ def score(eeg, eog):
                       f"epoch agreement with consensus {U.acc.mean():.3f}",
                   "metric  bias    errSD  withinSD  C1     coverage  95% CI       C3 (80-95%)  C4 (>=85% within SD, reliable only)"]
         for k in NAMES:
-            e = U[f"err_{k}"]; cov = U[f"cov_{k}"]
+            e = U[f"err_{k}"].astype(float); cov = U[f"cov_{k}"].astype(bool)
             lo, hi = wilson(int(cov.sum()), len(cov))
             c1 = ""
             if k in ("TST", "SE"):

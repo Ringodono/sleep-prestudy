@@ -52,7 +52,7 @@
 **Neden?** Veri okuma hatası. Model hatası değil.
 - Uzman hipnogramları kaydın tamamını kapsıyor. h5 sinyali ise beş uzmanın da puanladığı ilk epoch'tan başlıyor. Bu, Dreem'in kendi değerlendirme kodundaki `index_min`.
 - Bu, 55 kaydın hepsinde iki ayrı yoldan doğrulandı. Birincisi uzunluk: h5 epoch sayısı = `index_max − index_min`. İkincisi içerik: h5'in kendi `hypnogram` alanı, uzlaşının `index_min`'den başlayan kısmıyla ortanca %96, en az %85 uyuşuyor.
-- Kod lights-off'u uzman koordinatında buldu (`index_min`) ve sinyale **ikinci kez** kaydırma olarak uyguladı. 51 gecede tahmin ile uzman puanı 24–335 epoch (12 dk–2,8 saat) kaydı. Güncel uyum kontrolü (en iyi gecikme) gece başına tam olarak bu kaymayı buluyor.
+- Kod lights-off'u uzman koordinatında buldu (`index_min`) ve sinyale **ikinci kez** kaydırma olarak uyguladı. 51 gecede tahmin ile uzman puanı 8–457 epoch (4 dk–3,8 saat) kaydı. Güncel uyum kontrolü (en iyi gecikme) gece başına tam olarak bu kaymayı buluyor.
 - DOD-H'de `index_min` her kayıtta 0 olduğu için bu hata görünmedi. Ancak DOD-H'de 2 gecede (`5bf0f969`, `b5d5785d`) h5 sinyali uzman puanlarından 60 epoch sonra başlıyor. Önceki DOD-H puanlamasında bu 2 gece 30 dk kaymış olarak değerlendirildi.
 
 **Düzeltme (kurallar, model, eşikler değişmez):**
