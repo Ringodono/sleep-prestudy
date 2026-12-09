@@ -1,0 +1,36 @@
+v3 error modes: where is sleep over-estimated? (exploratory; v3 product windows; DOD sets aligned)
+
+## sleepedf: 153 nights
+TST bias: soft (reported) -4.1 min, argmax -13.1 min
+argmax per night: false sleep 12.9 min (median 5.0), missed sleep 26.0 min
+false sleep by reference wake-bout length: <= 1 min 2.5 min (20%), 1.5-5 min 2.8 min (21%), > 5 min 7.6 min (59%)
+false sleep by position: before sleep onset 0.5 min (4%), WASO 8.9 min (69%), after final awakening 3.5 min (27%)
+model stage on false-sleep epochs: N1 42%, N2 41%, N3 2%, REM 15%
+per night: false-sleep minutes vs reference WASO, Spearman rho = 0.49
+
+## ucddb: 25 nights
+TST bias: soft (reported) +0.7 min, argmax -7.4 min
+argmax per night: false sleep 15.6 min (median 12.0), missed sleep 23.0 min
+false sleep by reference wake-bout length: <= 1 min 8.1 min (52%), 1.5-5 min 3.7 min (24%), > 5 min 3.7 min (24%)
+false sleep by position: before sleep onset 0.8 min (5%), WASO 13.5 min (87%), after final awakening 1.2 min (8%)
+model stage on false-sleep epochs: N1 45%, N2 42%, N3 0%, REM 13%
+per night: false-sleep minutes vs reference WASO, Spearman rho = 0.71
+
+## dod: 25 nights
+TST bias: soft (reported) -0.8 min, argmax +0.6 min
+argmax per night: false sleep 8.2 min (median 6.0), missed sleep 7.7 min
+false sleep by reference wake-bout length: <= 1 min 3.1 min (37%), 1.5-5 min 1.8 min (21%), > 5 min 3.4 min (42%)
+false sleep by position: before sleep onset 1.3 min (15%), WASO 6.7 min (81%), after final awakening 0.3 min (4%)
+model stage on false-sleep epochs: N1 57%, N2 34%, N3 1%, REM 8%
+per night: false-sleep minutes vs reference WASO, Spearman rho = 0.46
+scorers calling it wake (3/4/5 of 5): false-sleep epochs 40% / 26% / 14%; all consensus-wake epochs 13% / 19% / 65%
+
+## dodo: 55 nights
+TST bias: soft (reported) +17.5 min, argmax +10.2 min
+argmax per night: false sleep 18.7 min (median 11.0), missed sleep 8.6 min
+false sleep by reference wake-bout length: <= 1 min 7.2 min (38%), 1.5-5 min 3.6 min (19%), > 5 min 8.0 min (43%)
+false sleep by position: before sleep onset 1.1 min (6%), WASO 17.3 min (93%), after final awakening 0.3 min (2%)
+model stage on false-sleep epochs: N1 43%, N2 33%, N3 0%, REM 23%
+per night: false-sleep minutes vs reference WASO, Spearman rho = 0.79
+scorers calling it wake (3/4/5 of 5): false-sleep epochs 30% / 29% / 30%; all consensus-wake epochs 10% / 16% / 72%
+

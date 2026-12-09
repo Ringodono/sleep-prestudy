@@ -40,6 +40,24 @@
 - **v3'ün aralıkları bu grup için biraz dar kaldı.** Kapsam %78; hedef en az %80.
 - **Bu sonuç bir sonraki adımı gösteriyor:** yeni bir hasta grubunda sabit kaymayı düzeltmek gerekiyor. Hastaneye özgü kalibrasyon bunu yapıyor, ama 5 gece kararlı bir düzeltme için az. Bu, ileride test edilecek bir hipotez.
 
+## Hata modu: fazla uyku nereden geliyor? (keşifsel, `results/v3_error_modes.txt`)
+Analiz epoch düzeyinde yapıldı ve en olası hipnogram (argmax) üzerinden yürütüldü. Karşılaştırma için aynı analiz diğer üç sette de çalıştırıldı.
+
+| | Sleep-EDF | UCDDB | DOD-H | **DOD-O** |
+|---|---|---|---|---|
+| Yanlış uyku, dk/gece (uzman uyanık, model uyku) | 12,9 | 15,6 | 8,2 | **18,7** |
+| Kaçan uyku, dk/gece (uzman uyku, model uyanık) | 26,0 | 23,0 | 7,7 | 8,6 |
+| Yanlış uykunun WASO içindeki payı | %69 | %87 | %81 | **%93** |
+| Yanlış uyku ile uzman WASO'su arasındaki ilişki (Spearman ρ) | 0,49 | 0,71 | 0,46 | **0,79** |
+| Model bu epoch'lara ne diyor (N1 / N2 / REM) | %42 / %41 / %15 | %45 / %42 / %13 | %57 / %34 / %8 | %43 / %33 / **%23** |
+| Yanlış uyku epoch'larında 5 uzmanın 5'i de "uyanık" diyor | | | %14 | **%30** |
+
+- **Kaynak gece içindeki uyanıklıklar.** Yanlış uykunun %93'ü uyku başladıktan sonraki uyanıklıklarda (WASO). Kişi ne kadar çok uyanıksa model o kadar çok yanlış uyku buluyor (ρ = 0,79). Yanlış uykunun %38'i 1 dakikadan kısa, %43'ü 5 dakikadan uzun uyanıklıklarda.
+- **Bunlar gerçek hatalar.** DOD-H'deki hataların çoğu uzmanların da ayrıştığı epoch'larda. DOD-O'da ise yanlış uyku epoch'larının %30'unda beş uzmanın beşi de "uyanık" diyor.
+- **Dengeyi bozan şey.** Sleep-EDF ve UCDDB'de yanlış uyku ile kaçan uyku birbirini büyük ölçüde götürüyor. DOD-O'da kaçan uyku az (8,6 dk) olduğu için yanlış uyku doğrudan sapmaya dönüşüyor.
+- **Tahmin yöntemi de katkı veriyor.** Raporlanan TST olasılıkların toplamı (soft). En olası hipnogramdan hesaplanan TST'den DOD-O'da 7,3 dk, Sleep-EDF'te 9,0 dk, UCDDB'de 8,1 dk daha yüksek. DOD-O'daki +17,5 dk'nın yaklaşık 7 dk'sı bu seçimden geliyor. Yöntem v2.1'de dış testlerden sonra seçilmişti; değiştirmek artık yalnızca keşifsel olabilir.
+- **Olası mekanizma (Atakan için hipotez).** Apneli hastalarda uyanıklıklar sık, kısa ve solunum olaylarına bağlı. Uzun uyanıklıklar da çoğunlukla sessiz yatarak geçiyor. Yalnızca EEG ve EOG ile bunlar N1'e ya da REM'e benziyor. Uzmanlar ise çene EMG'sine ve solunum kanallarına da bakıyor.
+
 ## Kısıtlar
 - DOD-O, DOD-H ile aynı cihaz ve aynı ekipten geliyor. Bu test "aynı cihaz, yeni hasta grubu" testi, "yeni hastane" testi değil.
 - v3'ün aralıkları, DOD-H'nin hizalaması kaymış 2 gecesini hatalı haliyle içeriyor.
