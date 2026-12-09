@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sleeprc"
+dynamic = ["version"]
+description = "Sleep Report Card: trust layer for automatically scored sleep metrics (EDF night in, trust-labelled JSON report out)"
+readme = "sleeprc/README.md"
+requires-python = ">=3.12"
+# Only what `python -m sleeprc` needs. The full environment for the analysis scripts in src/ and scripts/
+# stays in requirements.txt (exact pins, reproduces the results).
+dependencies = [
+    "numpy>=2.0",
+    "scipy>=1.13",
+    # lightgbm and yasa produce the stage probabilities the frozen ranges were calibrated on:
+    # pinned exactly so an upgrade cannot silently change the numbers in a report.
+    "lightgbm==4.7.0",
+    "yasa==0.8.1",  # part of the default v2/v3 stager (V2Stager averages the team model and YASA)
+]
+
+[project.optional-dependencies]
+# Tests: test_regressions.py imports src/dod_run.py, which needs h5py and pandas.
+dev = ["pytest>=8", "h5py>=3.10", "pandas>=2.2"]
+# Streamlit page (app/), Week 10 Wednesday task.
+app = ["streamlit>=1.40"]
+
+[project.scripts]
+sleeprc = "sleeprc.__main__:main"
+
+[tool.setuptools]
+# Explicit: the repo root also holds src/, scripts/, models/, which are not part of the package.
+packages = ["sleeprc"]
+
+[tool.setuptools.dynamic]
+version = { attr = "sleeprc.__version__" }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# Repo root and src/ on the import path, so tests can import sleeprc and the analysis modules (dod_run)
+# without pip install.
+pythonpath = [".", "src"]
+addopts = "-ra"  # print the reason for every skipped test at the end

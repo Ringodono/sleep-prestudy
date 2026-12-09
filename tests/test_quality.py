@@ -13,6 +13,10 @@ from sleeprc.report import Profile, night  # noqa: E402
 from sleeprc.stager import LightGBMStager  # noqa: E402
 
 EDF = ROOT / "data/raw/sleep-edfx/sleep-telemetry/ST7082J0-PSG.edf"
+if not EDF.exists() and __name__ != "__main__":
+    import pytest
+    pytest.skip(f"needs {EDF.relative_to(ROOT)} (get it with: python src/download.py sleep-edfx)",
+                allow_module_level=True)
 STAGER = LightGBMStager()
 BASE = load_recording(EDF, STAGER.channels)
 
