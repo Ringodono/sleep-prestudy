@@ -2,7 +2,22 @@
 
 > Ekip belgeleri, teslim edilen ödevler ve haftalık iş planı: [docs/README.md](docs/README.md)
 
-## Canonical analysis (read this first, 2 December 2026)
+## Current state (read this first, 9 December 2026)
+- **Product:** `python -m sleeprc report NIGHT.edf --lights-off 23:20` (default rules **v3**, `rules-v3-2026-12-09`):
+  whole-night window finder, v2 stager (night-normalised LightGBM + YASA), no correction, 90% ranges from
+  three development datasets. Details: [docs/rules/v3_default.md](docs/rules/v3_default.md).
+- **Results report:** [docs/reports/sonuclar_2026-12-09.pdf](docs/reports/sonuclar_2026-12-09.pdf) (supersedes the 8 Dec report).
+- **Leakage audit and protocol:** [docs/rules/protokol_v3.md](docs/rules/protokol_v3.md). The pilot's Sleep-EDF numbers
+  used a window ending at the expert's last sleep epoch; every number below the "Superseded" line and in
+  `results/reliability.txt`, `labels.txt`, `telemetry.txt`, `change_counts.txt` comes from that window.
+- **Confirmatory test (DOD-O, 55 apnoea patients, 5 scorers):** [docs/reports/dodo_sonuc.md](docs/reports/dodo_sonuc.md).
+  v3 failed C1/C3/C4 for TST and SE (bias +17.5 min); epoch agreement 0.839 vs 0.806 for a single scorer.
+  Run 1 was invalid (alignment bug in the evaluation code, [docs/test_plan/dodo_plan.md](docs/test_plan/dodo_plan.md) Ek 1).
+- **v3 pipeline scripts** (Windows: set `OPENBLAS_NUM_THREADS=1`): `src/v3_baseline.py`, `src/v3_window.py`,
+  `src/v3_stager.py`, `scripts/freeze_v3.py`, `src/dod_run.py --set dodo`, `src/export_per_night_v3.py`.
+- **Handover / how to continue on another machine:** [docs/DEVAM.md](docs/DEVAM.md).
+
+## Earlier canonical analysis (2 December 2026; Sleep-EDF numbers use the leaky window)
 This is the analysis behind the team's revised proposal and Assignment 2. Everything
 below the line "Superseded" is kept only for history; its numbers come from earlier,
 smaller runs (notably the first 39-night run) and must not be cited.

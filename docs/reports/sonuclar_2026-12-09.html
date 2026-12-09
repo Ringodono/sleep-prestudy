@@ -1,0 +1,181 @@
+<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><title>Sleep Report Card – v3 ve DOD-O Sonuç Raporu</title>
+<style>
+@page{size:A4;margin:15mm 15mm}
+body{font-family:-apple-system,"Segoe UI","Helvetica Neue",Arial,sans-serif;font-size:10pt;line-height:1.45;color:#1d1d1f}
+h1{font-size:18pt;margin:0 0 2px} .sub{color:#555;margin:0 0 12px}
+h2{font-size:13pt;margin:18px 0 6px;padding-bottom:3px;border-bottom:2px solid #2b5c8a;color:#2b5c8a;page-break-after:avoid}
+h3{font-size:10.8pt;margin:10px 0 4px;page-break-after:avoid}
+table{border-collapse:collapse;width:100%;margin:6px 0 10px}
+th,td{border:1px solid #c9ced6;padding:4px 6px;vertical-align:top;text-align:left}
+th{background:#eaf0f6} tr{page-break-inside:avoid} td.n{text-align:right;font-variant-numeric:tabular-nums}
+.box{page-break-inside:avoid;background:#f5f7fa;border-left:4px solid #2b5c8a;padding:7px 10px;margin:8px 0}
+.warn{border-left-color:#b26a00;background:#fff7ea}
+.good{color:#1b6e3a;font-weight:600}.bad{color:#a33;font-weight:600}
+code{font-family:Consolas,Menlo,monospace;font-size:8.5pt;background:#eef1f4;padding:0 3px;border-radius:3px}
+ul{margin:3px 0 6px 6px;padding:0;list-style:none} li{margin:2px 0;position:relative;padding-left:13px}
+li::before{content:"";position:absolute;left:2px;top:.62em;width:5px;height:5px;border-radius:50%;background:#2b5c8a}
+ul ul li::before{background:none;border:1px solid #2b5c8a;width:4px;height:4px} .small{font-size:8.8pt;color:#555}
+</style></head><body>
+
+<h1>Sleep Report Card: v3 ve DOD-O Sonuç Raporu</h1>
+<p class="sub">Team01 · 9 Aralık 2026 · Hazırlayan: Erin Su Öz (koordinatör) · Repo: <code>Ringodono/sleep-prestudy</code> · Önceki rapor: <code>sonuclar_2026-12-08.pdf</code></p>
+
+<div class="box"><b>Beş cümlede sonuç</b>
+<ul>
+<li><b>Pilotta bir sızma bulduk ve kapattık.</b> Sleep-EDF'te analiz penceresi uzmanın son uyku zamanına göre bitiyordu. Ürünün göremeyeceği bu bilgi, Sleep-EDF sayılarını olduğundan iyi gösteriyordu.</li>
+<li><b>Dürüst ölçümde asıl zayıf nokta pencereydi.</b> Ürünün kendi penceresiyle TST hata SD'si 30'dan 49 dk'ya çıktı, çünkü model gündüz uyanıklığı uyku sanıp pencereyi uzatıyordu. Pencere bulucuyu tüm geceyle eğitmek bu hatayı belirgin biçimde azalttı.</li>
+<li><b>Bütün seçimler iç içe çapraz doğrulamayla yapıldı.</b> Pencere kuralı 14 aday arasından seçildi. Evre modeli için 15 aday denendi; hiçbiri mevcut modeli güvenilir şekilde geçemedi, bu yüzden değiştirilmedi. Sonuç <b>v3</b> olarak donduruldu.</li>
+<li><b>Temiz onay testi (DOD-O, 55 apneli hasta, 5 uzman) karışık sonuç verdi.</b> Modelin evre uyumu (0,839) tek bir uzmanınkinden (0,806) yüksek ve gece gece dağılımı uzmanlar arası farkla aynı düzeyde. Ama model apneli hastalarda uykuyu sistematik olarak fazla buluyor (TST +17,5 dk). Bu yüzden TST ve SE kriterleri <b>geçilemedi</b>.</li>
+<li><b>Zor gece göstergesi temiz testte doğrulandı.</b> İşaretli gecelerde TST hatası 43 dk, diğerlerinde 16 dk. Bu gecelerde uzmanlar da birbirinden belirgin biçimde daha fazla ayrışıyor.</li>
+</ul></div>
+
+<div class="box warn"><b>8 Aralık raporundan geçersiz kalanlar.</b>
+<ul>
+<li><b>Sleep-EDF sayıları:</b> 8 Aralık raporundaki bütün Sleep-EDF hata ve kapsam sayıları sızmalı pencereyle ölçülmüştü. Bölüm 3'teki dürüst sayılar onların yerine geçer.</li>
+<li><b>DOD-H sayıları:</b> 25 gecenin 2'sinde sinyal ile uzman puanları 30 dk kaymıştı (Bölüm 7). Düzeltilince sonuçlar biraz iyileşti, hiçbir kriterin geçme/kalma durumu değişmedi.</li>
+</ul>
+Önceki raporda olduğu gibi her sonucun türü yazıyor: <b>önceden kaydedilmiş</b> (veri görülmeden donduruldu) ya da <b>keşifsel</b> (sonuç görüldükten sonra). Bölüm 9'da hepsi tek tabloda.</div>
+
+<h2>1. Bu turda ne yapıldı?</h2>
+<table>
+<tr><th style="width:24%">İş</th><th>Sonuç</th><th style="width:22%">Repoda</th></tr>
+<tr><td>Sızma denetimi</td><td>4 bulgu: biri ciddi (pencere), ikisi orta, biri düşük. Kurallar ve protokol, geliştirme başlamadan yazıldı.</td><td><code>docs/rules/protokol_v3.md</code></td></tr>
+<tr><td>Dürüst taban çizgisi</td><td>v2.1, ürünün kendi penceresiyle ve kişi dışarıda bırakılarak yeniden ölçüldü.</td><td><code>results/v3_baseline.txt</code></td></tr>
+<tr><td>Pencere kuralı</td><td>14 aday, iç içe seçim: tüm geceyle eğitilmiş pencere bulucu seçildi.</td><td><code>results/v3_window.txt</code></td></tr>
+<tr><td>Evre modeli</td><td>15 aday, üç veri seti: kazanç yok, v2 modeli kaldı.</td><td><code>results/v3_stager.txt</code></td></tr>
+<tr><td>v3 dondurma</td><td>DOD-O'ya bakılmadan, etiketli.</td><td><code>docs/rules/v3_default.md</code></td></tr>
+<tr><td>DOD-O onay testi</td><td>Plan önceden onaylandı. İlk çalıştırma hizalama hatası yüzünden geçersiz sayıldı, ikincisi raporlandı.</td><td><code>docs/reports/dodo_sonuc.md</code></td></tr>
+<tr><td>Worked example</td><td>v3 ile yeniden üretildi (C6 için).</td><td><code>docs/worked_example.md</code></td></tr>
+<tr><td>Esma'nın verisi</td><td>Dört veri seti, gece başına uzman ve araç değerleri.</td><td><code>results/per_night_v3.csv</code></td></tr>
+</table>
+
+<h2>2. Sızma denetimi</h2>
+<table>
+<tr><th style="width:5%">#</th><th>Bulgu</th><th style="width:12%">Ağırlık</th><th style="width:25%">Durum</th></tr>
+<tr><td>S1</td><td>Sleep-EDF'te pencerenin sonu <b>uzmanın</b> son uyku epoch'u + 30 dk. Ürün ise modelin tahminini kullanıyor. Aynı pencere, modelin gece-içi normalizasyonuna ve YASA'ya da sızmıştı.</td><td class="bad">ciddi</td><td>Düzeltildi: bütün değerlendirmeler ürün penceresiyle</td></tr>
+<tr><td>S2</td><td>Pencere bulucu yalnızca pencere içi epoch'larla eğitilmişti, ama ürün onu yaklaşık 20 saatlik kaydın tamamında kullanıyordu.</td><td>orta</td><td>Düzeltildi: v3'te tüm kayıtla eğitim</td></tr>
+<tr><td>S3</td><td>%90 aralıkların kapsamı, aralıkların hesaplandığı gecelerde ölçülmüştü.</td><td>orta</td><td>Düzeltildi: kişi dışarıda bırakılarak</td></tr>
+<tr><td>S4</td><td>Model adayları aynı Sleep-EDF sonuçlarına bakılarak seçilmişti.</td><td>düşük</td><td>Düzeltildi: iç içe çapraz doğrulama</td></tr>
+</table>
+<p class="small">Temiz bulunanlar: kişi bazlı çapraz doğrulama, ilaç çalışmasıyla Sleep-EDF kişilerinin ayrı olması, düzeltme modelinin out-of-fold olasılıklarla eğitilmesi, YASA'nın bu verilerde eğitilmemiş olması.</p>
+
+<h2>3. Dürüst Sleep-EDF ölçümü ve pencere düzeltmesi</h2>
+<p class="small">153 gece, 78 kişi. Bütün modeller her katmanda yalnızca eğitim kişileriyle yeniden eğitildi; test kişileri ürünün yaptığı gibi işlendi.</p>
+<table>
+<tr><th>Sleep-EDF</th><th>Pilot (sızmalı pencere)</th><th>v2.1, ürün penceresi</th><th><b>v3, ürün penceresi</b></th></tr>
+<tr><td>TST sapma / hata SD</td><td class="n">−10,4 / 30,4 dk</td><td class="n">+2,1 / 48,5 dk</td><td class="n"><b>−4,1 / 45,5 dk</b></td></tr>
+<tr><td>TST ortalama mutlak hata</td><td class="n">–</td><td class="n">30,1 dk</td><td class="n"><b>27,9 dk</b></td></tr>
+<tr><td>SE sapma / hata SD</td><td class="n">−2,2 / 5,2</td><td class="n">−0,6 / 6,6</td><td class="n">−1,6 / 6,6</td></tr>
+<tr><td>WASO sapma / hata SD</td><td class="n">+7,7 / 41,5 dk</td><td class="n">+49,3 / 100,5 dk</td><td class="n"><b>+30,3 / 75,8 dk</b></td></tr>
+<tr><td>Pencere sonu, uzmana göre ortalama sapma</td><td class="n">0 (tanım gereği)</td><td class="n">97 dk</td><td class="n"><b>47 dk</b></td></tr>
+<tr><td>Pencerenin 3 saatten fazla kaydığı gece</td><td class="n">–</td><td class="n">38</td><td class="n"><b>17</b></td></tr>
+</table>
+<ul>
+<li><b>Seçim:</b> İç döngü yalnızca eğitim kişileriyle 14 aday arasından seçim yaptı ve 10 dış katmanın 9'unda tüm geceyle eğitilmiş pencere bulucuyu seçti. "Ana uyku dönemi" kuralının bütün ayarları daha kötü çıktı. <span class="small">(Sleep-EDF dış döngü, önceden belirlenen seçim ölçütü)</span></li>
+<li><b>Bedeli:</b> 30 dk'dan fazla erken kesilen gece sayısı 1'den 7'ye çıktı.</li>
+<li><b>Hastane kayıtlarında etkisi yok:</b> UCDDB, DOD-H ve DOD-O kayıtları ışıklar açılınca bitiyor, pencere iki kuralda da kayıt sonunda kapanıyor. Kazanç uzun (ev) kayıtlarında.</li>
+</ul>
+
+<h2>4. Evre modeli: değişmedi</h2>
+<p>Sleep-EDF, UCDDB ve DOD-H üzerinde iç içe çapraz doğrulama yapıldı. Adaylar: eğitim verisi (yalnız Sleep-EDF / üç set eşit ağırlıklı / üç set ağırlıksız) × YASA ağırlığı (0–1), toplam 15. Seçim ölçütü, TST ve SE'nin kişi içi SD'ye bölünmüş ortalama mutlak hatası; üç veri seti eşit sayıldı.</p>
+<ul>
+<li><b>Çok merkezli eğitim</b> hiçbir katmanda seçilmedi.</li>
+<li><b>Seçilen aday</b> (YASA ağırlığı 0,25) dış döngüde v2'yi geçmedi: ölçüt 0,374'e karşı 0,371. Sleep-EDF'te biraz daha iyiydi (TST ortalama mutlak hata 25,9'a karşı 27,9), hastane setlerinde biraz daha kötü.</li>
+<li><b>Karar:</b> v2 evre modeli kaldı. Bu, iç içe tasarımın Sleep-EDF'e özgü bir iyileşmeyi aşırı uyum olarak yakaladığını gösteriyor.</li>
+</ul>
+
+<h2>5. v3: dondurulan ürün</h2>
+<table>
+<tr><th style="width:28%">Bileşen</th><th>v3 (<code>rules-v3-2026-12-09</code>)</th></tr>
+<tr><td>Girdi</td><td>Bir EEG ve bir yatay EOG kanalı, lights-off saati</td></tr>
+<tr><td>Pencere</td><td>Lights-off → tahmin edilen son uyku + 30 dk; pencere bulucu tüm kayıtla eğitilmiş LightGBM</td></tr>
+<tr><td>Evre modeli</td><td>v2: gece-içi normalize LightGBM ve YASA'nın eşit ağırlıklı ortalaması; gecelik düzeltme yok</td></tr>
+<tr><td>%90 yarı genişlik</td><td>TST ±40,6 dk · SE ±8,3 · SOL ±24,0 dk · WASO ±37,4 dk · REM ±8,1 · N3 ±11,0. Üç geliştirme setinin dış döngü hatalarından, setler eşit ağırlıklı.</td></tr>
+<tr><td>Etiketler</td><td>TST, SE reliable · REM, N3 caution · SOL, WASO not eligible</td></tr>
+<tr><td>Zor gece eşiği</td><td>Ortalama entropi &gt; 0,6051 (Sleep-EDF'in 80. yüzdeliği, ürün penceresiyle)</td></tr>
+</table>
+<p class="small">Aralıklar neden üç setten? Yalnızca Sleep-EDF'ten hesaplanınca DOD-H'de kapsam %100 çıkıyordu, yani aralık C3'ün %95 üst sınırını aşacak kadar genişti.</p>
+
+<h2>6. Onay testi: DOD-O (55 apneli hasta, her gece 5 uzman)</h2>
+<p class="small">Önceden kaydedilmiş: v3 ve test planı DOD-O indirilmeden donduruldu (<code>plan-dodo-approved-2026-12-09</code>). Kanallar C3-M2 ve EOG1−EOG2; referans 5 uzmanın uzlaşısı. 55 gecenin hepsi kalite kontrolünden geçti.</p>
+<table>
+<tr><th>Metrik</th><th>Sapma</th><th>Hata SD</th><th>Tek uzman, hata SD</th><th>C1</th><th>Kapsam [%95 GA]</th><th>C3 (%80–95)</th><th>C4 (≥%85)</th></tr>
+<tr><td>TST</td><td class="n">+17,5 dk</td><td class="n">32,4</td><td class="n">33,0</td><td class="bad">kaldı</td><td class="n">%78 [66, 87]</td><td class="bad">kaldı</td><td class="bad">%84 kaldı</td></tr>
+<tr><td>SE</td><td class="n">+3,6</td><td class="n">6,9</td><td class="n">7,2</td><td class="bad">kaldı</td><td class="n">%78 [66, 87]</td><td class="bad">kaldı</td><td class="bad">%82 kaldı</td></tr>
+<tr><td>SOL</td><td class="n">−3,8 dk</td><td class="n">10,8</td><td class="n">15,3</td><td>–</td><td class="n">%96 [88, 99]</td><td>kaldı (geniş)</td><td>–</td></tr>
+<tr><td>WASO</td><td class="n">−8,5 dk</td><td class="n">29,8</td><td class="n">26,0</td><td>–</td><td class="n">%78 [66, 87]</td><td class="bad">kaldı</td><td>–</td></tr>
+<tr><td>REM</td><td class="n">+2,6</td><td class="n">4,2</td><td class="n">3,9</td><td>–</td><td class="n">%89 [78, 95]</td><td class="good">geçti</td><td>–</td></tr>
+<tr><td>N3</td><td class="n">−2,1</td><td class="n">4,7</td><td class="n">12,0</td><td>–</td><td class="n">%95 [85, 98]</td><td class="good">geçti</td><td>–</td></tr>
+</table>
+<ul>
+<li><b>Evre uyumu:</b> Model ile 5 uzmanın uzlaşısı 0,839; bir uzman ile diğer dördünün uzlaşısı 0,806. <span class="small">Çekince: model 5 uzmanın, tek uzman 4 uzmanın uzlaşısına karşı ölçüldü; bu modele küçük bir avantaj sağlar.</span></li>
+<li><b>Neden kaldı:</b> Sorun hata dağılımı değil, apneli hastalarda sabit yönde bir sapma: model uykuyu fazla buluyor. Kapsam ve C4 eşiğin hemen altında kalıyor.</li>
+<li><b>Zor gece göstergesi (betimsel):</b> 55 gecenin 18'i işaretlendi.
+  <ul>
+  <li>TST mutlak hatası işaretli gecelerde 42,8 dk, diğerlerinde 16,3 dk (p = 0,004). REM için 6,1'e karşı 2,5 (p &lt; 0,001).</li>
+  <li>Uzman entropisi 0,34'e karşı 0,24 (p = 0,001). 5 uzman arasında TST SD'si 27,5'e karşı 10,0 dk (p &lt; 0,001).</li>
+  <li>DOD-H'de keşfedilen ilişki temiz test setinde doğrulandı.</li>
+  </ul></li>
+<li><b>Hastaneye özgü kalibrasyon</b> (plandaki ek analiz, 5 yerel gece, 500 bölünme): Sapmayı siliyor (TST −0,3 dk) ve TST ile SE kapsamını %81'e çıkarıyor. Ama 5 gece kararlı bir düzeltme için az: TST'de C1 bölünmelerin %49'unda, C3 %84'ünde, C4 %70'inde geçiyor.</li>
+<li><b>v2.1 (ikincil, betimsel):</b> Aynı evre modeli olduğu için sapma ve SD neredeyse aynı. Aralıkları daha geniş (TST ±51,3) olduğundan TST'de C3 ve C4 geçiyor. Bu bir model farkı değil, aralık genişliği farkı.</li>
+</ul>
+
+<h2>7. Değerlendirme kodundaki hizalama hatası</h2>
+<div class="box warn">
+<b>Ne oldu?</b> DOD-O'nun ilk puanlamasında epoch uyumu 0,41 çıktı. Teşhis şunu gösterdi: DOD-O'nun sinyal dosyaları, beş uzmanın da puanladığı ilk epoch'tan başlıyor. Uzman dosyaları ise kaydın tamamını kapsıyor. Kodumuz lights-off kaymasını sinyale ikinci kez uyguladı. Sonuçta 51 gecede tahmin ile uzman puanı 4 dk ile 3,8 saat arasında kaydı.<br>
+<b>Nasıl doğrulandı?</b> 55 kaydın hepsinde iki yoldan: dosya uzunluğu ve h5 dosyasının kendi hipnogramı (uzlaşıyla ortanca %96 uyum). Sonuçlara bakılmadı.<br>
+<b>Ne yapıldı?</b> İlk çalıştırma geçersiz sayıldı ve olduğu gibi saklandı (<code>results/dodo/run1_INVALID_alignment/</code>). Plana, ikinci çalıştırmadan önce bir ek yazıldı (<code>dodo_plan.md</code>, Ek 1). Kör adım ve puanlama düzeltilmiş hizalamayla bir kez daha çalıştırıldı. v3'ün kuralları, modeli ve eşikleri iki çalıştırmada da aynı.</div>
+<table>
+<tr><th>DOD-H (aynı hata, 2 gece 30 dk kaymıştı)</th><th>Önce</th><th>Düzeltilmiş</th></tr>
+<tr><td>v2 epoch uyumu</td><td class="n">0,826</td><td class="n">0,870</td></tr>
+<tr><td>v2 TST sapma / hata SD</td><td class="n">+14,4 / 13,2 dk</td><td class="n">+12,6 / 10,9 dk</td></tr>
+<tr><td>v1 epoch uyumu</td><td class="n">0,721</td><td class="n">0,758</td></tr>
+<tr><td>Kriterlerin geçme/kalma durumu</td><td colspan="2">hiçbiri değişmedi</td></tr>
+</table>
+<p class="small">v3'ün aralıkları, DOD-H'nin bu 2 gecesini hatalı haliyle içeriyor. Bu bir kısıt olarak not edildi; v3 değiştirilmedi.</p>
+
+<h2>8. v3 dört veri setinde (TST ve SE)</h2>
+<table>
+<tr><th>Veri seti</th><th>Tür</th><th>Gece</th><th>TST sapma / SD (dk)</th><th>SE sapma / SD</th><th>TST kapsamı (±40,6)</th></tr>
+<tr><td>Sleep-EDF (sağlıklı, ev)</td><td>dış döngü, geliştirme</td><td class="n">153</td><td class="n">−4,1 / 45,5</td><td class="n">−1,6 / 6,6</td><td class="n">%81</td></tr>
+<tr><td>UCDDB (apne şüphesi)</td><td>keşifsel</td><td class="n">25</td><td class="n">+0,7 / 22,6</td><td class="n">+0,2 / 5,4</td><td class="n">%92</td></tr>
+<tr><td>DOD-H (sağlıklı, hastane)</td><td>keşifsel</td><td class="n">25</td><td class="n">−0,8 / 12,3</td><td class="n">−0,1 / 2,6</td><td class="n">%100</td></tr>
+<tr><td><b>DOD-O (apne, hastane)</b></td><td><b>onay testi</b></td><td class="n">55</td><td class="n"><b>+17,5 / 32,4</b></td><td class="n"><b>+3,6 / 6,9</b></td><td class="n"><b>%78</b></td></tr>
+</table>
+<p class="small">Gece başına değerler <code>results/per_night_v3.csv</code> dosyasında (Esma'nın orantılı sapma analizi için). Sleep-EDF ve UCDDB, Sleep-EDF'te eğitilmiş modellerle; DOD-H satırları düzeltilmiş hizalamayla.</p>
+
+<h2>9. Hangi sonuç ne kadar güçlü?</h2>
+<table>
+<tr><th>Sonuç</th><th>Tür</th><th>Not</th></tr>
+<tr><td>Sızma bulguları ve dürüst taban çizgisi</td><td>yöntem düzeltmesi</td><td>protokol, geliştirmeden önce yazıldı</td></tr>
+<tr><td>Pencere kuralı ve evre modeli seçimi</td><td>iç içe çapraz doğrulama</td><td>seçim ölçütleri sonuçlardan önce sabitlendi</td></tr>
+<tr><td>v3'ün Sleep-EDF sayıları</td><td>dış döngü (kişi bazlı)</td><td>test kişileri hiçbir seçimde kullanılmadı</td></tr>
+<tr><td>v3'ün UCDDB ve DOD-H sayıları</td><td>keşifsel</td><td>iki set de daha önce görülmüştü</td></tr>
+<tr><td><b>v3'ün DOD-O sonucu</b></td><td><b>önceden kaydedilmiş</b></td><td>tek temiz test; ilk çalıştırma kod hatası yüzünden geçersiz (Bölüm 7)</td></tr>
+<tr><td>Zor gece göstergesi, DOD-O</td><td>önceden kaydedilmiş, betimsel</td><td>eşik Sleep-EDF'ten, ilişki DOD-H'de bulunmuştu</td></tr>
+<tr><td>Hastaneye özgü kalibrasyon, DOD-O</td><td>önceden kaydedilmiş, ek analiz</td><td>prosedür 8 Aralık'ta donduruldu</td></tr>
+<tr><td>DOD-H düzeltilmiş puanlama</td><td>keşifsel</td><td>hizalama düzeltmesi</td></tr>
+</table>
+
+<h2>10. Kısıtlar ve şeffaflık notları</h2>
+<ul>
+<li><b>DOD-O testinin niteliği:</b> DOD-O, DOD-H ile aynı cihaz ve aynı ekipten geliyor ve DOD-H geliştirmede kullanıldı. Bu, "aynı cihaz, yeni hasta grubu" testi, "yeni hastane" testi değil.</li>
+<li><b>Temiz test seti kalmadı:</b> DOD-O da kullanıldı. Bundan sonraki iyileştirmeler (örneğin apne grubu için sapma düzeltmesi) ancak keşifsel olarak raporlanabilir.</li>
+<li><b>İkinci çalıştırma:</b> DOD-O planı tek puanlama öngörüyordu. İlk çalıştırma kod hatası yüzünden geçersiz sayıldı. Karar ve gerekçe ikinci çalıştırmadan önce plana yazıldı; iki çalıştırma da repoda.</li>
+<li><b>Taşınan değerler:</b> C5 (bireysel değişim) ve kohort referansı v2'den taşındı; ilaç çalışmasının pilot pencerelerinde türetilmişti. Bireysel değişim hiçbir metrikte doğrulanmış değil.</li>
+<li><b>Sleep-EDF'te kalan hata:</b> 17 gecede pencere hâlâ 3 saatten fazla kayıyor. Bunlar evre modelinin gündüz yanlış "uyku" tahminleri.</li>
+<li><b>Puanlanmamış epoch'lar:</b> Movement time ve "?" epoch'ları puanlanmamış sayılıp analizden çıkarıldı (Sleep-EDF'te pencere içi epoch'ların %0,17'si). Uyanıklık sayılsalardı SE ortalama 0,1 puan değişirdi.</li>
+<li><b>Onaylar:</b> Protokol, test planı ve planın eki koordinatör (Erin) tarafından ekip adına onaylandı. Hoca ve ekip DOD-O sonucu ve hizalama hatası hakkında bilgilendirildi.</li>
+</ul>
+
+<h2>11. Sıradaki adımlar</h2>
+<table>
+<tr><th>Kim</th><th>İş</th></tr>
+<tr><td>Esma</td><td>Orantılı sapma analizi, v3 üzerinde, <code>results/per_night_v3.csv</code> ile (teslim 11 Aralık). DOD-O ayrıca raporlanacak.</td></tr>
+<tr><td>Meva</td><td>C6 protokolü, v3 worked example sayılarıyla (<code>docs/worked_example.md</code>). Tanım belgesine puanlanmamış epoch notu.</td></tr>
+<tr><td>Ömer</td><td>Arayüzde varsayılan kural seti v3; zor gece uyarısı ekranda gösterilsin.</td></tr>
+<tr><td>Atakan (Meva ile)</td><td>Apneli hastalarda neden uykunun fazla bulunduğunu biyolojik açıdan açıklamak (hata modu analizi).</td></tr>
+<tr><td>Erin</td><td>Final raporun analiz bölümü. İsteğe bağlı keşifsel analiz: DOD-O'daki sapmanın apne şiddetiyle ilişkisi.</td></tr>
+</table>
+<p class="small">Etiketler: <code>rules-v3-2026-12-09</code>, <code>plan-dodo-approved-2026-12-09</code>, <code>dodo-blind-2026-12-09</code> (geçersiz), <code>dodo-blind2-2026-12-09</code>, <code>dodo-scored-2026-12-09</code>.</p>
+</body></html>
