@@ -1,4 +1,4 @@
-# HMC test planı (TASLAK, onay bekliyor)
+# HMC test planı (onaylandı, 9 Aralık 2026)
 
 > Onaydan sonra kararlar değiştirilmez. Veri ancak onaydan sonra indirilir. Önce kör adım (uzman puanları okunmadan raporlar), sonra imzalı planla tek seferlik puanlama. Sonuç ne çıkarsa raporlanır.
 
@@ -50,4 +50,4 @@
 - Kişi bazında yaş ve cinsiyet olmadığı için raporda v2'nin "Age and sex not given" uyarısı çıkacak.
 - HMC sayfasında puanlayıcı sayısı belirtilmiyor. Tek puanlama varsayılır; bu bir kısıt olarak yazılır.
 
-**Onay:** _bekliyor_
+**Onay:** Erin Su Öz (koordinatör), 9 Aralık 2026. Taslak değiştirilmeden kabul edildi. Veri bu onaydan sonra indirildi.
