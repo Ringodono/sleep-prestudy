@@ -40,6 +40,19 @@
 - **v3'ün aralıkları bu grup için biraz dar kaldı.** Kapsam %78; hedef en az %80.
 - **Bu sonuç bir sonraki adımı gösteriyor:** yeni bir hasta grubunda sabit kaymayı düzeltmek gerekiyor. Hastaneye özgü kalibrasyon bunu yapıyor, ama 5 gece kararlı bir düzeltme için az. Bu, ileride test edilecek bir hipotez.
 
+## Kaç yerel gece gerekiyor? (keşifsel, `results/v3_calibration_k.txt`)
+Dondurulmuş kalibrasyon prosedürü k = 3–20 yerel geceyle denendi. Her k için 1000 kişi bazlı bölünme kullanıldı.
+
+| DOD-O | k = 3 | 5 | 10 | 15 | 20 |
+|---|---|---|---|---|---|
+| TST'de C1'in geçtiği bölünme | %42 | %51 | %62 | %66 | %75 |
+| Kayma tahmininin hatası (dk) | 14,2 | 10,8 | 7,4 | 6,0 | 4,5 |
+| TST'de C4'ün geçtiği bölünme | %58 | %68 | %72 | %82 | %81 |
+| SE'de C4'ün geçtiği bölünme | %27 | %40 | %39 | %58 | %52 |
+
+- **Gürültülü grupta 5 gece az.** DOD-O gibi bir grupta yaklaşık 15–20 yerel gece gerekiyor; 5 geceyle tahmin edilen kayma ortalama 11 dk şaşıyor.
+- **Düşük gürültülü gruplarda aralık fazla geniş kalıyor.** İlaç çalışmasında ve DOD-H'de kalibrasyondan sonra sapma gidiyor (C1 %78–97), ama aralıklar fazla geniş kalıyor ve C3 "çok geniş" tarafından kalıyor (güvenli yön). Kalibrasyonun ileride aralık genişliğini de yerel olarak tahmin etmesi gerekir.
+
 ## Hata modu: fazla uyku nereden geliyor? (keşifsel, `results/v3_error_modes.txt`)
 Analiz epoch düzeyinde yapıldı ve en olası hipnogram (argmax) üzerinden yürütüldü. Karşılaştırma için aynı analiz diğer üç sette de çalıştırıldı.
 
