@@ -1,0 +1,37 @@
+HMC new-hospital test (docs/test_plan/hmc_plan.md); reference = technicians' stages (AASM 2.4); primary v3
+
+## v3 (rules-v3-2026-12-09): 151 nights scored, 0 withheld; epoch agreement 0.738
+metric  bias    errSD  withinSD  C1     coverage  95% CI       C3 (80-95%)  C4 (>=85% within SD, reliable only)
+TST      -18.9    37.3    53.4    FAIL     81%     [75%, 87%]  pass         87% pass
+SE        -4.1     7.9     9.9    FAIL     75%     [68%, 82%]  FAIL         82% FAIL
+SOL       +3.1    10.2    22.4             94%     [89%, 97%]  pass         
+WASO     +18.6    32.0    93.9             83%     [76%, 88%]  pass         
+REM       +2.8     4.0     6.0             90%     [84%, 94%]  pass         
+N3       -10.1     7.1     4.8             64%     [56%, 71%]  FAIL         
+
+confusion (rows = technicians W N1 N2 N3 REM, columns = model), row %:
+  W     93.4   3.4   1.6   0.0   1.5   (n = 23489)
+  N1    37.7  29.1  19.3   0.1  13.9   (n = 15537)
+  N2     4.6   6.3  85.2   0.7   3.3   (n = 50083)
+  N3     0.8   0.1  50.0  48.9   0.2   (n = 26671)
+  REM    3.5   2.2   5.5   0.0  88.8   (n = 21255)
+
+## Hard-night indicator (descriptive): flagged 90/151
+TST |error| flagged 37.6 vs other 16.4 min (p = 0.000); REM |error| 4.3 vs 3.2 (p = 0.089)
+
+## Site calibration, k = 5 (1000 splits; share of splits passing)
+TST  bias  -0.2  coverage  82%  C1  53%  C3  87%  C4  88%
+SE   bias  -0.0  coverage  80%  C1  50%  C3  76%  C4  41%
+
+## Site calibration, k = 15 (1000 splits; share of splits passing)
+TST  bias  +0.4  coverage  83%  C1  67%  C3  96%  C4  98%
+SE   bias  +0.1  coverage  82%  C1  63%  C3  87%  C4  63%
+
+## v2.1 (rules-v21-2026-12-08): 151 nights scored, 0 withheld; epoch agreement 0.738
+metric  bias    errSD  withinSD  C1     coverage  95% CI       C3 (80-95%)  C4 (>=85% within SD, reliable only)
+TST      -18.9    37.2    53.4    FAIL     86%     [80%, 91%]  pass         87% pass
+SE        -4.1     7.9     9.9    FAIL     75%     [68%, 82%]  FAIL         82% FAIL
+SOL       +3.1    10.2    22.4             91%     [86%, 95%]  pass         
+WASO     +18.7    32.0    93.9             88%     [82%, 92%]  pass         
+REM       +2.8     4.0     6.0             87%     [80%, 91%]  pass         
+N3       -10.1     7.1     4.8             49%     [41%, 57%]  FAIL         
