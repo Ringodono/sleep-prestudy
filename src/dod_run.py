@@ -31,8 +31,17 @@ from sleeprc.report import Profile, night  # noqa: E402
 from sleeprc.stager import LightGBMStager, V2Stager  # noqa: E402
 
 DOD = ROOT / "data/raw/dod"
+# per set: rules evaluated (first = primary analysis, also used for the human benchmark), plan, output folder
+SETS = {"dodh": dict(title="DOD-H", rules=("v1", "v2"), plan="docs/test_plan/dod_plan.md", results="results/dod"),
+        "dodo": dict(title="DOD-O", rules=("v3", "v2.1"), plan="docs/test_plan/dodo_plan.md", results="results/dodo")}
+SET = "dodh"
 SCORERS = DOD / "dreem-learning-evaluation/scorers/dodh"
 PLAN = ROOT / "docs/test_plan/dod_plan.md"
+
+
+def configure(name):
+    global SET, SCORERS, PLAN
+    SET, SCORERS, PLAN = name, DOD / f"dreem-learning-evaluation/scorers/{name}", ROOT / SETS[name]["plan"]
 
 
 def load(path, eeg, eog):
@@ -60,16 +69,18 @@ def tag(eeg, eog):
 
 
 def blind(eeg, eog):
-    out = ROOT / "results/dod" / tag(eeg, eog)
+    out = ROOT / SETS[SET]["results"] / tag(eeg, eog)
     out.mkdir(parents=True, exist_ok=True)
-    rows = []
-    for path in sorted(p for p in (DOD / "dodh").glob("*.h5") if not p.name.startswith("._")):
+    rows, skipped = [], []
+    for path in sorted(p for p in (DOD / SET).glob("*.h5") if not p.name.startswith("._")):
         rid = path.stem
         if not (SCORERS / "scorer_1" / f"{rid}.json").exists():
+            skipped.append(rid)
             continue
         rec = load(path, eeg, eog)
         off = rec.start + timedelta(seconds=30 * lights_off_index(scorer_hypnograms(rid)))
-        for rules, make in (("v1", lambda: LightGBMStager(eeg, eog)), ("v2", lambda: V2Stager(eeg, eog))):
+        for rules in SETS[SET]["rules"]:
+            make = (lambda: LightGBMStager(eeg, eog)) if rules == "v1" else (lambda: V2Stager(eeg, eog))
             t = time.perf_counter()
             rep, _ = night(rec, make(), lights_off=off, profile=Profile(rules))
             rep["seconds"] = round(time.perf_counter() - t, 2)
@@ -80,8 +91,9 @@ def blind(eeg, eog):
             print(rows[-1], flush=True)
     D = pd.DataFrame(rows)
     D.to_csv(out / "blind_summary.csv", index=False)
-    print(f"\n{tag(eeg, eog)}: {D.record.nunique()} nights; quality passed v1 {int(D[D.rules == 'v1'].quality.sum())}, "
-          f"v2 {int(D[D.rules == 'v2'].quality.sum())}; time per night median {D.seconds.median():.1f} s")
+    print(f"\n{SETS[SET]['title']} {tag(eeg, eog)}: {D.record.nunique()} nights; quality passed " +
+          ", ".join(f"{r} {int(D[D.rules == r].quality.sum())}" for r in SETS[SET]["rules"]) +
+          f"; time per night median {D.seconds.median():.1f} s; skipped (no scorer files): {skipped}")
 
 
 def soft_agreement(h, others):
@@ -119,10 +131,12 @@ def window_metrics(h, a, b):
 def score(eeg, eog):
     if not PLAN.exists():
         sys.exit(f"refusing to score: {PLAN.relative_to(ROOT)} (signed test plan) is missing")
-    folder = ROOT / "results/dod" / tag(eeg, eog)
-    lines = [f"DOD-H external test, channels {eeg} + {eog}; reference = five-scorer consensus"]
-    human = []
-    for rules in ("v1", "v2"):
+    folder = ROOT / SETS[SET]["results"] / tag(eeg, eog)
+    primary = SETS[SET]["rules"][0]
+    lines = [f"{SETS[SET]['title']} external test, channels {eeg} + {eog}; reference = five-scorer consensus; "
+             f"primary analysis {primary}"]
+    human, hardn = [], []
+    for rules in SETS[SET]["rules"]:
         r = Profile(rules).rules
         rows = []
         for f in sorted(folder.glob(f"*_{rules}.json")):
@@ -143,7 +157,17 @@ def score(eeg, eog):
                 row[f"cov_{k}"] = mm["range90"][0] <= true[k] <= mm["range90"][1]
                 row[f"lab_{k}"] = mm["label"]
             rows.append(row)
-            if rules == "v1":  # human benchmark on the same windows
+            if rules == primary and rep.get("night_difficulty"):  # hard-night indicator (descriptive)
+                S = np.array([h[a:b] for h in hyps.values()])
+                ok = (S >= 0).all(0)
+                Q = np.zeros((ok.sum(), 5))
+                for s in S[:, ok]:
+                    Q[np.arange(ok.sum()), s] += 1
+                Q /= S.shape[0]
+                tst = [hard(s[s >= 0])["TST"] for s in S]
+                hardn.append(dict(flag=rep["night_difficulty"]["hard_night"], tst=abs(row["err_TST"]), rem=abs(row["err_REM"]),
+                                  exp_ent=float((-(Q * np.log(Q + 1e-12)).sum(1)).mean()), exp_tst_sd=float(np.std(tst, ddof=1))))
+            if rules == primary:  # human benchmark on the same windows
                 for s in hyps:
                     rest = {n: h for n, h in hyps.items() if n != s}
                     cs = consensus(rest)
@@ -173,7 +197,16 @@ def score(eeg, eog):
     for k in NAMES:
         e = Hm[f"err_{k}"]
         lines.append(f"{k:6s}  {e.mean():+6.1f}  {e.std(ddof=1):6.1f}")
-    (folder / "score.txt").write_text("\n".join(lines) + "\n")
+    if hardn:
+        from scipy.stats import mannwhitneyu
+        Hn = pd.DataFrame(hardn); f, o = Hn[Hn.flag], Hn[~Hn.flag]
+        p = lambda c: mannwhitneyu(f[c], o[c]).pvalue if len(f) and len(o) else float("nan")
+        lines += ["", f"## Hard-night indicator ({primary}, descriptive): flagged {len(f)}/{len(Hn)}",
+                  f"TST |error| flagged {f.tst.mean():.1f} vs other {o.tst.mean():.1f} min (p = {p('tst'):.3f}); "
+                  f"REM |error| {f.rem.mean():.1f} vs {o.rem.mean():.1f} (p = {p('rem'):.3f})",
+                  f"expert entropy {f.exp_ent.mean():.2f} vs {o.exp_ent.mean():.2f} (p = {p('exp_ent'):.3f}); "
+                  f"TST SD between the five scorers {f.exp_tst_sd.mean():.1f} vs {o.exp_tst_sd.mean():.1f} min (p = {p('exp_tst_sd'):.3f})"]
+    (folder / "score.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("\n".join(lines))
 
 
@@ -182,5 +215,7 @@ if __name__ == "__main__":
     ap.add_argument("step", choices=["blind", "score"])
     ap.add_argument("--eeg", required=True)
     ap.add_argument("--eog", required=True)
+    ap.add_argument("--set", choices=list(SETS), default="dodh")
     a = ap.parse_args()
+    configure(a.set)
     (blind if a.step == "blind" else score)(a.eeg, a.eog)

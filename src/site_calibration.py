@@ -35,12 +35,12 @@ def nights_ucddb(rules):
     return out
 
 
-def nights_dod(rules):
+def nights_dod(rules, which="dod"):
     import dod_run as d
-    folder = ROOT / "results/dod/C3_M2_EOG1mEOG2"
-    plan = ROOT / "docs/test_plan/dod_plan.md"
-    if not plan.exists():
-        sys.exit("DOD plan missing")
+    d.configure("dodo" if which == "dodo" else "dodh")
+    folder = ROOT / d.SETS[d.SET]["results"] / "C3_M2_EOG1mEOG2"
+    if not d.PLAN.exists():
+        sys.exit(f"{d.PLAN} missing")
     out = []
     for f in sorted(folder.glob(f"*_{rules}.json")):
         rep = json.loads(f.read_text())
@@ -74,10 +74,10 @@ def evaluate(nights, rules_mod, k):
 
 
 def main(which):
-    load = nights_ucddb if which == "ucddb" else nights_dod
+    load = nights_ucddb if which == "ucddb" else (lambda rules: nights_dod(rules, which))
     lines = [f"Site calibration on {which.upper()} ({'exploratory' if which == 'ucddb' else 'clean, frozen before scoring'}); "
              f"{SPLITS} random splits"]
-    for rules in ("v1", "v2"):
+    for rules in (("v3",) if which == "dodo" else ("v1", "v2")):
         r = Profile(rules).rules
         nights = load(rules)
         for k in ((3, 5, 10) if which == "ucddb" else (5,)):

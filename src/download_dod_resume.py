@@ -1,8 +1,10 @@
-"""Resumable DOD-H download: fetch each record's compressed bytes from inside the Zenodo zip with
+"""Resumable DOD download: fetch each record's compressed bytes from inside the Zenodo zip with
 HTTP range requests (continuing from the last byte after a dropped connection), then inflate locally.
-Run: THREADS=8 .venv/bin/python -u src/download_dod_resume.py"""
+Run: THREADS=2 .venv/bin/python -u src/download_dod_resume.py [dodh|dodo]   (default dodh)
+Zenodo rate-limits parallel range requests; 2 threads work, 8 stalled on 9 Dec 2026."""
 import os
 import struct
+import sys
 import time
 import zlib
 from concurrent.futures import ThreadPoolExecutor
@@ -11,8 +13,10 @@ from pathlib import Path
 import requests
 from remotezip import RemoteZip
 
-URL = "https://zenodo.org/records/15900394/files/dodh.zip?download=1"
-OUT = Path(__file__).resolve().parent.parent / "data/raw/dod/dodh"
+SET = sys.argv[1] if len(sys.argv) > 1 else "dodh"
+assert SET in ("dodh", "dodo"), SET
+URL = f"https://zenodo.org/records/15900394/files/{SET}.zip?download=1"
+OUT = Path(__file__).resolve().parent.parent / "data/raw/dod" / SET
 S = requests.Session()
 S.headers["User-Agent"] = "dataset-downloader"
 
