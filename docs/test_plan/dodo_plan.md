@@ -44,3 +44,20 @@
 - DOD-O uzman puanları, DOD-H puanlarını almak için klonlanan repoda (`data/raw/dod/dreem-learning-evaluation/scorers/dodo`) duruyor. Klasör açılmadı ve puanlamaya kadar açılmayacak.
 
 **Onay:** Erin Su Öz (koordinatör), 9 Aralık 2026. Taslak değiştirilmeden kabul edildi. Veri bu onaydan sonra indirildi.
+
+## Ek 1 (9 Aralık 2026, ikinci çalıştırmadan önce yazıldı): ilk puanlama geçersiz, hizalama hatası
+
+**Ne oldu?** İlk puanlamada (`results/dodo/run1_INVALID_alignment/`, etiket `dodo-blind-2026-12-09`) modelin uzlaşıyla epoch uyumu 0,41 çıktı. DOD-H'de aynı model 0,83, uzmanlar kendi aralarında 0,80 almıştı.
+
+**Neden?** Veri okuma hatası. Model hatası değil.
+- Uzman hipnogramları kaydın tamamını kapsıyor. h5 sinyali ise beş uzmanın da puanladığı ilk epoch'tan başlıyor. Bu, Dreem'in kendi değerlendirme kodundaki `index_min`.
+- Bu, 55 kaydın hepsinde iki ayrı yoldan doğrulandı. Birincisi uzunluk: h5 epoch sayısı = `index_max − index_min`. İkincisi içerik: h5'in kendi `hypnogram` alanı, uzlaşının `index_min`'den başlayan kısmıyla ortanca %96, en az %85 uyuşuyor.
+- Kod lights-off'u uzman koordinatında buldu (`index_min`) ve sinyale **ikinci kez** kaydırma olarak uyguladı. 51 gecede tahmin ile uzman puanı 24–335 epoch (12 dk–2,8 saat) kaydı. Güncel uyum kontrolü (en iyi gecikme) gece başına tam olarak bu kaymayı buluyor.
+- DOD-H'de `index_min` her kayıtta 0 olduğu için bu hata görünmedi. Ancak DOD-H'de 2 gecede (`5bf0f969`, `b5d5785d`) h5 sinyali uzman puanlarından 60 epoch sonra başlıyor. Önceki DOD-H puanlamasında bu 2 gece 30 dk kaymış olarak değerlendirildi.
+
+**Düzeltme (kurallar, model, eşikler değişmez):**
+- **Kör adım:** h5 epoch sayısı `index_max − index_min`'e eşitse sinyal `index_min`'den başlar, lights-off sinyalin 0. epoch'udur. Değilse eskisi gibi. Bu karar yalnızca puanlanmış/puanlanmamış örüntüsünü ve dosya uzunluğunu kullanır, evrelere bakmaz.
+- **Puanlama adımı:** Uzman koordinatındaki sinyal başlangıcı, h5'in kendi hipnogramının uzlaşıyla en iyi eşleştiği kayma olarak bulunur. Arama `0 ≤ kayma ≤ uzman uzunluğu − h5 uzunluğu` aralığıyla sınırlıdır. Referans, pencere bu kayma kadar ötelenerek okunur.
+- **Raporlama hatası:** C3 güven aralığı, rapor verilmeyen gece varken yanlış hesaplanıyordu ([%0, %10]). Bu da düzeltildi.
+
+**Karar (Erin Su Öz, koordinatör):** İlk puanlama geçersiz sayılır. Kör adım ve puanlama düzeltilmiş hizalamayla **bir kez daha** çalıştırılır. Raporda iki çalıştırma da bu açıklamayla birlikte yer alır. DOD-H puanlaması da düzeltilmiş hizalamayla yeniden hesaplanır (keşifsel) ve eski sayıların yanında raporlanır. v3'ün donmuş aralıkları DOD-H'nin bu 2 gecesini hatalı haliyle içeriyor; bu bir kısıt olarak not edilir, v3 değiştirilmez.
