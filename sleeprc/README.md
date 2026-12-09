@@ -7,6 +7,21 @@ python -m sleeprc report NIGHT.edf --lights-off 23:20 -o night.json
 python -m sleeprc compare A.edf B.edf --lights-off-a 23:20 --lights-off-b 23:53 -o pair.json
 ```
 
+Default rules: **v3** (`rules-v3-2026-12-09`, `docs/rules/v3_default.md`): whole-night window finder,
+v2 stager, no correction. Use `--rules v2.1 | v2 | v1` for earlier rule sets.
+
+### Site calibration (new laboratory or patient group)
+```
+python -m sleeprc calibrate local.csv -o site.json                 # CSV: night, metric, estimate, expert
+python -m sleeprc --site site.json report NIGHT.edf --lights-off 23:20
+```
+`estimate` is this tool's uncalibrated value (from an earlier report), `expert` the local scorers' value for
+the same night, one row per night and metric (TST, SE, SOL, WASO, REM, N3). Frozen procedure
+(`docs/rules/site_calibration.md`): values shifted by the mean local offset, ranges widened by sqrt(1 + 1/k).
+The report records the offsets and warns below 15 nights: in a noisy group (DOD-O) the offset from 5 nights is
+off by about 11 min of TST, from 20 nights by about 5 min (`results/v3_calibration_k.txt`, exploratory).
+Two-night comparisons are unaffected (a constant offset cancels).
+
 Run from the repository root with the project venv (`pip install -r requirements.txt`).
 Default channels: `EEG Fpz-Cz` and `EOG horizontal` (change with `--eeg` / `--eog`).
 Give the lights-off time: without it the window starts at the beginning of the recording

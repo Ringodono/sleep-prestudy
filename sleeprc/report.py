@@ -28,8 +28,8 @@ def _fmt(metric, v):
     return f"{v:.1f} points"
 
 
-def label_text(metric, lab, r=v1):
-    hw, sd = r.HALF_WIDTH[metric], r.WITHIN_SD[metric]
+def label_text(metric, lab, r=v1, hw=None):
+    hw, sd = (r.HALF_WIDTH[metric] if hw is None else hw), r.WITHIN_SD[metric]
     if lab == RELIABLE:
         return (f"reliable: error range ±{_fmt(metric, hw)} is smaller than typical "
                 f"night-to-night change ±{_fmt(metric, sd)}")
@@ -55,6 +55,11 @@ def _difficulty(entropy, r):
 
 
 NOT_VALIDATED_TEXT = "Individual change interpretation has not been validated for this metric."
+
+
+def _site_k_recommended():
+    from .site import K_RECOMMENDED
+    return K_RECOMMENDED
 
 
 def analysis_window(P, start_epoch=0, end_epoch=None):
@@ -87,8 +92,9 @@ class Profile:
 DEFAULT_RULES = "v3"  # 9 Dec 2026: whole-night window finder, v2 stager, three-dataset ranges (docs/rules/v3_default.md)
 
 
-def night(recording, stager, lights_off=None, lights_on=None, profile=None):
-    """Run the stager and the trust layer on one recording. Returns (report dict, internals)."""
+def night(recording, stager, lights_off=None, lights_on=None, profile=None, site_cal=None):
+    """Run the stager and the trust layer on one recording. Returns (report dict, internals).
+    site_cal: optional site calibration (sleeprc.site.load) from locally scored nights."""
     profile = profile or Profile(DEFAULT_RULES)
     r, correction = profile.rules, profile.correction
     a = recording.epoch_at(lights_off) if lights_off else 0
@@ -106,11 +112,20 @@ def night(recording, stager, lights_off=None, lights_on=None, profile=None):
     am, sf, summ = hard(P.argmax(1)), soft(P), summaries(P)
     est = change_estimate(P) if correction is None else correction.apply(am, sf, summ)
     metrics = {}
+    calibrated = None
+    if site_cal is not None:
+        from . import site as site_mod
+        calibrated = site_mod.apply(est, site_cal, r)
     for k in NAMES:
-        lo, hi, hw = interval(k, est[k], r)
-        lab = label(k, r)
-        metrics[k] = dict(value=round(est[k], 1), unit=UNITS[k], range90=[round(lo, 1), round(hi, 1)],
-                          half_width=hw, within_person_sd=r.WITHIN_SD[k], label=lab, label_text=label_text(k, lab, r))
+        if calibrated is None:
+            v = est[k]
+            lo, hi, hw = interval(k, v, r)
+            lab = label(k, r)
+        else:
+            v, lo, hi, hw, lab = calibrated[k]
+            hw = round(float(hw), 1)
+        metrics[k] = dict(value=round(v, 1), unit=UNITS[k], range90=[round(lo, 1), round(hi, 1)],
+                          half_width=hw, within_person_sd=r.WITHIN_SD[k], label=lab, label_text=label_text(k, lab, r, hw))
     t0 = recording.start
     rep = dict(
         schema_version=SCHEMA_VERSION, rules_version=r.RULES_VERSION, library_version=__version__,
@@ -129,8 +144,15 @@ def night(recording, stager, lights_off=None, lights_on=None, profile=None):
             "Amplitude rescaled to the Sleep-EDF reference (file has no physical calibration); factors: "
             + ", ".join(f"{c} x{f:.3g}" for c, f in recording.rescaled.items())])
         + ([] if getattr(stager, "has_metadata", True) else [
-            "Age and sex not given: the v2 rules were calibrated with them, so ranges may not hold."]),
+            "Age and sex not given: the v2 rules were calibrated with them, so ranges may not hold."])
+        + ([] if site_cal is None else [
+            f"Site calibration applied: values shifted by offsets from {site_cal['k']} locally scored nights, ranges widened "
+            f"by sqrt(1 + 1/{site_cal['k']})."])
+        + ([] if site_cal is None or site_cal["k"] >= _site_k_recommended() else [
+            f"Site calibration uses fewer than {_site_k_recommended()} nights; in a noisy patient group the offset from "
+            f"{site_cal['k']} nights can be off by about 10 minutes of total sleep time."]),
         quality=quality,
+        site_calibration=None if site_cal is None else dict(k=site_cal["k"], offset=site_cal["offset"]),
         night_difficulty=_difficulty(summ["entropy"], r),
         hypnogram=[int(s) for s in P.argmax(1)] if quality["passed"] else None,
         metrics=metrics if quality["passed"] else None,

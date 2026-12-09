@@ -9,11 +9,41 @@ Default k = 5. Nothing else changes (stager, correction, change rule). Rationale
 showed a site-specific constant offset (TST +20 to +26 min) with error spread below the
 within-person SD, i.e. a shift, not noise.
 """
+import json
+
 import numpy as np
 
 from .metrics import NAMES
 
 K_DEFAULT = 5
+# exploratory, 9 Dec 2026 (results/v3_calibration_k.txt): in a noisy group (DOD-O) the k-night offset is off by
+# ~11 min at k = 5 and ~5 min at k = 20; reports calibrated with fewer nights carry a warning
+K_RECOMMENDED = 15
+
+
+def from_table(rows):
+    """rows: iterable of dicts with night, metric, estimate, expert (one row per night and metric)."""
+    est, tru = {}, {}
+    for r in rows:
+        est.setdefault(r["night"], {})[r["metric"]] = float(r["estimate"])
+        tru.setdefault(r["night"], {})[r["metric"]] = float(r["expert"])
+    nights = [n for n in est if all(m in est[n] and m in tru[n] for m in NAMES)]
+    if not nights:
+        raise ValueError(f"no night has all metrics {NAMES}")
+    return fit([est[n] for n in nights], [tru[n] for n in nights])
+
+
+def save(site, path):
+    with open(path, "w") as f:
+        json.dump(site, f, indent=2)
+
+
+def load(path):
+    with open(path) as f:
+        s = json.load(f)
+    if not isinstance(s.get("k"), int) or s["k"] < 1 or set(s.get("offset", {})) != set(NAMES):
+        raise ValueError(f"{path}: not a site calibration file (needs k and an offset for {NAMES})")
+    return s
 
 
 def fit(estimates, truths):
