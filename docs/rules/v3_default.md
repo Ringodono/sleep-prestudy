@@ -35,5 +35,6 @@ v3 yarı genişliklerinin, türetildikleri dış döngü hatalarındaki kapsamı
 - UCDDB ve DOD-H daha önce görüldü. Bu setlerdeki sayılar keşifsel.
 - Hastane kayıtları ışıklar açılınca bitiyor, bu yüzden pencere kuralı UCDDB ve DOD-H'de etkisiz. Kazanç uzun (ev) kayıtlarında.
 - Kalan büyük hata: 17 Sleep-EDF gecesinde pencere hâlâ 3 saatten fazla kayıyor. Bunlar evre modelinin gündüz yanlış "uyku" tahminleri.
-- C5 (bireysel değişim) ve kohort referansı v2'den taşındı. Bunlar ilaç çalışmasının pilot pencerelerinde türetilmişti; yeniden türetilmedi. Bireysel değişim hiçbir metrikte doğrulanmış değil.
+- C5 (bireysel değişim) ve kohort referansı v2'den taşındı. **9 Aralık'ta v3 ile yeniden türetildi** (`results/v3_telemetry.txt`). Kohort referansı neredeyse aynı çıktı (TST +22,0 [6,3, 37,6], taşınan değer +22,8 [6,3, 39,3]; diğer metriklerde fark en fazla 0,4). C5 yine doğrulanamadı, çünkü anlamlı değişim çok az. Bu yüzden `rules_v3` değiştirilmedi.
+- İlaç çalışmasının tek gecelerinde v3 uykuyu az buluyor (TST −18,1 dk, SE −7,6 puan; SE kapsamı %57). DOD-O'da sapma ters yönde (+17,5 dk). Sapmanın yönü hasta grubuna göre değişiyor; kişi bazındaki değişimler ise iyi yakalanıyor (TST için r = 0,91). Bu veri daha önce görüldüğü için sonuç keşifsel.
 - DOD-O, DOD-H ile aynı cihaz ve aynı ekipten geliyor, sadece kişiler farklı. Bu yüzden "aynı cihaz, yeni hasta grubu" testi.
