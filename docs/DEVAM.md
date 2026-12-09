@@ -46,6 +46,8 @@ Hızlı kontrol (Sleep-EDF verisi gerekiyor):
 
 **Adım 4b, DOD-O onay testi, tamam (`docs/reports/dodo_sonuc.md`):** İlk puanlama hizalama hatası yüzünden geçersiz sayıldı (plan Ek 1); düzeltilmiş ikinci çalıştırmanın sonuçları şöyle. v3 TST ve SE'de C1, C3 ve C4'ü geçemedi: sapma +17,5 dk / +3,6 puan, kapsam %78. Epoch uyumu 0,839, tek uzmanın uyumu 0,806; hata SD'si uzmanlar arası farkla aynı düzeyde. REM ve N3'te C3 geçti. Zor gece göstergesi doğrulandı. 5 gecelik kalibrasyon sapmayı siliyor ama kararsız. Aynı hizalama hatası DOD-H'de de 2 geceyi etkilemişti; DOD-H yeniden puanlandı, geçme/kalma durumları değişmedi. Esma'nın verisi: `results/per_night_v3.csv` (DOD-O dahil).
 
+**9 Aralık akşamı:** Worked example v3 ile yeniden üretildi (`docs/worked_example.md`). Yeni sonuç raporu: `docs/reports/sonuclar_2026-12-09.pdf` (8 Aralık raporunun yerine geçer). README'ye güncel durum bölümü eklendi. Ekip ve hoca DOD-O sonucu ile hizalama hatası hakkında bilgilendirildi.
+
 Yeniden çalıştırmak için (PowerShell, Windows'ta OpenBLAS çökmesine karşı tek iş parçacığı):
 ```
 $env:OPENBLAS_NUM_THREADS='1'; $env:MKL_NUM_THREADS='1'; $env:THREADS='2'
