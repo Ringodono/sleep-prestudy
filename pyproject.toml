@@ -11,10 +11,11 @@ requires-python = ">=3.12"
 # Only what `python -m sleeprc` needs. The full environment for the analysis scripts in src/ and scripts/
 # stays in requirements.txt (exact pins, reproduces the results).
 dependencies = [
-    "numpy>=2.0",
-    "scipy>=1.13",
-    # lightgbm and yasa produce the stage probabilities the frozen ranges were calibrated on:
-    # pinned exactly so an upgrade cannot silently change the numbers in a report.
+    # Pinned exactly to the versions in requirements.txt (the environment the frozen results came from):
+    # numpy/scipy compute the spectral features, lightgbm and yasa the stage probabilities, so an upgrade of any
+    # of them could change the numbers in a report. Loosen only together with an output-comparison test.
+    "numpy==2.5.5",
+    "scipy==1.18.1",
     "lightgbm==4.7.0",
     "yasa==0.8.1",  # part of the default v2/v3 stager (V2Stager averages the team model and YASA)
 ]
