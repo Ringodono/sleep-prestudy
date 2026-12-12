@@ -1,5 +1,5 @@
-"""C7 file-to-screen timing (9 Dec criterion: <= 60 s per night): (1) CLI report for one EDF night, (2) Streamlit page
-rendering a report. Run: python scripts/c7_timing.py   (needs the Sleep-EDF telemetry night and streamlit)
+"""C7 file-to-screen timing (criterion: <= 60 s per night): (1) CLI report for one EDF night, (2) Streamlit page
+rendering a report. Run: python scripts/c7_timing.py   (needs the Sleep-EDF telemetry night and streamlit)"""
 import statistics
 import subprocess
 import sys
