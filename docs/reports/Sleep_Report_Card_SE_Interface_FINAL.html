@@ -102,10 +102,10 @@ figcaption{font-size:8.2pt;color:#666;margin-top:3px}
 <table>
 <tr><th style="width:30%">Requirement</th><th style="width:12%">Status</th><th>Evidence</th></tr>
 <tr><td>C7 speed (≤ 60 s per night)</td><td class="ok">Pass</td><td>File to screen about 14 s (worst 20 s): command line 13.7 s, page 0.2 s (<code>results/c7_timing.txt</code>).</td></tr>
-<tr><td>Bad files</td><td class="ok">Met</td><td>Withheld report with the reason (Figure 2); malformed report files give an error message, not a crash.</td></tr>
+<tr><td>Bad files</td><td class="ok">Pass</td><td>10 of 10 malformed EDF files rejected with a one-line message, no numbers (Figure 2; <code>results/requirements_tests.txt</code>).</td></tr>
 <tr><td>No composite score</td><td class="ok">Met</td><td>Six metrics are shown separately; the page computes no overall score.</td></tr>
-<tr><td>Colour and contrast</td><td class="part">Partly met</td><td>Every label colour is repeated as text, so colour is never the only cue. A formal contrast check was not done.</td></tr>
-<tr><td>Privacy</td><td class="part">Partly met</td><td>Everything runs on the user's computer; nothing is uploaded to a server. The JSON report still contains the file path and recording start time.</td></tr>
+<tr><td>Colour and contrast</td><td class="ok">Pass</td><td>Labels have text and an icon besides colour; label and warning text 5.4–8.5:1 (WCAG target 4.5:1). Only the grey file-details caption is lower (3.1:1).</td></tr>
+<tr><td>Privacy</td><td class="ok">Pass</td><td>Test run with the network blocked: 0 connections, no file written except the requested report; Streamlit usage statistics switched off. The JSON report still contains the file path and recording start time.</td></tr>
 <tr><td>Two input sources (EDF and wrist CSV)</td><td class="no">Not met</td><td>Only EDF is supported; wrist CSV was a stretch goal.</td></tr>
 </table>
 
