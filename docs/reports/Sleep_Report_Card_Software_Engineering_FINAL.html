@@ -1,0 +1,144 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Sleep Report Card – Software Engineering Contribution</title>
+<style>
+@page{size:A4;margin:16mm 17mm 18mm 17mm;
+  @top-left{content:"SLEEP REPORT CARD  |  SOFTWARE ENGINEERING";font:700 7.5pt "Segoe UI",Arial,sans-serif;color:#1f3a5f;letter-spacing:.3px}
+  @bottom-left{content:"Group 1  |  Final version  |  12 December 2026";font:7.5pt "Segoe UI",Arial,sans-serif;color:#666}
+  @bottom-right{content:"Page " counter(page);font:7.5pt "Segoe UI",Arial,sans-serif;color:#666}}
+body{font-family:"Segoe UI","Helvetica Neue",Arial,sans-serif;font-size:9.3pt;line-height:1.42;color:#1d1d1f;margin:0}
+.kicker{color:#2a7f8a;font-weight:700;font-size:10.5pt;letter-spacing:.4px;margin:0 0 2px}
+h1{font-size:25pt;color:#1f3a5f;margin:0;line-height:1.1}
+.tag{color:#2a7f8a;font-size:13pt;margin:2px 0 6px}
+.meta{color:#666;font-size:9pt;margin:0}
+h2{font-size:15pt;color:#1f3a5f;margin:12px 0 3px;page-break-after:avoid}
+.lead{color:#666;font-size:9pt;margin:0 0 8px}
+h3{font-size:11pt;color:#2a7f8a;margin:12px 0 4px;page-break-after:avoid}
+table{border-collapse:collapse;width:100%;margin:5px 0 9px;font-size:8.8pt}
+th{background:#1f3a5f;color:#fff;text-align:left;padding:5px 6px;font-weight:600}
+td{border-bottom:1px solid #d5dbe3;padding:4px 6px;vertical-align:top}
+tr:nth-child(even) td{background:#f4f7fa} tr{page-break-inside:avoid}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.box{page-break-inside:avoid;background:#eaf2f5;border-left:4px solid #1f3a5f;padding:8px 11px;margin:9px 0}
+.note{page-break-inside:avoid;background:#f6f7f9;border-left:4px solid #b9c2cc;padding:6px 10px;margin:8px 0;color:#666;font-size:8.4pt}
+.step{display:flex;gap:14px;border-bottom:1px solid #d5dbe3;padding:7px 0}
+.step .k{color:#2a7f8a;font-size:18pt;font-weight:700;width:22px;line-height:1}
+.step b{color:#1f3a5f}
+ul{margin:3px 0 6px 0;padding:0;list-style:none} li{margin:2px 0;position:relative;padding-left:13px}
+li::before{content:"";position:absolute;left:2px;top:.6em;width:5px;height:5px;border-radius:50%;background:#2a7f8a}
+code{font-family:Consolas,Menlo,monospace;font-size:8.2pt;background:#eef1f4;padding:0 3px;border-radius:2px}
+.flow{display:flex;flex-wrap:wrap;gap:4px;align-items:stretch;margin:8px 0 6px}
+.flow div{flex:1 1 0;min-width:0;background:#f4f7fa;border:1px solid #c9d3de;border-top:3px solid #2a7f8a;padding:5px 6px;font-size:7.9pt;line-height:1.3}
+.flow div b{display:block;color:#1f3a5f;font-size:8.3pt}
+.flow span{align-self:center;color:#2a7f8a;font-weight:700}
+.pb{page-break-before:always}
+.small{font-size:8.3pt;color:#666}
+</style></head><body>
+
+<p class="kicker">SOFTWARE ENGINEERING CONTRIBUTION</p>
+<h1>Sleep Report Card</h1>
+<p class="tag">Nightly sleep metrics that state how far they can be trusted</p>
+<p class="meta">Group 1 | Interdisciplinary Design Project | İstanbul Atlas University</p>
+<p class="meta">Prepared by: Erin Su Öz – Software Engineering / Software and Data Lead, team coordinator | 12 December 2026</p>
+
+<h3 style="font-size:12.5pt;margin-top:16px">My part in one minute</h3>
+<div class="step"><span class="k">1</span><div><b>My job</b><br>Build the software that turns one EDF night into a trust-labelled report, and the validation workbench that produces every number the team reports (functions F1–F4, the code of F5–F7, and the workbench of F9).</div></div>
+<div class="step"><span class="k">2</span><div><b>What I built</b><br>The <code>sleeprc</code> library: quality check, analysis window, sleep staging, six nightly metrics, 90% ranges, trust labels, a hard-night warning and optional local calibration, all behind a command line and a versioned JSON report. Plus validation scripts for six public datasets.</div></div>
+<div class="step"><span class="k">3</span><div><b>Main lesson</b><br>The hard part was honest evaluation, not the model. I found a leak in our own pilot, fixed it, chose the final version (<b>v3</b>) by nested cross-validation and tested it twice on data no one had seen.</div></div>
+<div class="step"><span class="k">4</span><div><b>Result</b><br>On unseen data the model's night-to-night error is as large as the disagreement between human experts, and its stage agreement beats a single expert on DOD-O (0.839 vs 0.806). The fixed offset changes from site to site, so absolute values need about 15 locally scored nights.</div></div>
+<div class="box"><b>Recommendation</b><br>Ship v3 as the project's frozen version. Use it as is for changes within the same person; for absolute values in a new hospital, calibrate with about 15 local nights. Any further model change must be tested on new independent data.</div>
+<div class="note">This is the Software Engineering section for the library and validation. The interface (Streamlit page) is Ömer Altan Ünal's part; the rules and their statistics are in the Industrial Engineering section (Esma Sultan Doğan), which this section does not repeat. Sleep Report Card is a software-only research prototype: it reads an EDF file from existing equipment and gives no medical diagnosis.</div>
+
+<h2 class="pb">1. My functions and what was built</h2>
+<p class="lead">Function numbers follow the Assignment 2 function list.</p>
+<table>
+<tr><th style="width:24%">Function</th><th>What was built</th><th style="width:25%">In the repository</th></tr>
+<tr><td>F1 Load and check</td><td>EDF reader for hospital files (derived channels, mixed sampling rates). Quality gate: window ≥ 3 h, ≥ 60 Hz, plausible µV amplitude, ≤ 20% bad epochs; otherwise no report and a reason.</td><td><code>sleeprc/edf.py</code>, <code>quality.py</code></td></tr>
+<tr><td>F2 Epochs and features</td><td>30 s epochs; spectral and shape features of one EEG and one EOG channel with ±2 neighbouring epochs.</td><td><code>sleeprc/features.py</code></td></tr>
+<tr><td>F3 Stage probabilities</td><td>Stager interface. v3 stager = mean of a night-normalised LightGBM model and the pre-trained YASA model. A separate model finds the analysis window.</td><td><code>sleeprc/stager.py</code></td></tr>
+<tr><td>F4 Nightly metrics</td><td>TST, SE, SOL, WASO, REM %, N3 % from stage probabilities (AASM definitions from the BME sheet).</td><td><code>sleeprc/metrics.py</code></td></tr>
+<tr><td>F5–F7 (code)</td><td>Correction (off in v3), 90% range and label rule, two-night comparison gate. Every frozen number sits in one generated rules file.</td><td><code>sleeprc/rules_v3.py</code>, <code>report.py</code></td></tr>
+<tr><td>F9 Validation workbench</td><td>Download with SHA-256 checks, cached features, nested cross-validation, blind/score runners for the external tests, error-mode and calibration analyses.</td><td><code>src/</code>, <code>scripts/</code>, <code>results/</code></td></tr>
+<tr><td>Added after Week 10</td><td>Local calibration in the product (<code>calibrate</code> command and <code>--site</code> option); regression tests.</td><td><code>sleeprc/site.py</code>, <code>tests/</code></td></tr>
+</table>
+
+<h2>2. How a night becomes a report</h2>
+<p class="lead">One command: <code>python -m sleeprc report night.edf --lights-off 23:20 -o report.json</code></p>
+<div class="flow">
+<div><b>1 Load</b>EDF, EEG + EOG channels</div><span>›</span>
+<div><b>2 Check</b>quality gate; may withhold the report</div><span>›</span>
+<div><b>3 Window</b>lights-off to last predicted sleep + 30 min</div><span>›</span>
+<div><b>4 Stage</b>P(W, N1, N2, N3, REM) per epoch</div><span>›</span>
+<div><b>5 Metrics</b>six nightly values</div><span>›</span>
+<div><b>6 Trust</b>90% range, label, hard-night warning</div><span>›</span>
+<div><b>7 JSON</b>versioned report for the interface</div>
+</div>
+<ul>
+<li><b>Data used.</b> Development: Sleep-EDF (153 nights, 78 healthy adults; 44 drug-study nights), UCDDB (25 apnoea nights) and DOD-H (25 nights, 5 scorers). Independent tests: DOD-O (55 apnoea patients, 5 scorers) and HMC (151 patients, new hospital and device). All public, from PhysioNet and Zenodo.</li>
+<li><b>Stager interface.</b> The trust layer sees only stage probabilities, so a stager can be swapped without changing the rules. This is how YASA was tried in Week 10 and combined into the v2 stager.</li>
+<li><b>Speed (C7, limit 60 s per night).</b> Measured on the independent tests, whole pipeline including the quality check: HMC median <b>7.5 s</b> (95th percentile 10.0 s), DOD-O median 8.8 s, slowest night 15.8 s. <b>C7 passes.</b> <span class="small">(<code>results/hmc/blind_summary.csv</code>, <code>results/dodo/…/blind_summary.csv</code>; file-to-screen time in the interface is part of Ömer's section.)</span></li>
+</ul>
+
+<h2 class="pb">3. Making the evaluation honest</h2>
+<p class="lead">Before improving anything, I audited our own pilot for leakage (<code>docs/rules/protokol_v3.md</code>).</p>
+<table>
+<tr><th style="width:5%">#</th><th>Finding</th><th style="width:11%">Weight</th><th style="width:28%">Fix</th></tr>
+<tr><td>S1</td><td>On Sleep-EDF the analysis window ended at the <b>expert's</b> last sleep epoch; the product cannot know this. The same window also fed the night normalisation and YASA.</td><td>serious</td><td>Every evaluation uses the product's own window</td></tr>
+<tr><td>S2</td><td>The window model was trained only inside the windows but used on whole 20-hour recordings.</td><td>medium</td><td>Train it on whole recordings</td></tr>
+<tr><td>S3</td><td>Range coverage was measured on the same nights the ranges came from.</td><td>medium</td><td>Leave-one-person-out coverage</td></tr>
+<tr><td>S4</td><td>Model variants were picked on the same results they were judged on.</td><td>low</td><td>Nested cross-validation</td></tr>
+</table>
+<ul>
+<li><b>Effect of S1.</b> With the product's own window, the pilot's TST error SD grew from 30.4 to 48.5 min. On 38 of 153 nights the window ran more than 3 h past the real night, because the model read daytime wake as sleep.</li>
+<li><b>Protocol from then on.</b> (1) Develop only with nested cross-validation (inner folds choose, outer folds measure). (2) Freeze the rules and tag the commit. (3) Write and approve the test plan before downloading a test set. (4) Run a <b>blind</b> step that produces reports without reading any expert labels and commit it. (5) Score once. Tags: <code>rules-v3-2026-12-09</code>, <code>plan-*-approved</code>, <code>*-blind</code>, <code>*-scored</code>.</li>
+</ul>
+
+<h2>4. Design decisions made by nested cross-validation</h2>
+<h3>Window finder (14 candidates)</h3>
+<p>The selection score (mean distance of the window end from the expert's) was fixed before any result. The inner folds chose the <b>window model trained on whole recordings</b> in 9 of 10 outer folds; extra "main sleep period" rules did worse.</p>
+<table>
+<tr><th>Sleep-EDF, outer folds (153 nights)</th><th>Frozen v2.1 window</th><th>v3 window</th></tr>
+<tr><td>Window end vs expert, mean distance</td><td class="n">97 min</td><td class="n"><b>47 min</b></td></tr>
+<tr><td>Nights with window more than 3 h off</td><td class="n">38</td><td class="n"><b>17</b></td></tr>
+<tr><td>TST mean absolute error</td><td class="n">30.1 min</td><td class="n"><b>27.9 min</b></td></tr>
+<tr><td>WASO bias / error SD</td><td class="n">+49 / 101 min</td><td class="n"><b>+30 / 76 min</b></td></tr>
+</table>
+<p class="small">Cost: 7 nights are now cut more than 30 min early (before: 1). Hospital recordings end at lights-on, so the window rule matters only for long home recordings.</p>
+<h3>Stager (15 candidates, three datasets)</h3>
+<p>Candidates combined three training sets (Sleep-EDF only, all three sites with equal weight, all three pooled) with five YASA weights. Multi-site training was never chosen. The chosen candidate did not beat the existing v2 stager on the outer folds (score 0.374 vs 0.371): slightly better on Sleep-EDF, slightly worse on the hospital sets. <b>Decision: keep the v2 stager.</b> The nested design caught a Sleep-EDF-only gain before it reached the product.</p>
+<div class="box"><b>v3, frozen 9 December before any test data was downloaded:</b> whole-night window finder + v2 stager + no correction + ranges from the three development sets with equal weight.</div>
+
+<h2>5. Running the independent tests</h2>
+<h3>A bug in the evaluation code, and how it was handled</h3>
+<p>The first DOD-O scoring gave a stage agreement of 0.41, far below DOD-H (0.83). Diagnosis: DOD-O signal files start at the first epoch all five scorers scored, while the scorer files cover the whole recording. Our code applied lights-off a second time, shifting model and expert by 4 min to 3.8 h on 51 nights.</p>
+<ul>
+<li>Checked on all 55 records two ways (file length; the file's own hypnogram, median agreement 96%), without looking at results.</li>
+<li>The invalid run is kept (<code>results/dodo/run1_INVALID_alignment/</code>), a plan addendum was written before the rerun, and the blind step and scoring were run once more. The v3 rules did not change.</li>
+<li>The same bug had shifted 2 of 25 DOD-H nights by 30 min; DOD-H was rescored (no pass/fail changed). A regression test now covers both cases.</li>
+</ul>
+<h3>Results in brief (details and statistics: Industrial Engineering section)</h3>
+<table>
+<tr><th>Independent test</th><th>Stage agreement</th><th>TST bias / error SD</th><th>Where the error comes from (my error-mode analysis)</th></tr>
+<tr><td>DOD-O, 55 apnoea patients</td><td class="n">0.839 <span class="small">(single expert 0.806)</span></td><td class="n">+17.5 / 32.4 min</td><td>93% of false "sleep" lies in wake after sleep onset; in 30% of those epochs all five experts said wake.</td></tr>
+<tr><td>HMC, 151 patients, new hospital</td><td class="n">0.738</td><td class="n">−18.9 / 37.3 min</td><td>38% of the technicians' N1 epochs are read as wake; half of N3 as N2.</td></tr>
+</table>
+<ul>
+<li><b>Same spread, different offset.</b> The error SD (32–37 min) matches the disagreement between experts (33 min on DOD-O). What changes between groups is a fixed offset, with opposite signs.</li>
+<li><b>Calibration in the product.</b> <code>python -m sleeprc calibrate local.csv -o site.json</code>, then <code>--site site.json</code>. On HMC (planned in advance) 15 local nights make TST pass C1 / C3 / C4 in 67% / 96% / 98% of random draws; 5 nights are not enough. The report warns below 15 nights.</li>
+<li><b>Two-night changes.</b> Re-derived with v3 on the 22-person drug study: the group reference is unchanged (TST +22.0 min); the individual change display stays off.</li>
+</ul>
+
+<h2>6. Software quality and reproducibility</h2>
+<ul>
+<li><b>Tests:</b> 23 automated tests pass (<code>pytest</code>): quality gate on damaged copies of a real night, metrics on hand-made hypnograms, the interface's report reader, and regression tests for the two bugs found (model files broken by Windows line endings; DOD alignment) and for local calibration.</li>
+<li><b>Reproducible:</b> SHA-256-checked downloads; every result file is produced by a script in the repository; frozen rules are generated files, never edited by hand; Git tags mark each freeze, plan approval, blind run and scoring.</li>
+<li><b>Portability:</b> the project moved from macOS to Windows during the project. Two Windows-only failures were found and fixed: line-ending conversion corrupting LightGBM model files (now protected by <code>.gitattributes</code>), and a parallel-processing crash (documented setting).</li>
+</ul>
+
+<h2>7. Limitations and next steps</h2>
+<ul>
+<li>DOD-O shares device and team with DOD-H; HMC has one scorer and no per-person age or sex. No clean test set is left; any further model change needs new data.</li>
+<li>The hard-night threshold from Sleep-EDF flags 60% of HMC nights: it separates difficult nights but is too low for that population.</li>
+<li>The main model weakness is telling quiet wake from light sleep with EEG and EOG only; adding the chin EMG channel is the most promising next step.</li>
+<li>Local calibration with 15 nights was tested on HMC by random draws; a real new site should confirm it.</li>
+</ul>
+<p class="small"><b>Data and tools:</b> Sleep-EDF Expanded (Kemp et al., 2000), UCDDB, DOD-H and DOD-O (Guillot et al., 2020), HMC (Alvarez-Estevez and Rijsman, 2021), PhysioNet (Goldberger et al., 2000); LightGBM (Ke et al., 2017); YASA (Vallat and Walker, 2021). Full results: <code>docs/reports/sonuclar_2026-12-09.pdf</code>, <code>docs/reports/dodo_sonuc.md</code>, <code>docs/reports/hmc_sonuc.md</code>.</p>
+</body></html>
