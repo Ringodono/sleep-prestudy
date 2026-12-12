@@ -1,0 +1,3 @@
+# R11: the page sends nothing over the network (Streamlit usage statistics off)
+[browser]
+gatherUsageStats = false

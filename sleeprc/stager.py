@@ -49,6 +49,7 @@ class YasaStager:
     """
 
     name = "yasa-0.8.1-eeg-eog"
+    min_fs = 80  # YASA rejects recordings sampled below 80 Hz
 
     def __init__(self, eeg="EEG Fpz-Cz", eog="EOG horizontal", age=None, male=None):
         self.channels = (eeg, eog)
@@ -95,6 +96,7 @@ class V2Stager:
     """
 
     name = "v2-avg-normteam-yasa"
+    min_fs = 80  # includes YASA
     needs_window = True
 
     def __init__(self, eeg="EEG Fpz-Cz", eog="EOG horizontal", age=None, male=None,

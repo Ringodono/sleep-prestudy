@@ -84,3 +84,14 @@ def test_dod_alignment_h5_covering_whole_recording():
         path, hyps = _fake_record(tmp, lead=0, n_scored=600, trail=40, h5_starts_at_index_min=False)
         assert d.signal_start_blind(path, hyps) == 0
         assert d.signal_start_scored(path, hyps) == 0
+
+
+def test_invalid_edf_gives_clear_message():
+    """R10 (12 Dec 2026): a file that is not an EDF must raise a clear ValueError, not a parsing traceback."""
+    import pytest
+    from sleeprc.edf import read_edf
+    with tempfile.TemporaryDirectory() as tmp:
+        p = Path(tmp) / "not_an_edf.edf"
+        p.write_text("time,value\n0,1\n")
+        with pytest.raises(ValueError, match="not a valid EDF file"):
+            read_edf(p)

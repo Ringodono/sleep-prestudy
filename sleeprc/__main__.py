@@ -90,12 +90,17 @@ def main(argv=None):
         rec = _load(path, channels)
         return rescale_to_reference(rec, channels) if args.rescale else rec
 
-    if args.cmd == "report":
-        rep, _ = night(load_recording(args.edf, stager.channels), stager, args.lights_off, args.lights_on, profile, site_cal)
-    else:
-        ra, ia = night(load_recording(args.edf_a, stager.channels), stager, args.lights_off_a, args.lights_on_a, profile, site_cal)
-        rb, ib = night(load_recording(args.edf_b, stager.channels), stager, args.lights_off_b, args.lights_on_b, profile, site_cal)
-        rep = comparison(ra, ia, rb, ib)
+    try:
+        if args.cmd == "report":
+            rep, _ = night(load_recording(args.edf, stager.channels), stager, args.lights_off, args.lights_on, profile, site_cal)
+        else:
+            ra, ia = night(load_recording(args.edf_a, stager.channels), stager, args.lights_off_a, args.lights_on_a, profile, site_cal)
+            rb, ib = night(load_recording(args.edf_b, stager.channels), stager, args.lights_off_b, args.lights_on_b, profile, site_cal)
+            rep = comparison(ra, ia, rb, ib)
+    except (ValueError, OSError, AssertionError) as e:
+        # R10: an unsuitable file gives one clear line and no report, never a traceback
+        print(f"No report: {e}", file=sys.stderr)
+        sys.exit(2)
     rep["seconds"] = round(time.perf_counter() - t, 2)
     text = json.dumps(rep, indent=2, ensure_ascii=False)
     if args.out:

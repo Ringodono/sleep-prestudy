@@ -13,13 +13,15 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from reading import STAGES, parse  # noqa: E402
 
-LABEL_STYLE = {"reliable": ("Reliable", "green"), "caution": ("Interpret with caution", "orange"),
-               "not_eligible": ("Not eligible for a label", "gray")}
+# R9: every label has text and an icon as well as a colour
+LABEL_STYLE = {"reliable": ("Reliable", "green", "✔"), "caution": ("Interpret with caution", "orange", "⚠"),
+               "not_eligible": ("Not eligible for a label", "gray", "–")}
 
 st.set_page_config(page_title="Sleep Report Card", layout="wide")
 st.title("Sleep Report Card")
-# intended-use statement (C8: FDA General Wellness S14, EU MDR S16; wording from the BME section)
-st.caption("Research prototype for exploring sleep data; not a medical device and not for diagnosis or treatment.")
+# intended-use statement (C8: FDA General Wellness S14, EU MDR S16; wording from the BME section); body text for
+# contrast (R9: grey captions measured 3.1:1)
+st.markdown("*Research prototype for exploring sleep data; not a medical device and not for diagnosis or treatment.*")
 
 # ---- choose a report -------------------------------------------------------------------------------------------------
 examples = sorted((ROOT / "examples").glob("*.json"))
@@ -60,12 +62,12 @@ def show_night(night):
         st.info(night.difficulty_text)
 
     for m in night.metrics:
-        name, colour = LABEL_STYLE.get(m.label, (m.label, "gray"))
+        name, colour, icon = LABEL_STYLE.get(m.label, (m.label, "gray", ""))
         unit = "%" if m.unit == "points" else m.unit  # values in %, errors in percentage points (label texts)
         c1, c2, c3 = st.columns([2, 2, 5])
         c1.metric(m.name, f"{m.value:g} {unit}")
         c2.markdown(f"**90% range**  \n{m.low:g} to {m.high:g} {unit}")
-        c3.markdown(f":{colour}[**{name}**]  \n{m.label_text}")
+        c3.markdown(f":{colour}[**{icon} {name}**]  \n{m.label_text}")
 
     if night.hypnogram:
         # Conventional hypnogram: W at the top, then REM, N1, N2, N3 going down.
@@ -98,9 +100,9 @@ def show_changes(report):
                 st.markdown(c.text or "Individual change interpretation has not been validated for this metric.")
                 if c.cohort_mean is not None:
                     lo, hi = c.cohort_ci95
-                    st.caption(f"Reference group result: mean change {c.cohort_mean:+g} "
-                               f"(95% CI {lo:g} to {hi:g}). {c.cohort_source or ''} "
-                               "This is a group average, not this participant's change.")
+                    st.markdown(f"Reference group result: mean change {c.cohort_mean:+g} "
+                                f"(95% CI {lo:g} to {hi:g}). {c.cohort_source or ''}  \n"
+                                "**This is a group average, not this participant's change.**")
 
 
 if len(report.nights) == 1:

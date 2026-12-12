@@ -35,14 +35,19 @@ def read_edf(path, want=None):
     """
     buf = Path(path).read_bytes()
     text = lambda a, b: buf[a:b].decode("latin-1").strip()
-    start = datetime.strptime(text(168, 176) + " " + text(176, 184), "%d.%m.%y %H.%M.%S")
-    header, n_rec, dur, ns = int(text(184, 192)), int(text(236, 244)), float(text(244, 252)), int(text(252, 256))
-    pos, fields = 256, []
-    for width in (16, 80, 8, 8, 8, 8, 8, 80, 8, 32):
-        fields.append([text(pos + i * width, pos + (i + 1) * width) for i in range(ns)])
-        pos += ns * width
-    labels, _, _, pmin, pmax, dmin, dmax, _, nsamp, _ = fields
-    nsamp = [int(x) for x in nsamp]
+    try:
+        start = datetime.strptime(text(168, 176) + " " + text(176, 184), "%d.%m.%y %H.%M.%S")
+        header, n_rec, dur, ns = int(text(184, 192)), int(text(236, 244)), float(text(244, 252)), int(text(252, 256))
+        if len(buf) < header or ns <= 0 or dur <= 0:
+            raise ValueError("header shorter than declared")
+        pos, fields = 256, []
+        for width in (16, 80, 8, 8, 8, 8, 8, 80, 8, 32):
+            fields.append([text(pos + i * width, pos + (i + 1) * width) for i in range(ns)])
+            pos += ns * width
+        labels, _, _, pmin, pmax, dmin, dmax, _, nsamp, _ = fields
+        nsamp = [int(x) for x in nsamp]
+    except ValueError as e:  # missing, truncated or non-numeric header fields
+        raise ValueError(f"{Path(path).name} is not a valid EDF file (its header could not be read: {e})") from None
     per_record = sum(nsamp)
     available = (len(buf) - header) // (2 * per_record)
     n_rec = available if n_rec <= 0 else min(n_rec, available)

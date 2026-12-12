@@ -1,0 +1,26 @@
+Requirement tests, 12 December 2026, scripts/requirements_tests.py
+
+## R10 unsuitable files: 10 of 10 malformed files rejected with a clear message; valid control produced a report
+file                         exit  rejected  message
+00_valid_control                0  -         report produced (TST 316.5 min)
+01_eeg_channel_missing          2  yes       No report: C:\Users\Erin\AppData\Local\Temp\tmptelyszey\01_eeg_channel_missing.edf: channel 'EEG Fpz-Cz' not found; available: ['EEG C3-A2', 'EOG hori
+02_eog_channel_missing          2  yes       No report: C:\Users\Erin\AppData\Local\Temp\tmptelyszey\02_eog_channel_missing.edf: channel 'EOG horizontal' not found; available: ['EEG Fpz-Cz']
+03_too_short_2h                 0  yes       Recording quality is insufficient for a report: analysis window shorter than 3 h.
+04_sampling_rate_50Hz           2  yes       No report: EEG Fpz-Cz: sampling rate 50 Hz is below the 80 Hz this stager needs
+05_volts_not_microvolts         0  yes       Recording quality is insufficient for a report: EEG Fpz-Cz: typical amplitude 0 µV is outside 2–300 µV (wrong units or wrong channel?); EOG horizontal
+06_eeg_disconnected_flat        0  yes       Recording quality is insufficient for a report: EEG Fpz-Cz: typical amplitude 0 µV is outside 2–300 µV (wrong units or wrong channel?); 100% of epochs
+07_heavy_artefact               0  yes       Recording quality is insufficient for a report: EEG Fpz-Cz: typical amplitude 2.02e+03 µV is outside 2–300 µV (wrong units or wrong channel?).
+08_truncated_in_header          2  yes       No report: 08_truncated_in_header.edf is not a valid EDF file (its header could not be read: header shorter than declared)
+09_corrupt_header               2  yes       No report: 09_corrupt_header.edf is not a valid EDF file (its header could not be read: invalid literal for int() with base 10: 'abcdefgh')
+10_not_an_edf                   2  yes       No report: 10_not_an_edf.edf is not a valid EDF file (its header could not be read: time data ' ' does not match format '%d.%m.%y %H.%M.%S')
+
+## R11 local processing: exit 0; network connections attempted: 0 []; files written other than the requested report: 0 []; report written: True
+
+## R9 readability: background RGB (255, 255, 255); WCAG 2.1 contrast ratio of text colours (target >= 4.5:1)
+Reliable (green)                   RGB (12, 90, 68)        8.2:1  pass
+Interpret with caution (orange)    RGB (155, 69, 25)       6.4:1  pass
+Not eligible (grey)                RGB (111, 105, 93)      5.4:1  pass
+Label explanation (body text)      RGB (78, 76, 74)        8.5:1  pass
+Intended-use statement             RGB (96, 95, 93)        6.4:1  pass
+File details caption (grey)        RGB (147, 146, 145)     3.1:1  FAIL
+Every label is written as text with an icon (check mark, warning sign, dash) next to its colour, so colour is never the only cue.

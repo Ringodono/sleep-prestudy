@@ -97,6 +97,13 @@ def night(recording, stager, lights_off=None, lights_on=None, profile=None, site
     site_cal: optional site calibration (sleeprc.site.load) from locally scored nights."""
     profile = profile or Profile(DEFAULT_RULES)
     r, correction = profile.rules, profile.correction
+    # the stager's own minimum sampling rate (YASA, part of the v2/v3 stager, needs 80 Hz) is checked before staging,
+    # so a low-rate recording gets a clear message instead of failing inside the stager
+    min_fs = getattr(stager, "min_fs", 0)
+    for c in stager.channels:
+        fs = recording.signals[c][1]
+        if fs < min_fs:
+            raise ValueError(f"{c}: sampling rate {fs:g} Hz is below the {min_fs} Hz this stager needs")
     a = recording.epoch_at(lights_off) if lights_off else 0
     b = recording.epoch_at(lights_on) if lights_on else None
     if getattr(stager, "needs_window", False):
