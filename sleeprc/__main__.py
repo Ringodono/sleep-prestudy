@@ -99,7 +99,7 @@ def main(argv=None):
     rep["seconds"] = round(time.perf_counter() - t, 2)
     text = json.dumps(rep, indent=2, ensure_ascii=False)
     if args.out:
-        open(args.out, "w").write(text + "\n")
+        open(args.out, "w", encoding="utf-8").write(text + "\n")
         print(f"wrote {args.out} ({rep['seconds']} s)", file=sys.stderr)
     else:
         print(text)
