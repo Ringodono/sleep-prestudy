@@ -18,6 +18,8 @@ LABEL_STYLE = {"reliable": ("Reliable", "green"), "caution": ("Interpret with ca
 
 st.set_page_config(page_title="Sleep Report Card", layout="wide")
 st.title("Sleep Report Card")
+# intended-use statement (C8: FDA General Wellness S14, EU MDR S16; wording from the BME section)
+st.caption("Research prototype for exploring sleep data; not a medical device and not for diagnosis or treatment.")
 
 # ---- choose a report -------------------------------------------------------------------------------------------------
 examples = sorted((ROOT / "examples").glob("*.json"))
@@ -59,9 +61,10 @@ def show_night(night):
 
     for m in night.metrics:
         name, colour = LABEL_STYLE.get(m.label, (m.label, "gray"))
+        unit = "%" if m.unit == "points" else m.unit  # values in %, errors in percentage points (label texts)
         c1, c2, c3 = st.columns([2, 2, 5])
-        c1.metric(m.name, f"{m.value:g} {m.unit}")
-        c2.markdown(f"**90% range**  \n{m.low:g} to {m.high:g} {m.unit}")
+        c1.metric(m.name, f"{m.value:g} {unit}")
+        c2.markdown(f"**90% range**  \n{m.low:g} to {m.high:g} {unit}")
         c3.markdown(f":{colour}[**{name}**]  \n{m.label_text}")
 
     if night.hypnogram:
@@ -76,7 +79,7 @@ def show_night(night):
                          y=alt.Y("level:Q", title=None, scale=alt.Scale(domain=[4, 0]),
                                  axis=alt.Axis(values=list(range(5)), labelExpr=labels, labelOverlap=False)))
                  .properties(height=220, title="Estimated hypnogram"))
-        st.altair_chart(chart, use_container_width=True)
+        st.altair_chart(chart, width="stretch")
 
 
 # ---- two nights ----------------------------------------------------------------------------------------------------
@@ -96,7 +99,8 @@ def show_changes(report):
                 if c.cohort_mean is not None:
                     lo, hi = c.cohort_ci95
                     st.caption(f"Reference group result: mean change {c.cohort_mean:+g} "
-                               f"(95% CI {lo:g} to {hi:g}). {c.cohort_source or ''}")
+                               f"(95% CI {lo:g} to {hi:g}). {c.cohort_source or ''} "
+                               "This is a group average, not this participant's change.")
 
 
 if len(report.nights) == 1:

@@ -5,9 +5,9 @@
     "schema_version": "0.1",
     "rules_version": "rules-v3-2026-12-09",
     "library_version": "0.1.0",
-    "created": "2026-12-09T20:22:36",
+    "created": "2026-12-12T22:36:17",
     "input": {
-      "file": "data\\raw\\sleep-edfx\\sleep-telemetry\\ST7082J0-PSG.edf",
+      "file": "data/raw/sleep-edfx/sleep-telemetry/ST7082J0-PSG.edf",
       "recording_start": "1994-09-12T23:20:00",
       "channels": [
         "EEG Fpz-Cz",
@@ -42,6 +42,7 @@
         }
       }
     },
+    "site_calibration": null,
     "night_difficulty": {
       "mean_entropy": 0.6111,
       "threshold": 0.6051,
@@ -1012,7 +1013,7 @@
         "half_width": 40.6,
         "within_person_sd": 53.4,
         "label": "reliable",
-        "label_text": "reliable: error range ±41 min is smaller than typical night-to-night change ±53 min"
+        "label_text": "reliable: error range Â±40.6 min is smaller than typical night-to-night change Â±53.4 min"
       },
       "SE": {
         "value": 73.5,
@@ -1024,7 +1025,7 @@
         "half_width": 8.3,
         "within_person_sd": 9.9,
         "label": "reliable",
-        "label_text": "reliable: error range ±8.3 points is smaller than typical night-to-night change ±9.9 points"
+        "label_text": "reliable: error range Â±8.3 points is smaller than typical night-to-night change Â±9.9 points"
       },
       "SOL": {
         "value": 22.0,
@@ -1036,7 +1037,7 @@
         "half_width": 24.0,
         "within_person_sd": 22.4,
         "label": "not_eligible",
-        "label_text": "not eligible for a label: typical night-to-night change in the reference group (±22 min) is as large as the metric itself"
+        "label_text": "not eligible: natural night-to-night variation in this metric is as large as the metric itself"
       },
       "WASO": {
         "value": 92.0,
@@ -1048,7 +1049,7 @@
         "half_width": 37.4,
         "within_person_sd": 93.9,
         "label": "not_eligible",
-        "label_text": "not eligible for a label: typical night-to-night change in the reference group (±94 min) is as large as the metric itself"
+        "label_text": "not eligible: natural night-to-night variation in this metric is as large as the metric itself"
       },
       "REM": {
         "value": 12.0,
@@ -1060,7 +1061,7 @@
         "half_width": 8.1,
         "within_person_sd": 6.0,
         "label": "caution",
-        "label_text": "interpret with caution: error range ±8.1 points is larger than typical night-to-night change ±6.0 points"
+        "label_text": "interpret with caution: error range Â±8.1 points is larger than typical night-to-night change Â±6.0 points"
       },
       "N3": {
         "value": 22.9,
@@ -1072,7 +1073,7 @@
         "half_width": 11.0,
         "within_person_sd": 4.8,
         "label": "caution",
-        "label_text": "interpret with caution: error range ±11.0 points is larger than typical night-to-night change ±4.8 points"
+        "label_text": "interpret with caution: error range Â±11.0 points is larger than typical night-to-night change Â±4.8 points"
       }
     }
   },
@@ -1080,9 +1081,9 @@
     "schema_version": "0.1",
     "rules_version": "rules-v3-2026-12-09",
     "library_version": "0.1.0",
-    "created": "2026-12-09T20:22:43",
+    "created": "2026-12-12T22:36:24",
     "input": {
-      "file": "data\\raw\\sleep-edfx\\sleep-telemetry\\ST7081J0-PSG.edf",
+      "file": "data/raw/sleep-edfx/sleep-telemetry/ST7081J0-PSG.edf",
       "recording_start": "1994-07-25T23:53:00",
       "channels": [
         "EEG Fpz-Cz",
@@ -1117,6 +1118,7 @@
         }
       }
     },
+    "site_calibration": null,
     "night_difficulty": {
       "mean_entropy": 0.5048,
       "threshold": 0.6051,
@@ -2102,7 +2104,7 @@
         "half_width": 40.6,
         "within_person_sd": 53.4,
         "label": "reliable",
-        "label_text": "reliable: error range ±41 min is smaller than typical night-to-night change ±53 min"
+        "label_text": "reliable: error range Â±40.6 min is smaller than typical night-to-night change Â±53.4 min"
       },
       "SE": {
         "value": 80.5,
@@ -2114,7 +2116,7 @@
         "half_width": 8.3,
         "within_person_sd": 9.9,
         "label": "reliable",
-        "label_text": "reliable: error range ±8.3 points is smaller than typical night-to-night change ±9.9 points"
+        "label_text": "reliable: error range Â±8.3 points is smaller than typical night-to-night change Â±9.9 points"
       },
       "SOL": {
         "value": 45.0,
@@ -2126,7 +2128,7 @@
         "half_width": 24.0,
         "within_person_sd": 22.4,
         "label": "not_eligible",
-        "label_text": "not eligible for a label: typical night-to-night change in the reference group (±22 min) is as large as the metric itself"
+        "label_text": "not eligible: natural night-to-night variation in this metric is as large as the metric itself"
       },
       "WASO": {
         "value": 48.1,
@@ -2138,7 +2140,7 @@
         "half_width": 37.4,
         "within_person_sd": 93.9,
         "label": "not_eligible",
-        "label_text": "not eligible for a label: typical night-to-night change in the reference group (±94 min) is as large as the metric itself"
+        "label_text": "not eligible: natural night-to-night variation in this metric is as large as the metric itself"
       },
       "REM": {
         "value": 8.4,
@@ -2150,7 +2152,7 @@
         "half_width": 8.1,
         "within_person_sd": 6.0,
         "label": "caution",
-        "label_text": "interpret with caution: error range ±8.1 points is larger than typical night-to-night change ±6.0 points"
+        "label_text": "interpret with caution: error range Â±8.1 points is larger than typical night-to-night change Â±6.0 points"
       },
       "N3": {
         "value": 21.8,
@@ -2162,7 +2164,7 @@
         "half_width": 11.0,
         "within_person_sd": 4.8,
         "label": "caution",
-        "label_text": "interpret with caution: error range ±11.0 points is larger than typical night-to-night change ±4.8 points"
+        "label_text": "interpret with caution: error range Â±11.0 points is larger than typical night-to-night change Â±4.8 points"
       }
     }
   },
@@ -2240,5 +2242,5 @@
       "text": "Individual change interpretation has not been validated for this metric."
     }
   },
-  "seconds": 20.32
+  "seconds": 18.99
 }

@@ -17,11 +17,11 @@ Bir araştırmacı aynı katılımcının iki hastane PSG gecesini EDF olarak y�
 
 | Metrik | Değer | %90 aralık | Etiket (ekrandaki metin) |
 |---|---|---|---|
-| Toplam uyku süresi (TST) | 5 sa 50 dk | 5 sa 09 dk – 6 sa 30 dk | reliable: error range ±41 min is smaller than typical night-to-night change ±53 min |
+| Toplam uyku süresi (TST) | 5 sa 50 dk | 5 sa 09 dk – 6 sa 30 dk | reliable: error range ±40.6 min is smaller than typical night-to-night change ±53.4 min |
 | Uyku verimi (SE) | %73,5 | %65,2 – %81,8 | reliable: error range ±8.3 points is smaller than typical night-to-night change ±9.9 points |
 | REM payı | %12,0 | %3,9 – %20,1 | interpret with caution: error range ±8.1 points is larger than typical night-to-night change ±6.0 points |
 | N3 payı | %22,9 | %11,9 – %33,9 | interpret with caution: error range ±11.0 points is larger than typical night-to-night change ±4.8 points |
-| SOL, WASO | 22 dk, 92 dk | | not eligible: bu metriklerin geceden geceye doğal değişimi metriğin kendisi kadar büyük |
+| SOL, WASO | 22 dk, 92 dk | | not eligible: natural night-to-night variation in this metric is as large as the metric itself |
 
 **Zor gece uyarısı:** Plasebo gecesinde çıkıyor (ortalama entropi 0,611, eşik 0,605). Ekrandaki metin: "Hard night: the stage probabilities are unusually uncertain on this night. On the five-scorer test set, nights like this were also the ones where expert scorers disagreed most; interpret the stage-based metrics (REM, N3) with extra care." İlaç gecesinde uyarı yok (entropi 0,505).
 
@@ -30,7 +30,7 @@ Bir araştırmacı aynı katılımcının iki hastane PSG gecesini EDF olarak y�
 **Karşılaştırma ekranı** (ilaç gecesi eksi plasebo gecesi):
 - Ekrandaki metin: "Individual change interpretation has not been validated for this metric."
 - **Neden:** Dondurulmuş C5 kuralı en az 5 anlamlı değişim istiyor. 22 kişilik ilaç çalışmasında TST'de yalnızca 3, SE'de 1 tane var.
-- **Bireysel değişimin yerine gösterilen:** 22 kişilik pilot gruptan referans sonuç, ortalama TST değişimi **+22,8 dk (%95 GA +6,3 ile +39,3)**.
+- **Bireysel değişimin yerine gösterilen:** 22 kişilik pilot gruptan referans sonuç, ortalama TST değişimi **+22,8 dk (%95 GA +6,3 ile +39,3)**, ardından "This is a group average, not this participant's change." (v3 ile yeniden türetilen değer +22,0 dk; ekrandaki değer v2'den taşınan donmuş değer.)
 
 ## Hesaplanan ama kullanıcıya gösterilmeyenler
 Uzman değerleri, aracın penceresinde hesaplandı.

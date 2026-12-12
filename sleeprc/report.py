@@ -23,8 +23,9 @@ SCHEMA_VERSION = "0.1"
 
 
 def _fmt(metric, v):
+    # wording from docs/wording/Label_texts_v2.docx (BME, aligned with rules v3): one decimal, "points" for %
     if UNITS[metric] == "min":
-        return f"{v:.0f} min"
+        return f"{v:.1f} min"
     return f"{v:.1f} points"
 
 
@@ -36,8 +37,7 @@ def label_text(metric, lab, r=v1, hw=None):
     if lab == CAUTION:
         return (f"interpret with caution: error range ±{_fmt(metric, hw)} is larger than typical "
                 f"night-to-night change ±{_fmt(metric, sd)}")
-    return ("not eligible for a label: typical night-to-night change in the reference group "
-            f"(±{_fmt(metric, sd)}) is as large as the metric itself")
+    return "not eligible: natural night-to-night variation in this metric is as large as the metric itself"
 
 
 HARD_NIGHT_TEXT = ("Hard night: the stage probabilities are unusually uncertain on this night. On the "

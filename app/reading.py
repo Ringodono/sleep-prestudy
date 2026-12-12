@@ -8,8 +8,9 @@ from dataclasses import dataclass, field
 
 SUPPORTED_SCHEMA = "0.1"
 METRICS = ["TST", "SE", "SOL", "WASO", "REM", "N3"]
-METRIC_NAMES = dict(TST="Total sleep time", SE="Sleep efficiency", SOL="Sleep onset latency",
-                    WASO="Wake after sleep onset", REM="REM sleep", N3="Deep sleep (N3)")
+# AASM terms from the BME definition sheet (C8 "consistent terminology")
+METRIC_NAMES = dict(TST="Total Sleep Time", SE="Sleep Efficiency", SOL="Sleep Onset Latency",
+                    WASO="Wake After Sleep Onset", REM="REM %", N3="N3 %")
 STAGES = ["W", "N1", "N2", "N3", "REM"]
 
 
