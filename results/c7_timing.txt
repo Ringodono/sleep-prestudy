@@ -1,0 +1,9 @@
+C7 file-to-screen time (limit 60 s per night), measured 12 Dec 2026 on the team's Windows PC (scripts/c7_timing.py)
+
+1. CLI, EDF -> JSON report, one night (ST7082J0, v3, incl. Python start-up): 19.1, 13.6, 13.7 s; median 13.7 s
+2. Streamlit page (app/app.py) rendering a report: 1.34 (first load), 0.20, 0.20, 0.20, 0.20 s; median 0.20 s
+   Page ran without errors and showed all 12 metrics of the example two-night report.
+Total file-to-screen: about 14 s typical, about 20 s worst case -> C7 PASS.
+Pipeline alone on the independent tests (blind runs, v3, incl. quality check): HMC median 7.5 s (max 12.6 s, 151 nights),
+DOD-O median 8.8 s (max 15.8 s, 55 nights).
+Not included: the user's own time to choose and upload the file.
