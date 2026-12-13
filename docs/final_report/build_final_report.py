@@ -88,8 +88,8 @@ box("Sleep researchers who score polysomnography (PSG) nights automatically must
     "In a new hospital (HMC, 151 patients) the range covered 81% of nights and 87% were within the night-to-night SD, "
     "but the bias was −18.9 min. Calibration with 15 locally scored nights made total sleep time pass all three criteria "
     "in most random draws. Ten of ten malformed files were rejected, a night is reported in about 15 s on an 8 GB laptop, and 8 of 10 "
-    "first-time users read the report correctly. The product measures within-person changes well; absolute values need "
-    "local calibration.", size=10.5)
+    "first-time users read the report correctly. Within-person changes agree well at group level, but individual "
+    "two-night changes are not validated, and absolute values need local calibration.", size=10.5)
 p("**Keywords:** sleep staging; polysomnography; measurement uncertainty; trust labels; external validation; "
   "human factors", size=10.5)
 
@@ -117,8 +117,6 @@ table(["Abbreviation", "Meaning"], [
 
 # =========================================================================================== 1 Introduction
 h1("1", "Introduction")
-p("This section takes the reader from the real need to the project's objectives. It updates Assignment 1 with what the "
-  "build and test weeks showed.")
 h2("1.1  Background and real need")
 p("Sleep is measured by polysomnography: EEG, eye movements (EOG) and other signals recorded overnight and scored in "
   "30-second epochs as wake, N1, N2, N3 or REM {cite:aasm}. The scored night gives the numbers sleep studies report: total "
@@ -423,7 +421,8 @@ table(["Metric", "90% half-width h", "Within-person SD", "Mean", "Label"], [
                                                                    "Not eligible"],
 ], [1.4, 2.0, 2.0, 1.8, 2.8], caption="Frozen rules v3 (tag rules-v3-2026-12-09); hard-night threshold 0.6051, "
                                      "two-night thresholds TST 102.8 min and SE 14.2 points", key="rules", size=10)
-p("Each label states both numbers on screen, for example: 'reliable: error range ±40.6 min is smaller than typical "
+p("The labels are derived from the development data; T3 (Section 7.2) shows where they hold on independent data. "
+  "Each label states both numbers on screen, for example: 'reliable: error range ±40.6 min is smaller than typical "
   "night-to-night change ±53.4 min'. Individual two-night changes are not validated for any metric (Section 7.2, T4), so "
   "the comparison shows 'Individual change interpretation has not been validated for this metric', the group reference "
   "from the 22-person drug study (TST +22.8 min, 95% CI +6.3 to +39.3) and 'This is a group average, not this "
@@ -563,6 +562,12 @@ table(["Test", "Req.", "Procedure (short)", "Target", "Measured result", "Trials
 p("T1–T3 report the frozen v3 product on data never used to build it. On the development data (out-of-fold Sleep-EDF; "
   "UCDDB and DOD-H already seen) TST and SE passed C1 everywhere (bias −4.1 to +0.7 min), so the failures are a "
   "transfer effect, not a design that never worked.", size=10)
+p("**What 'reliable' means after the independent tests.** The labels were frozen on the development data and were not "
+  "changed after scoring, so that the independent tests remain a fair check. On those tests the reliable label met C4 "
+  "(≥ 85% of nights within the night-to-night SD) only for TST in HMC (87%); TST in DOD-O (84%) and SE in both tests "
+  "(82%) fell short. A reliable label is therefore supported for populations like the development data; in a new "
+  "laboratory it should be read together with local calibration (Section 7.3), and re-deriving the labels there is "
+  "listed as future work (Section 11.3).", align="justify")
 h2("7.3  Results and discussion")
 p("**Same spread, different offset.** {fig:bias} shows the total-sleep-time bias of the same frozen tool in five "
   "populations. Within the development data the bias stays inside ±10 min; in the two independent tests it is "
@@ -597,7 +602,9 @@ p("**Hard-night warning.** On DOD-O, flagged nights had a TST error of 42.8 min 
 p("**Local calibration.** Because the failure is an offset, the frozen site-calibration procedure (mean offset of k "
   "locally scored nights, range widened by Equation 7) was tested as a planned secondary analysis. {fig:calk} shows that "
   "5 nights are not enough, while with 15 nights HMC passes C1, C3 and C4 for TST in 67%, 96% and 98% of 1000 random "
-  "draws. SE remains weaker (C4 in 63% of draws).", align="justify")
+  "draws. SE remains weaker (C4 in 63% of draws). Fifteen nights is therefore an experimental recommendation, not a "
+  "guarantee: even with 15 nights TST misses C1 in a third of draws, and the recommendation has not been confirmed at a "
+  "real laboratory.", align="justify")
 R.figure(FIG / "fig_calibration_k.png", "Site calibration and the number of locally scored nights: share of random draws in which TST passes C1 "
          "and C4 (DOD-O exploratory curve; HMC planned before scoring).", 14.0, key="calk")
 p("**Sources of error and uncertainty.** The reference is itself uncertain: one technician per night in Sleep-EDF and "
@@ -618,7 +625,9 @@ table(["Item", "Details"], [
                 "this person's change: 8/10; overall 8/10 (target ≥ 8/10), median 177.5 s"],
     ["Observations", "Both failures were on Q3 ('22-person pilot group reference' was hard to understand); half of the "
                      "participants used the full 180 s. The sentence 'This is a group average, not this participant's "
-                     "change' was added afterwards."],
+                     "change' was added afterwards; it passed the C8 wording check but was not re-tested with users."],
+    ["Limitations", "Students, not sleep researchers; 8/10 and a median of 177.5 s are at the limits of the targets "
+                    "(≥ 8/10, ≤ 180 s), so C6 passes narrowly"],
 ], [2.2, 8.0], caption="Usability evaluation (C6)", key="usab", size=9.5)
 h2("7.5  Traceability: from need to proof")
 table(["Success criterion (A1)", "Requirement(s) (A2)", "Test(s)", "Met?", "Evidence"], [
@@ -695,16 +704,16 @@ h2("10.2  Individual contributions")
 table(["Team member", "Disc.", "Specific contribution (design, build, test, report sections)", "Share %", "Signature"], [
     ["Erin Su ÖZ", "SE", "Pilot and trust-layer library (F1–F7); validation workbench (F9); leakage audit; nested "
                          "selection and v3; DOD-O and HMC runs; requirement tests R9–R11; coordination from 8 Dec; "
-                         "SE section; report Sections 5–7", "", ""],
+                         "SE section; report Sections 5–7", "30", ""],
     ["Ömer Altan ÜNAL", "SE", "Streamlit page and reading layer (F8); packaging (pyproject, sleeprc command); pytest "
-                              "set-up; metric and interface tests; C7 timing on an 8 GB laptop; SE interface section", "", ""],
+                              "set-up; metric and interface tests; C7 timing on an 8 GB laptop; SE interface section", "20", ""],
     ["Esma Sultan DOĞAN", "IE", "Frozen rule sheet; test plans; proportional-bias analysis (Bland–Altman regression); "
-                                "criteria status; schedule and risk register; IE section", "", ""],
+                                "criteria status; schedule and risk register; IE section", "20", ""],
     ["Meva Amine YILDIZ", "BME", "AASM definition sheet and R&K mapping; label, warning and rejection texts; C6 protocol, "
-                                 "session and results; C8 checklist; BME section", "", ""],
+                                 "session and results; C8 checklist; BME section", "20", ""],
     ["Atakan Eren ERDİNÇ", "MBG", "Temazepam hypotheses H1–H7; C5 metric selection; biological interpretation of the "
-                                  "drug study; MBG section", "", ""],
-], [2.0, 0.7, 5.3, 0.9, 1.3], caption="Individual contributions (shares and signatures to be filled in by the team)",
+                                  "drug study; MBG section", "10", ""],
+], [2.0, 0.7, 5.3, 0.9, 1.3], caption="Individual contributions (shares agreed by the team; total 100%)",
     key="contrib", size=9.5)
 h2("10.3  Risk register outcome")
 table(["Risk (from Assignment 2)", "Occurred?", "Action taken", "Lesson learned"], [
@@ -746,15 +755,16 @@ box("The product works as a trust layer: it turns an EDF night into a report in 
     "files, and 8 of 10 first-time users read its labels correctly. On data never used to build it, its night-to-night "
     "error is as large as the disagreement between human experts and its stage agreement exceeds a single expert's on "
     "DOD-O. It does not meet the absolute-accuracy criterion in new populations: total sleep time is shifted by +17.5 "
-    "min in apnoea patients and −18.9 min in a new hospital. Because this is a constant offset, the tool measures "
-    "changes within a person well (drug-study r = 0.91 for TST), and absolute values need about 15 locally scored "
-    "nights. Its main limitations are the reference scoring, the EEG + EOG input (no chin EMG), and SE ranges that are "
-    "too narrow for low-efficiency nights.")
+    "min in apnoea patients and −18.9 min in a new hospital. Because this is a constant offset, the tool tracks "
+    "within-person changes across the drug-study group (r = 0.91 for TST), although individual two-night changes are "
+    "not validated, and absolute values need local calibration (about 15 nights, an experimental recommendation). Its main limitations are the reference scoring, the EEG + EOG input (no chin EMG), SE ranges that are "
+    "too narrow for low-efficiency nights, and reliable labels that come from the development data and fall short of C4 "
+    "for SE in both independent tests.")
 h2("11.3  Future work and recommendations")
 bullets(["**Add chin EMG as a third channel** to separate quiet wake from N1, the main error source in both independent "
          "tests; re-run nested selection and test on a new dataset.",
-         "**Make site calibration estimate the range width as well as the offset**, and confirm the 15-night "
-         "recommendation at a real laboratory.",
+         "**Make site calibration estimate the range width as well as the offset**, re-derive the labels from the "
+         "locally scored nights, and confirm the 15-night recommendation at a real laboratory.",
          "**Re-derive the hard-night threshold per site** (it flags 60% of HMC nights) and make the SE range depend on "
          "the SE level (proportional bias).",
          "**Run the library from the page** so the user needs one step, and repeat C6 with sleep researchers.",
