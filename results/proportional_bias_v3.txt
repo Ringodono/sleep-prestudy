@@ -1,0 +1,12 @@
+Proportional bias and coverage of v3 (results/per_night_v3.csv; scripts/proportional_bias.py)
+slope < 0: the tool overestimates low values and underestimates high values. HMC is not in this file.
+
+dataset    metric    n  bias slope [95% CI]          spread slope [95% CI]        coverage [95% CI]  verdict
+Sleep-EDF  TST     153  +0.059 [-0.068, +0.186]       +0.042 [-0.071, +0.155]        81% [74%, 86%]    no clear trend
+Sleep-EDF  SE      153  -0.203 [-0.284, -0.122]       -0.075 [-0.131, -0.019]        87% [81%, 91%]    proportional
+UCDDB      TST      25  -0.282 [-0.440, -0.125]       -0.033 [-0.129, +0.063]        92% [75%, 98%]    proportional
+UCDDB      SE       25  -0.342 [-0.551, -0.133]       -0.051 [-0.179, +0.077]        88% [70%, 96%]    proportional
+DOD-H      TST      25  -0.045 [-0.121, +0.031]       -0.010 [-0.063, +0.044]       100% [87%, 100%]    no clear trend
+DOD-H      SE       25  -0.138 [-0.276, -0.001]       -0.085 [-0.169, -0.001]       100% [87%, 100%]    proportional
+DOD-O      TST      55  -0.169 [-0.277, -0.060]       -0.075 [-0.149, -0.001]        78% [66%, 87%]    proportional
+DOD-O      SE       55  -0.388 [-0.523, -0.253]       -0.119 [-0.213, -0.025]        78% [66%, 87%]    proportional

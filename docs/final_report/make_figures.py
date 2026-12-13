@@ -239,5 +239,31 @@ def component_diagram():
     save(fig, "fig_components.png")
 
 
+# ------------------------------------------------------------------ Figure: proportional bias (DOD-O)
+def proportional_bias():
+    P = pd.read_csv(ROOT / "results/per_night_v3.csv")
+    d = P[(P.dataset == "dodo") & (P.variant == "v3")]
+    fig, axes = plt.subplots(1, 2, figsize=(9.6, 3.4))
+    for ax, (metric, unit, hw) in zip(axes, [("TST", "min", 40.6), ("SE", "%", 8.3)]):
+        g = d[d.metric == metric]
+        m = ((g.estimate + g.expert) / 2).to_numpy()
+        e = g.error.to_numpy()
+        inside = np.abs(e) <= hw
+        ax.scatter(m[inside], e[inside], s=12, color=NAVY, alpha=0.75, lw=0, zorder=3, label="inside the 90% range")
+        ax.scatter(m[~inside], e[~inside], s=14, color=ORANGE, lw=0, zorder=3, label="outside")
+        b1, b0 = np.polyfit(m, e, 1)
+        xs = np.linspace(m.min(), m.max(), 50)
+        ax.plot(xs, b0 + b1 * xs, color=ORANGE, lw=1.3, zorder=4)
+        ax.text(0.98, 0.95, f"slope {b1:+.2f}".replace("-", "−"), transform=ax.transAxes, ha="right", va="top", fontsize=8, color=ORANGE)
+        for v in (hw, -hw):
+            ax.axhline(v, color=GREY, ls="--", lw=0.9)
+        ax.axhline(0, color="#999", lw=0.6)
+        ax.set_title(f"{metric}, DOD-O (55 apnoea patients)", fontsize=9, color=NAVY, loc="left")
+        ax.set_xlabel(f"Mean of tool and expert {metric} ({unit})")
+        ax.set_ylabel(f"Tool − expert {metric} ({'points' if unit == '%' else unit})")
+    axes[0].legend(fontsize=7, loc="lower left", frameon=False)
+    save(fig, "fig_proportional_dodo.png")
+
+
 if __name__ == "__main__":
-    block_diagram(); component_diagram(); bland_altman(); bias_by_dataset(); confusion_hmc(); calibration_k()
+    block_diagram(); component_diagram(); bland_altman(); bias_by_dataset(); confusion_hmc(); calibration_k(); proportional_bias()

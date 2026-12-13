@@ -20,9 +20,9 @@ OUT = HERE / ("html/index.html" if HTML else "Team01_FinalReport.docx")
 FIG = HERE / "fig"
 IMG = ROOT / "docs/reports/img"
 
-FIGS = ["arch", "comp", "ui", "withheld", "bias", "ba", "conf", "calk"]
+FIGS = ["arch", "comp", "ui", "withheld", "bias", "ba", "conf", "calk", "prop"]
 TABS = ["obj", "req", "chg", "std", "rel", "conc", "dm", "blocks", "decide", "model", "metrics", "rules", "json", "example", "tools", "prob",
-        "setup", "tests", "indep", "usab", "trace", "haz", "safety", "cost", "labour", "opcost", "adopt", "time", "contrib", "risk", "ai", "achieve",
+        "setup", "tests", "indep", "cover", "prop", "usab", "trace", "haz", "safety", "cost", "labour", "opcost", "adopt", "time", "contrib", "risk", "ai", "achieve",
         "app", "mreq", "mcard", "mjson", "msgs", "tree", "data"]
 
 R = Report(TEMPLATE)
@@ -78,18 +78,17 @@ h2("Abstract")
 box("Sleep researchers who score polysomnography (PSG) nights automatically must decide which nightly numbers are accurate "
     "enough to report, but automatic stagers give accuracy only for groups of nights. We built Sleep Report Card, a "
     "software-only research prototype that reads one EDF night (one EEG and one EOG channel) and returns six nightly "
-    "metrics, each with a 90% range and a fixed-rule trust label (reliable, interpret with caution, not eligible), a "
-    "hard-night warning, a quality gate and a two-night comparison. A Python library stages the night with a "
-    "night-normalised LightGBM model averaged with the open YASA stager; a Streamlit page displays the versioned JSON "
-    "report. All design choices were made by nested cross-validation on three development datasets after a leakage audit "
-    "of our own pilot; the rules (v3) were frozen before two independent tests. On 55 apnoea patients scored by five "
-    "experts (DOD-O), stage agreement was 0.839 against 0.806 for a single expert and the total-sleep-time error SD "
-    "(32.4 min) matched the experts' own spread (33.0 min), but a constant bias (+17.5 min) failed the ±10 min target. "
-    "In a new hospital (HMC, 151 patients) the range covered 81% of nights and 87% were within the night-to-night SD, "
-    "but the bias was −18.9 min. Calibration with 15 locally scored nights made total sleep time pass all three criteria "
-    "in most random draws. Ten of ten malformed files were rejected, a night is reported in about 15 s on an 8 GB laptop, and 8 of 10 "
-    "first-time users read the report correctly. Within-person changes agree well at group level, but individual "
-    "two-night changes are not validated, and absolute values need local calibration.", size=10.5)
+    "metrics, each with a 90% range and a fixed-rule trust label (reliable, interpret with caution, not eligible), plus "
+    "a hard-night warning, a quality gate and a two-night comparison. A Python library averages a night-normalised "
+    "LightGBM model with the open YASA stager; a Streamlit page displays the versioned JSON report. Design choices were "
+    "made by nested cross-validation on three development datasets after a leakage audit of our own pilot; the rules "
+    "(v3) were frozen before two independent tests. On 55 apnoea patients scored by five experts (DOD-O), stage "
+    "agreement was 0.839 against 0.806 for a single expert and the total-sleep-time error SD (32.4 min) matched the "
+    "experts' spread (33.0 min), but a constant bias (+17.5 min) failed the ±10 min target. In a new hospital (HMC, 151 "
+    "patients) the bias was −18.9 min. Calibration with 15 locally scored nights "
+    "made total sleep time pass all three criteria in most random draws. All malformed files were rejected, a night "
+    "takes about 15 s on an 8 GB laptop, and 8 of 10 first-time users read the report correctly. Group-level changes "
+    "agree well; individual two-night changes are not validated, and absolute values need local calibration.", size=10.5)
 p("**Keywords:** sleep staging; polysomnography; measurement uncertainty; trust labels; external validation; "
   "human factors", size=10.5)
 
@@ -425,7 +424,7 @@ p("The labels are derived from the development data; T3 (Section 7.2) shows wher
   "Each label states both numbers on screen, for example: 'reliable: error range ±40.6 min is smaller than typical "
   "night-to-night change ±53.4 min'. Individual two-night changes are not validated for any metric (Section 7.2, T4), so "
   "the comparison shows 'Individual change interpretation has not been validated for this metric', the group reference "
-  "from the 22-person drug study (TST +22.8 min, 95% CI +6.3 to +39.3) and 'This is a group average, not this "
+  "from the 22-person drug study (TST +22.8 min, 95% CI +6.3 to +39.3; a value carried over from v2, see Section 7.3) and 'This is a group average, not this "
   "participant's change.'", align="justify")
 h3("Main screens and user workflow")
 p("The user runs one command (Appendix A), then opens the JSON report in the page. {fig:ui} shows a night: intended-use "
@@ -465,7 +464,7 @@ table(["JSON field", "Value in the example"], [
     ["metrics.TST", "value 349.7, unit min, range90 [309.1, 390.3], half_width 40.6, within_person_sd 53.4, "
                     "label reliable"],
     ["metrics.TST.label_text", "'reliable: error range ±40.6 min is smaller than typical night-to-night change ±53.4 min'"],
-    ["change.TST (comparison file)", "validated false; cohort_reference mean 22.8, ci95 [6.3, 39.3]; text 'Individual "
+    ["change.TST (comparison file)", "validated false; cohort_reference mean 22.8, ci95 [6.3, 39.3] (v2 value, Section 7.3); text 'Individual "
                                      "change interpretation has not been validated for this metric.'"],
     ["hypnogram", "951 integers, 0 = W, 1 = N1, 2 = N2, 3 = N3, 4 = REM"],
 ], [3.0, 7.2], caption="Example report (excerpt)", key="example", size=9.5)
@@ -533,12 +532,13 @@ table(["Test", "Req.", "Procedure (short)", "Target", "Measured result", "Trials
     ["T1", "R1", "Bland–Altman, frozen v3, independent tests", "|bias| ≤ 10 min / 2 pts; SD < 53.4 / 9.9",
      "DOD-O TST +17.5 (SD 32.4), SE +3.6 (6.9); HMC TST −18.9 (37.3), SE −4.1 (7.9). Development: all within bias",
      "55 + 151", "Fail"],
-    ["T2", "R3", "Coverage of the 90% range", "80–95%", "DOD-O TST/SE 78/78%, REM 89%, N3 95%; HMC TST 81%, SE 75%, REM "
-                                                        "90%, N3 64%", "55 + 151", "Partly"],
+    ["T2", "R3", "Coverage of the 90% range", "80–95%", "DOD-O TST/SE 78/78% [66, 87], REM 89%, N3 95%; HMC TST 81% [75, 87], "
+                                                        "SE 75% [68, 82], REM 90%, N3 64% ({tab:cover})", "55 + 151", "Partly"],
     ["T3", "R4", "Nights within the within-person SD, reliable metrics", "≥ 85%", "DOD-O TST 84%, SE 82%; HMC TST 87%, "
                                                                                "SE 82%", "55 + 151", "Partly"],
     ["T4", "R5", "Drug study: change bias; caught / false", "(a) ≤ 10 min, 2 pts; (b) ≥ 5 events",
-     "(a) TST +7.4 min, SE +2.1 pts; (b) 3 and 1 meaningful changes, so not validated; display off", "22 pairs",
+     "(a) TST +7.4 min (pass), SE +2.1 pts (misses ≤ 2 by 0.1); r = 0.91 / 0.90; (b) 3 and 1 meaningful changes, so "
+     "not validated; display off", "22 pairs",
      "Partly"],
     ["T5", "R6", "Usability session, 3 questions, no hints", "≥ 8 / 10 in ≤ 180 s", "8 / 10 (median 177.5 s)", "10",
      "Pass"],
@@ -588,6 +588,21 @@ table(["Metric", "DOD-O bias / SD", "DOD-O coverage", "HMC bias / SD", "HMC cove
     ["N3 (points)", "−2.1 / 4.7", "95%", "−10.1 / 7.1", "64%", "12.0"],
 ], [1.7, 1.8, 1.4, 1.8, 1.4, 1.9], caption="Independent tests per metric (coverage target 80–95%); expert spread = SD "
                                            "of one expert against the other four", key="indep", size=9.5)
+p("**Coverage of the ranges (R3).** Each frozen half-width is a conformal quantile of out-of-fold errors with equal "
+  "weight on the three development datasets. Nested inside each development dataset, coverage is 90–92%, inside the "
+  "85–95% target ({tab:cover}). The product uses one width per metric for all datasets; with it, Sleep-EDF TST falls "
+  "to 81%, because its own nested width (±58.9 min) is wider than the frozen ±40.6 min. On the independent tests, TST "
+  "and SE coverage is 75–81%, at or below the 80% external limit; all four 95% confidence intervals include 80%, so the "
+  "shortfall is likely but not certain.", align="justify")
+table(["Dataset", "Role", "Nights", "TST nested", "TST frozen v3", "SE nested", "SE frozen v3"], [
+    ["Sleep-EDF", "Development", "153", "90%", "81% [74, 86]", "90%", "87% [81, 91]"],
+    ["UCDDB", "Development", "25", "92%", "92% [75, 98]", "92%", "88% [70, 96]"],
+    ["DOD-H", "Development", "25", "92%", "100% [87, 100]", "92%", "100% [87, 100]"],
+    ["DOD-O", "Independent", "55", "—", "78% [66, 87]", "—", "78% [66, 87]"],
+    ["HMC", "Independent", "151", "—", "81% [75, 87]", "—", "75% [68, 82]"],
+], [1.5, 1.6, 1.0, 1.3, 1.7, 1.3, 1.7], caption="Coverage of the 90% range: nested = each development dataset's own "
+                                                 "leave-one-person-out width; frozen v3 = the product's single width "
+                                                 "(TST ±40.6 min, SE ±8.3 points), Wilson 95% CI", key="cover", size=9.5)
 p("**Where the error comes from.** Epoch-level analysis explains both offsets. In DOD-O, 93% of the falsely detected "
   "sleep lies in wake after sleep onset, and in 30% of those epochs all five experts agreed on wake: brief arousals and "
   "quiet wake of apnoea patients look like light sleep with EEG and EOG only. In HMC the opposite happens: 38% of the "
@@ -607,12 +622,34 @@ p("**Local calibration.** Because the failure is an offset, the frozen site-cali
   "real laboratory.", align="justify")
 R.figure(FIG / "fig_calibration_k.png", "Site calibration and the number of locally scored nights: share of random draws in which TST passes C1 "
          "and C4 (DOD-O exploratory curve; HMC planned before scoring).", 14.0, key="calk")
+p("**Does the error depend on the value?** The IE proportional-bias analysis regresses each night's error on the mean "
+  "of tool and expert {cite:bland99}. A negative slope means that low values are overestimated and high values "
+  "underestimated. SE shows this trend in all four datasets with per-night data (DOD-H borderline), TST in UCDDB "
+  "(−0.28) and DOD-O (−0.17) but not in Sleep-EDF or DOD-H ({tab:prop}, {fig:prop}). In DOD-O the SE range therefore "
+  "covers only 57% of the lower-half nights against 100% of the upper half. One fixed width per metric is too narrow "
+  "for short or fragmented nights; a level-dependent range has to be built and tested on new data (Section 11.3), not "
+  "re-fitted on these test sets.", align="justify")
+table(["Dataset", "Nights", "TST slope [95% CI]", "SE slope [95% CI]"], [
+    ["Sleep-EDF (clustered by person)", "153", "+0.06 [−0.07, +0.19]", "−0.20 [−0.28, −0.12]"],
+    ["UCDDB", "25", "−0.28 [−0.44, −0.13]", "−0.34 [−0.55, −0.13]"],
+    ["DOD-H", "25", "−0.05 [−0.12, +0.03]", "−0.14 [−0.28, −0.001]"],
+    ["DOD-O", "55", "−0.17 [−0.28, −0.06]", "−0.39 [−0.52, −0.25]"],
+], [3.6, 1.2, 2.7, 2.7], caption="Proportional bias of v3: slope of the error on the mean of tool and expert "
+                                 "(results/proportional_bias_v3.txt; HMC not included)", key="prop", size=9.5)
+R.figure(FIG / "fig_proportional_dodo.png", "Proportional bias in DOD-O: error against the mean of tool and expert, with "
+         "the fitted line and the frozen 90% range (dashed); orange points fall outside the range.", 16.0, key="prop")
+p("**Changes within a person (T4).** Across the 22 drug-study pairs, the tool's temazepam-minus-placebo change followed "
+  "the experts' change closely (r = 0.91 for TST, 0.90 for SE). The group mean change was larger than the experts' "
+  "(TST +22.0 against +14.6 min, SE +4.5 against +2.4 points): the TST difference of +7.4 min meets the ≤ 10 min "
+  "target, the SE difference of +2.1 points misses the ≤ 2 point target by 0.1. The group reference that the product "
+  "displays (TST +22.8 min, 95% CI +6.3 to +39.3; SE +4.9 points) was carried over from v2 and not re-derived when v3 "
+  "was frozen; the v3 values are +22.0 (+6.3 to +37.6) and +4.5 (+1.7 to +7.4) (results/v3_telemetry.txt). The "
+  "difference does not change any reading; the value will be replaced in the next rules version.", align="justify")
 p("**Sources of error and uncertainty.** The reference is itself uncertain: one technician per night in Sleep-EDF and "
   "HMC, and experts disagree on about 17–20% of epochs {cite:rosenberg}. Sleep-EDF has two nights per person, so its "
   "coverage intervals are slightly too narrow. The first DOD-O run was invalid because of an alignment bug in the "
   "evaluation code (Section 6.3); it is kept in the repository and reported, and v3 did not change between the runs. "
-  "The proportional-bias analysis in the IE section shows that the SE error also depends on its size (slope −0.39 in "
-  "DOD-O), so one fixed width per metric is too narrow for low-efficiency nights.", align="justify")
+  "The proportional bias described above adds a further error source for low values.", align="justify")
 h2("7.4  User or stakeholder evaluation")
 table(["Item", "Details"], [
     ["Participants", "10 university classmates as uninstructed proxy users for sleep researchers; no Group 1 members "
@@ -628,6 +665,7 @@ table(["Item", "Details"], [
                      "rather than the time needed. The sentence 'This is a group average, not this participant's "
                      "change' was added afterwards; it passed the C8 wording check but was not re-tested with users."],
     ["Limitations", "Students, not sleep researchers; 8/10 is at the limit of the target, so C6 passes narrowly. "
+                    "The screens showed the v2 group reference (+22.8 min) that the product still displays (Section 7.3). "
                     "Speed was not asked for, so the time limit was met but reading speed was not measured; the median of "
                     "177.5 s is an upper bound for reading time"],
 ], [2.2, 8.0], caption="Usability evaluation (C6)", key="usab", size=9.5)
@@ -638,7 +676,7 @@ table(["Success criterion (A1)", "Requirement(s) (A2)", "Test(s)", "Met?", "Evid
     ["C2 Correction removes bias", "R2", "—", "Removed", "Correction harmful externally ({tab:chg})"],
     ["C3 90% range coverage", "R3", "T2", "Partly", "REM, SOL, N3 (DOD-O) pass; TST/SE 75–81% ({tab:indep})"],
     ["C4 Reliable label holds", "R4", "T3", "Partly", "HMC TST 87% pass; SE 82% and DOD-O fail ({tab:tests})"],
-    ["C5 Two-night change", "R5", "T4", "Partly", "(a) TST pass; (b) too few events, display off ({tab:tests})"],
+    ["C5 Two-night change", "R5", "T4", "Partly", "(a) TST pass, SE misses by 0.1 pt; (b) too few events, display off ({tab:tests})"],
     ["C6 Report understood", "R6, R9", "T5, T8", "Yes", "8/10 ({tab:usab}); labels 5.4–8.5:1 with icons"],
     ["C7 Speed", "R7, R10, R13", "T6, T9, T12", "Yes", "≈ 15 s on 8 GB; 10/10 bad files rejected ({tab:tests})"],
     ["C8 No medical claim", "R8, R11, R12", "T7, T10, T11", "Yes", "0 claims; checklist signed off (13 Dec); 0 files sent"],
@@ -746,8 +784,9 @@ table(["Team member", "Disc.", "Specific contribution (design, build, test, repo
                          "SE section; report Sections 5–7", "30", "Erin Su ÖZ"],
     ["Ömer Altan ÜNAL", "SE", "Streamlit page and reading layer (F8); packaging (pyproject, sleeprc command); pytest "
                               "set-up; metric and interface tests; C7 timing on an 8 GB laptop; SE interface section", "20", "Ömer Altan ÜNAL"],
-    ["Esma Sultan DOĞAN", "IE", "Frozen rule sheet; test plans; proportional-bias analysis (Bland–Altman regression); "
-                                "criteria status; schedule and risk register; IE section", "20", "Esma Sultan DOĞAN"],
+    ["Esma Sultan DOĞAN", "IE", "Frozen rule sheet; IE criteria and pass rules in the UCDDB, DOD-O and HMC test plans; "
+                                "proportional-bias analysis (Bland–Altman regression, Section 7.3); C1–C8 status table; "
+                                "schedule and risk register; IE section", "20", "Esma Sultan DOĞAN"],
     ["Meva Amine YILDIZ", "BME", "AASM definition sheet and R&K mapping; label, warning and rejection texts; C6 protocol, "
                                  "session and results; C8 checklist; BME section", "20", "Meva Amine YILDIZ"],
     ["Atakan Eren ERDİNÇ", "MBG", "Temazepam hypotheses H1–H7; C5 metric selection; biological interpretation of the "
@@ -830,7 +869,8 @@ table(["Appendix", "Content", "Notes"], [
     ["A", "User manual", "Below"], ["B", "Source code", "Repository structure below"],
     ["C", "Schematics and PCB", "Not applicable (software-only)"], ["D", "Raw test data", "Result files below"],
     ["E", "Datasheet extracts", "Not applicable (no components)"],
-    ["F", "Discipline sections", "Full IE, SE, SE-interface, BME and MBG sections in the repository root (FINAL files)"],
+    ["F", "Discipline sections", "Repository root: IE section Sleep_Report_Card_Industrial_Engineering_FINAL.pdf (criteria "
+                                "status; proportional bias, pp. 7–9 and 12); SE, SE-interface, BME and MBG FINAL files"],
 ], [1.2, 3.2, 5.8], caption="Appendices", key="app", size=10)
 report_content.appendix_a(R)
 report_content.appendix_bd(R)

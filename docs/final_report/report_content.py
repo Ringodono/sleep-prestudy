@@ -201,7 +201,8 @@ def appendix_bd(R):
         ["models/", "Frozen LightGBM models (window finder v3, night-normalised stager v2)"],
         ["src/", "Validation workbench: downloads, v3_baseline.py, v3_window.py, v3_stager.py, dod_run.py, "
                  "hmc_run.py, error-mode and calibration analyses"],
-        ["scripts/", "freeze_v3.py (generates rules_v3.py), requirements_tests.py (R9–R11), c7_timing.py"],
+        ["scripts/", "freeze_v3.py (generates rules_v3.py), requirements_tests.py (R9–R11), c7_timing.py, "
+                     "proportional_bias.py"],
         ["tests/", "pytest suite: quality gate, metrics, interface reading, regressions"],
         ["docs/", "Rules and protocol, test plans, reports, wording, usability, definitions; this report's sources"],
     ], [2.2, 8.0], caption="Repository structure", key="tree", size=9.5)
@@ -216,5 +217,6 @@ def appendix_bd(R):
         ["Usability (T5)", "docs/usability/C6_Administrator_Guide__and_Recording_Table_RESULTS.docx"],
         ["Speed (T6)", "results/c7_timing_8gb.txt, results/c7_timing.txt; results/hmc/blind_summary.csv"],
         ["R9–R11 (T8–T10)", "results/requirements_tests.txt"],
+        ["Proportional bias and coverage (Section 7.3)", "results/proportional_bias_v3.txt"],
         ["Error modes, nights needed", "results/v3_error_modes.txt, v3_calibration_k.txt"],
     ], [3.6, 6.6], caption="Raw test data", key="data", size=9.5)
