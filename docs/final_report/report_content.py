@@ -192,7 +192,7 @@ def appendix_a(R):
 
 def appendix_bd(R):
     R.h2("Appendix B – Source code")
-    R.p("Repository: https://github.com/Ringodono/sleep-prestudy (private; access for the instructor on request). "
+    R.p("Repository: https://github.com/Ringodono/sleep-prestudy (public). "
         "Tests: python -m pytest (24 tests).")
     R.table(["Folder / file", "Content"], [
         ["sleeprc/", "The library: edf.py (reader), quality.py (gate), features.py, stager.py, metrics.py, report.py "

@@ -43,7 +43,7 @@ table(["Item", "Details"], [
     ["Supervisor", "Prof. Naim Mahmood Musleh AJLOUNI"],
     ["Course code and term", "Interdisciplinary Design Project, 1400411003 (Monday 12:00), Fall 2026"],
     ["Submission date", "13 December 2026 (Week 13)"],
-    ["Repository link", "https://github.com/Ringodono/sleep-prestudy (private; access for the instructor on request). "
+    ["Repository link", "https://github.com/Ringodono/sleep-prestudy (public). "
                         "Final rules tag: rules-v3-2026-12-09"],
 ], [2.2, 6.0], first_col_bold=True)
 table(["Team member (full name)", "Student ID", "Discipline", "Main responsibility in the project"], [
@@ -678,7 +678,7 @@ table(["#", "Item", "Qty", "Unit price", "Total", "Supplier / date"], [
      "PyPI, Dec 2026"],
     ["3", "Datasets: Sleep-EDF, UCDDB, DOD-H, DOD-O, HMC (open licences)", "5", "0 TL", "0 TL", "PhysioNet, Zenodo, "
                                                                                               "Dec 2026"],
-    ["4", "Private code repository", "1", "0 TL", "0 TL", "GitHub Free"],
+    ["4", "Public code repository", "1", "0 TL", "0 TL", "GitHub Free"],
     ["5", "Development effort (not charged; shadow cost in {tab:labour})", "≈ 200 h", "—", "0 TL", "Student project"],
     ["", "**Final total**", "", "", "**0 TL**", ""],
     ["", "Assignment 2 estimate", "", "", "0 TL", "Unchanged"],
