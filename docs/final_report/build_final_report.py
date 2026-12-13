@@ -124,9 +124,9 @@ p("Sleep is measured by polysomnography: EEG, eye movements (EOG) and other sign
   "tools now match human epoch accuracy (median 87.5% on 585 held-out nights) {cite:vallat}.", align="justify")
 p("The **apparent need** is a more accurate stager. The evidence points elsewhere. Human scorers agree on about 83% of "
   "epochs but only on 63% of N1 and 67% of N3 {cite:rosenberg}, so stage-based metrics are less certain than total sleep "
-  "time; consumer devices track sleep versus wake well but give inconsistent stages {cite:chinoy}; and validation "
+  "time; consumer devices detect sleep well but wake less reliably, and their stages are inconsistent {cite:chinoy}; and validation "
   "frameworks report accuracy as group bias and limits of agreement {cite:menghini, bland86}, not for the one number a "
-  "researcher is about to report. Where numbers are shown without their uncertainty, people over-trust them "
+  "researcher is about to report. Users can trust a device's nightly numbers more than validated measurements and act on them "
   "{cite:baron}. The **real need** is therefore to know which automatically produced nightly numbers, and which "
   "differences between nights, are accurate enough to report.", align="justify")
 p("What we learned during the build sharpened this need: the same frozen tool had a total-sleep-time bias of +17.5 min "
@@ -396,7 +396,7 @@ p("Python 3.12 on a desktop or laptop (Windows, macOS, Linux). Core libraries: N
   "was chosen because the open sleep tools and the EDF ecosystem are in Python and the team already used it in the "
   "pilot; LightGBM because it trains in seconds on a laptop and its feature-based model needs no GPU. The library is a "
   "package (sleeprc) with a command-line entry point; versions are pinned to those that produced the validated results "
-  "so a library upgrade cannot silently change a reported number. Ranges are written as a value with its range, the format that best communicates uncertainty without destroying trust {cite:vanderbles}.", align="justify")
+  "so a library upgrade cannot silently change a reported number. Ranges are written as a value with its range, a numeric format that conveys uncertainty with only a small loss of trust, smaller than for verbal statements {cite:vanderbles}.", align="justify")
 h3("Software components")
 p("{fig:comp} shows the package as a UML component diagram. The report builder depends on two interfaces only: a "
   "Recording (from the EDF reader) and a Stager with one method, predict_proba, which returns five stage probabilities "
@@ -699,7 +699,7 @@ p("**Changes within a person (T4).** Across the 22 drug-study pairs, the tool's 
   "+7.4) (results/v3_telemetry.txt). Nothing else changed: an automated test checks that every number used by the "
   "tests is identical to v3, so the results of v3 apply to v3.1, the product default.", align="justify")
 p("**Sources of error and uncertainty.** The reference is itself uncertain: one technician per night in Sleep-EDF and "
-  "HMC, and experts disagree on about 17–20% of epochs {cite:rosenberg}. Sleep-EDF has two nights per person, which makes "
+  "HMC, and experts disagree on about 17% of epochs {cite:rosenberg}. Sleep-EDF has two nights per person, which makes "
   "its conformal quantile less precise than 153 nights suggest; its coverage intervals are person-clustered ({tab:cover}). The first DOD-O run was invalid because of an alignment bug in the "
   "evaluation code (Section 6.3); it is kept in the repository and reported, and v3 did not change between the runs. "
   "The proportional bias described above adds a further error source for low values.", align="justify")
@@ -809,7 +809,7 @@ p("{tab:opcost} prices one night of use.", align="justify")
 table(["Item", "Basis", "Rate A", "Rate B"], [
     ["Computer time and energy", "15.4 s per night on an 8 GB laptop (T6), about 65 W", "≈ 0.001 TL", "≈ 0.001 TL"],
     ["Reading the report", "At most 3 min, the allowance in the usability session (T5); an upper bound", "9 TL", "21 TL"],
-    ["For scale: manual scoring of one night", "1.5–2 h by an experienced technologist {cite:malhotra}; "
+    ["For scale: manual scoring of one night", "up to 2 h by a technologist {cite:malhotra}; 71 min measured in one laboratory {cite:choo}; "
                                               "1.75 h used", "318 TL", "747 TL"],
 ], [3.0, 4.2, 1.5, 1.5], caption="Cost per night of use", key="opcost", size=9.5)
 p("The product does not replace manual scoring: it adds about 3 min of reading to an automatically scored night and "

@@ -103,7 +103,7 @@ class Report:
 
     def _inline(self, text):
         out = []
-        for part in re.split(r"(\*\*[^*]+\*\*|(?<![\w/.])_[^_]+_(?![\w/.]))", self._resolve(text)):
+        for part in re.split(r"(\*\*[^*]+\*\*|(?<![\w/.])_[^_]+_(?![\w/]|\.\w))", self._resolve(text)):
             if part.startswith("**") and part.endswith("**"):
                 out.append(f"<strong>{html.escape(part[2:-2])}</strong>")
             elif part.startswith("_") and part.endswith("_") and len(part) > 2:

@@ -16,13 +16,14 @@ REFS = {
                 "technology: Step-by-step guidelines and open-source code,\" _Sleep_, vol. 44, no. 2, art. zsaa170, "
                 "2021, doi: 10.1093/sleep/zsaa170.",
     "bland86": "J. M. Bland and D. G. Altman, \"Statistical methods for assessing agreement between two methods of "
-               "clinical measurement,\" _Lancet_, vol. 1, no. 8476, pp. 307–310, 1986.",
+               "clinical measurement,\" _Lancet_, vol. 327, no. 8476, pp. 307–310, 1986, doi: 10.1016/S0140-6736(86)90837-8.",
     "bland99": "J. M. Bland and D. G. Altman, \"Measuring agreement in method comparison studies,\" _Stat. Methods "
                "Med. Res._, vol. 8, no. 2, pp. 135–160, 1999, doi: 10.1177/096228029900800204.",
     "baron": "K. G. Baron, S. Abbott, N. Jao, N. Manalo, and R. Mullen, \"Orthosomnia: Are some patients taking the "
              "quantified self too far?\" _J. Clin. Sleep Med._, vol. 13, no. 2, pp. 351–354, 2017, "
              "doi: 10.5664/jcsm.6472.",
-    "khandani": "S. Khandani, \"Engineering design process,\" handout, 2005.",
+    "khandani": "S. Khandani, \"Engineering design process: Education transfer plan,\" Industry Initiatives for "
+                "Science and Math Education (IISME) and Solectron Corp., Milpitas, CA, USA, 2005.",
     "fda": "U.S. Food and Drug Administration, \"General Wellness: Policy for Low Risk Devices,\" Guidance for "
            "Industry and FDA Staff, 6 Jan. 2026.",
     "mdr": "European Union, \"Regulation (EU) 2017/745 of the European Parliament and of the Council of 5 April 2017 "
@@ -50,12 +51,12 @@ REFS = {
                   "communicating uncertainty on public trust in facts and numbers,\" _Proc. Natl. Acad. Sci. USA_, "
                   "vol. 117, no. 14, pp. 7672–7683, 2020, doi: 10.1073/pnas.1913678117.",
     "sleepedf": "B. Kemp, A. Zwinderman, B. Tuk, H. Kamphuisen, and J. Oberyé, \"Sleep-EDF Database Expanded "
-                "(version 1.0.0),\" PhysioNet, 2013, doi: 10.13026/C2X676.",
+                "(version 1.0.0),\" PhysioNet, 2018, doi: 10.13026/C2X676.",
     "kemp2000": "B. Kemp, A. H. Zwinderman, B. Tuk, H. A. C. Kamphuisen, and J. J. L. Oberyé, \"Analysis of a "
                 "sleep-dependent neuronal feedback loop: The slow-wave microcontinuity of the EEG,\" _IEEE Trans. "
                 "Biomed. Eng._, vol. 47, no. 9, pp. 1185–1194, 2000, doi: 10.1109/10.867928.",
-    "ucddb": "St. Vincent's University Hospital and University College Dublin, \"St. Vincent's University Hospital / "
-             "University College Dublin Sleep Apnea Database (version 1.0.0),\" PhysioNet, 2007, "
+    "ucddb": "W. McNicholas, L. Doherty, S. Ryan, J. Garvey, P. Boyle, and E. Chua, \"St. Vincent's University Hospital / "
+             "University College Dublin Sleep Apnea Database (version 1.0.0),\" PhysioNet, 2004, "
              "doi: 10.13026/C26C7D.",
     "goldberger": "A. L. Goldberger _et al._, \"PhysioBank, PhysioToolkit, and PhysioNet: Components of a new "
                   "research resource for complex physiologic signals,\" _Circulation_, vol. 101, no. 23, "
@@ -74,11 +75,12 @@ REFS = {
                "_T.C. Resmî Gazete_, no. 33119, Dec. 26, 2025 (2026 minimum wage, gross 33,030 TL per month).",
     "sgk": "\"5510 sayılı Sosyal Sigortalar ve Genel Sağlık Sigortası Kanunu,\" Art. 81 (premium rates), and \"4447 "
            "sayılı İşsizlik Sigortası Kanunu,\" Art. 49, _T.C. Resmî Gazete_, as amended, in force 2026.",
-    "tuik": "Türkiye İstatistik Kurumu (TÜİK), \"Kazanç Yapısı İstatistikleri, 2023,\" Haber Bülteni, 2024. "
+    "tuik": "Türkiye İstatistik Kurumu (TÜİK), \"Kazanç Yapısı İstatistikleri, 2023,\" Haber Bülteni, Dec. 25, 2024 "
+            "(reference month November 2023). "
             "[Online]. Available: https://data.tuik.gov.tr (accessed Dec. 13, 2026).",
-    "minwage23": "T.C. Çalışma ve Sosyal Güvenlik Bakanlığı, \"2023 yılı ikinci altı ay için yeni asgari ücret\" "
-                 "(Asgari Ücret Tespit Komisyonu Kararı No. 2023/1, gross 13,414.50 TL), Jun. 20, 2023. [Online]. "
-                 "Available: https://www.csgb.gov.tr/haberler/20-06-2023/ (accessed Dec. 13, 2026).",
+    "minwage23": "Asgari Ücret Tespit Komisyonu, \"Asgari Ücret Tespit Komisyonu Kararı (Karar No. 2023/1),\" "
+                 "_T.C. Resmî Gazete_, no. 32231, Jun. 24, 2023 (minimum wage from 1 Jul. 2023, gross 13,414.50 TL "
+                 "per month).",
 }
 
 
