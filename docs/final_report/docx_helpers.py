@@ -62,7 +62,7 @@ class Report:
     def _runs(self, p, text, size=11, color=DARK, bold=False, italic=False):
         """**bold** and _italic_ inline markup."""
         text = self._resolve(text)
-        for part in re.split(r"(\*\*[^*]+\*\*|_[^_]+_)", text):
+        for part in re.split(r"(\*\*[^*]+\*\*|(?<![\w/.])_[^_]+_(?![\w/.]))", text):
             if not part:
                 continue
             b, i = bold, italic

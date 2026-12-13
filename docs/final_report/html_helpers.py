@@ -94,7 +94,7 @@ class Report:
 
     def _inline(self, text):
         out = []
-        for part in re.split(r"(\*\*[^*]+\*\*|_[^_]+_)", self._resolve(text)):
+        for part in re.split(r"(\*\*[^*]+\*\*|(?<![\w/.])_[^_]+_(?![\w/.]))", self._resolve(text)):
             if part.startswith("**") and part.endswith("**"):
                 out.append(f"<strong>{html.escape(part[2:-2])}</strong>")
             elif part.startswith("_") and part.endswith("_") and len(part) > 2:
@@ -182,7 +182,7 @@ class Report:
         self.files[rel] = path
         pct = min(100, round(width_cm / 17.0 * 100))
         self.caps["Figure"].append(self._inline(_short(caption)))
-        self.parts.append(f'<figure id="figure-{self.fig_n}"><img src="{rel}" alt="{html.escape(caption)}" style="width:{pct}%" loading="lazy">'
+        self.parts.append(f'<figure id="figure-{self.fig_n}"><img src="{rel}" alt="{html.escape(caption)}" style="width:{pct}%">'
                           f"<figcaption>Figure {self.fig_n}: {self._inline(caption)}</figcaption></figure>")
 
     def equation(self, mathml):

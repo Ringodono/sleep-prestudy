@@ -21,7 +21,7 @@ FIG = HERE / "fig"
 IMG = ROOT / "docs/reports/img"
 
 FIGS = ["arch", "comp", "ui", "withheld", "bias", "ba", "conf", "calk"]
-TABS = ["obj", "req", "chg", "std", "rel", "conc", "dm", "blocks", "metrics", "rules", "json", "tools", "prob",
+TABS = ["obj", "req", "chg", "std", "rel", "conc", "dm", "blocks", "decide", "model", "metrics", "rules", "json", "example", "tools", "prob",
         "setup", "tests", "indep", "usab", "trace", "haz", "safety", "cost", "time", "contrib", "risk", "ai", "achieve",
         "app", "msgs", "tree", "data"]
 
@@ -61,7 +61,7 @@ table(["Team member (full name)", "Student ID", "Discipline", "Main responsibili
 p("The team has no Electrical or Computer Engineering student; the computer-engineering functions are covered by the two "
   "Software Engineering (SE) members, and no electrical subsystem exists because the product reads files from existing "
   "devices. IE = Industrial Engineering, BME = Biomedical Engineering, MBG = Molecular Biology and Genetics.",
-  size=9.5, color=GREY, italic=True)
+  size=9.5)
 
 # =========================================================================================== declaration
 h1("", "Declaration of Originality")
@@ -118,7 +118,7 @@ table(["Abbreviation", "Meaning"], [
 # =========================================================================================== 1 Introduction
 h1("1", "Introduction")
 p("This section takes the reader from the real need to the project's objectives. It updates Assignment 1 with what the "
-  "build and test weeks showed.", color=GREY, italic=True)
+  "build and test weeks showed.")
 h2("1.1  Background and real need")
 p("Sleep is measured by polysomnography: EEG, eye movements (EOG) and other signals recorded overnight and scored in "
   "30-second epochs as wake, N1, N2, N3 or REM {cite:aasm}. The scored night gives the numbers sleep studies report: total "
@@ -199,7 +199,7 @@ table(["ID", "Requirement", "Metric and target", "Priority", "Verification (test
      "Must", "Test T12"],
 ], [0.5, 3.4, 3.1, 1.0, 1.4], caption="Final requirement specification (IDs as in Assignment 2)", key="req", size=9.5)
 p("Priority: Must = the product fails without it; Should = important but negotiable. The within-person SD is the "
-  "night-to-night variation of the same healthy person (Equation 4).", size=9.5, color=GREY, italic=True)
+  "night-to-night variation of the same healthy person (Equation 4).", size=9.5)
 h2("2.2  Requirement change log since Assignment 2")
 table(["ID", "Change", "Reason and evidence"], [
     ["R2", "Removed (correction switched off in v3)", "On both development hospitals the Sleep-EDF-trained correction "
@@ -315,7 +315,7 @@ table(["Criterion (ref. R#)", "Weight %", "C1 own stager", "C2 wrist", "C3 diary
 ], [4.0, 1.0, 1.4, 1.2, 1.2, 1.2], caption="Final decision matrix (scores 1–5, unchanged from Assignment 2)", key="dm",
     size=10)
 p("A sensitivity check in Assignment 2 (uncertainty weighted 40%, input weighted 40%, safety removed) kept Concept 1 "
-  "first and Concept 4 second.", size=10, color=GREY, italic=True)
+  "first and Concept 4 second.", size=10)
 h2("4.3  Changes to the selected concept since Week 8")
 box("**Stager:** the Week 10 trial kept the team model under the frozen rule, but the average of a night-normalised team "
     "model and YASA was best and became the stager (v2). **Correction:** removed (R2, {tab:chg}). **Analysis window:** "
@@ -345,11 +345,29 @@ table(["Sub-system / block", "Function", "Inputs → Outputs", "Owner"], [
     ["F9 Workbench", "Recomputes every result on public data", "datasets → results, half-widths, thresholds",
      "SE (Erin); IE analysis"],
 ], [2.0, 3.4, 3.3, 1.5], caption="Sub-systems and owners", key="blocks", size=9.5)
+p("The design was not split by discipline after the concept stage; several decisions came from one discipline and "
+  "changed the work of the others ({tab:decide}).", align="justify")
+table(["Decision (discipline)", "What it changed in the product", "Effect on the other disciplines"], [
+    ["AASM metric definitions (BME)", "Metric code F4 and the expert reference are computed with the same definitions "
+                                      "(e.g. SOL to the first sleep epoch)", "SE implemented them; IE tests compare like "
+                                                                            "with like"],
+    ["Label rule: reliable only if the range is narrower than night-to-night variation (IE)", "SOL and WASO are shown "
+     "as not eligible; REM % and N3 % as caution", "BME wrote one explanation per label; SE page shows text, icon and colour"],
+    ["Label texts state both numbers, one decimal (BME, after C6)", "report.py texts and page layout changed", "SE "
+     "re-tested the page; C8 checklist signed off"],
+    ["Leakage audit of the pilot (SE)", "Window finder retrained (v3); all thresholds re-derived by nested CV",
+     "IE re-froze the rules and rewrote the test plans before the independent tests"],
+    ["Temazepam hypotheses H1–H7 (MBG)", "Two-night comparison tested on TST and SE (C5); group reference shown, no "
+                                          "individual claim", "IE set the change thresholds for these two metrics"],
+    ["Proportional SE bias, slope −0.39 (IE)", "SE range kept but flagged as level-dependent", "Future work: "
+                                                                                              "level-dependent SE range (SE)"],
+    ["JSON file as the only library–page contract (SE)", "Page never runs the model; versioned schema 0.1",
+     "BME wording and IE rules change without touching the page code"],
+], [3.0, 3.6, 3.6], caption="Design decisions that crossed discipline boundaries", key="decide", size=9.5)
 h2("5.2  Hardware design  (not applicable)")
-p("Not applicable: the product is software-only and reads EDF files recorded by existing PSG systems.", color=GREY,
-  italic=True)
+p("Not applicable: the product is software-only and reads EDF files recorded by existing PSG systems.")
 h2("5.3  Embedded firmware design  (not applicable)")
-p("Not applicable: no device or firmware is part of the product.", color=GREY, italic=True)
+p("Not applicable: no device or firmware is part of the product.")
 h2("5.4  User application design")
 h3("Platform and technology stack")
 p("Python 3.12 on a desktop or laptop (Windows, macOS, Linux). Core libraries: NumPy and SciPy for signal features, "
@@ -373,6 +391,22 @@ p("The stager averages two probability estimates per epoch: a LightGBM model on 
   "after the last epoch predicted as sleep. In v3 the model that finds this end is trained on whole recordings, "
   "including daytime wake; this cut the distance between the window end and the expert's from 97 to 47 min on "
   "Sleep-EDF (Section 6.3).", align="justify")
+table(["Part", "Specification (enough to rebuild the models from the repository)"], [
+    ["Epoch features (per channel)", "11 per 30-s epoch: log total power 0.5–30 Hz (Welch, 4-s segments); relative "
+                                     "power in 0.5–2, 2–4, 4–8, 8–11, 11–16 and 16–30 Hz; SD, skewness, kurtosis, "
+                                     "zero-crossing rate, peak-to-peak amplitude"],
+    ["Context", "Features of the 2 previous and 2 next epochs appended: 55 per channel, 110 for EEG + EOG"],
+    ["Night normalisation", "The 110 features also z-scored within the analysis window (median / IQR): 220 inputs"],
+    ["Stage model", "LightGBM multiclass (W, N1, N2, N3, REM): 200 trees, learning rate 0.05, 31 leaves, ≥ 20 epochs per "
+                    "leaf, 80% row and 50% feature subsampling, seed 0, deterministic; trained on the 153 Sleep-EDF "
+                    "nights (models/lgbm_eeg_eog_norm_v2.txt)"],
+    ["Window finder", "Same 110 features and settings, trained on every scored epoch of the 153 whole Sleep-EDF "
+                      "recordings, daytime wake included (models/lgbm_eeg_eog_window_v3.txt)"],
+    ["Second stager", "YASA 0.8.1 pre-trained model on the same EEG and EOG (age and sex optional); equal-weight average "
+                      "with the stage model"],
+    ["Input requirements", "Sampling rate ≥ 80 Hz (YASA), at least 3 h after lights-off, readable EDF header"],
+], [2.6, 7.6], caption="Stager features and model settings (sleeprc/features.py, src/v2_candidates.py, "
+                       "scripts/freeze_v3.py)", key="model", size=9.5)
 h3("Metrics, ranges and labels")
 table(["Metric", "Definition (window = lights-off to window end)", "Unit"], [
     ["TST", "Expected sleep time, Equation 1", "min"], ["SE", "TST divided by window length, Equation 2", "%"],
@@ -421,6 +455,20 @@ table(["Interface", "Format", "Content and error handling"], [
                                                                                      "warning below 15 nights"],
     ["Page", "Reading layer (app/reading.py)", "Unknown schema → visible warning; non-UTF-8 file read and noted"],
 ], [2.0, 3.6, 4.6], caption="Interfaces and data formats", key="json", size=9.5)
+p("{tab:example} shows part of a real report, the placebo night of drug-study participant 8 "
+  "(examples/subject8_placebo_vs_temazepam.json, the night in {fig:ui}).")
+table(["JSON field", "Value in the example"], [
+    ["schema_version / rules_version", "0.1 / rules-v3-2026-12-09"],
+    ["window", "start_epoch 0, end_epoch 951, minutes 475.5, lights_off_given true"],
+    ["quality", "passed true, reasons [], bad_epoch_fraction 0.023"],
+    ["night_difficulty", "mean_entropy 0.6111, threshold 0.6051, hard_night true, text 'Hard night: …'"],
+    ["metrics.TST", "value 349.7, unit min, range90 [309.1, 390.3], half_width 40.6, within_person_sd 53.4, "
+                    "label reliable"],
+    ["metrics.TST.label_text", "'reliable: error range ±40.6 min is smaller than typical night-to-night change ±53.4 min'"],
+    ["change.TST (comparison file)", "validated false; cohort_reference mean 22.8, ci95 [6.3, 39.3]; text 'Individual "
+                                     "change interpretation has not been validated for this metric.'"],
+    ["hypnogram", "951 integers, 0 = W, 1 = N1, 2 = N2, 3 = N3, 4 = REM"],
+], [3.0, 7.2], caption="Example report (excerpt)", key="example", size=9.5)
 
 # =========================================================================================== 6 Implementation
 h1("6", "Implementation and Integration")
@@ -513,7 +561,7 @@ table(["Test", "Req.", "Procedure (short)", "Target", "Measured result", "Trials
     key="tests", size=9)
 p("T1–T3 report the frozen v3 product on data never used to build it. On the development data (out-of-fold Sleep-EDF; "
   "UCDDB and DOD-H already seen) TST and SE passed C1 everywhere (bias −4.1 to +0.7 min), so the failures are a "
-  "transfer effect, not a design that never worked.", size=10, color=GREY, italic=True)
+  "transfer effect, not a design that never worked.", size=10)
 h2("7.3  Results and discussion")
 p("**Same spread, different offset.** {fig:bias} shows the total-sleep-time bias of the same frozen tool in five "
   "populations. Within the development data the bias stays inside ±10 min; in the two independent tests it is "

@@ -6,3 +6,4 @@ __pycache__/
 .pytest_cache/
 *.egg-info/
 build/
+docs/final_report/lo_profile/
