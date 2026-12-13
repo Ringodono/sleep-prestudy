@@ -7,8 +7,9 @@ python -m sleeprc report NIGHT.edf --lights-off 23:20 -o night.json
 python -m sleeprc compare A.edf B.edf --lights-off-a 23:20 --lights-off-b 23:53 -o pair.json
 ```
 
-Default rules: **v3** (`rules-v3-2026-12-09`, `docs/rules/v3_default.md`): whole-night window finder,
-v2 stager, no correction. Use `--rules v2.1 | v2 | v1` for earlier rule sets.
+Default rules: **v3.1** (`rules-v3.1-2026-12-13`): v3 (`rules-v3-2026-12-09`, `docs/rules/v3_default.md`: whole-night
+window finder, v2 stager, no correction) with the group reference re-derived for v3; every tested number is v3's.
+Use `--rules v3` to reproduce the frozen DOD-O and HMC runs, `--rules v2.1 | v2 | v1` for earlier rule sets.
 
 ### Site calibration (new laboratory or patient group)
 ```

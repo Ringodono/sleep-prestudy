@@ -92,6 +92,7 @@ def appendix_a(R):
         "quick, labelled summary of a night. The user needs to know the lights-off time and the channel names of the "
         "recording; no knowledge of Python beyond running a command is needed.", align="justify")
     R.h3("A.1  Requirements and set-up")
+    R.p("{tab:mreq} lists what is needed to run the product.")
     R.table(["Item", "Requirement"], [
         ["Computer", "Windows, macOS or Linux laptop; 8 GB RAM is enough (15.4 s per night, T6); about 1 GB free disk"],
         ["Software", "Python 3.12; the exact library versions are pinned in pyproject.toml"],
@@ -114,9 +115,10 @@ def appendix_a(R):
                "Open the page: streamlit run app/app.py; the browser opens. Upload night.json in the sidebar, or "
                "choose an example to try the page without a recording."])
     R.h3("A.3  Reading the report card")
+    R.p("{tab:mcard} explains each element of the report card shown in {fig:ui}.")
     R.table(["Element on the page", "What it means"], [
         ["Intended-use line (top)", "Reminder that the product is a research prototype, not a medical device"],
-        ["File line", "File, rules version (for example rules-v3-2026-12-09) and schema version: quote these when "
+        ["File line", "File, rules version (for example rules-v3.1-2026-12-13) and schema version: quote these when "
                       "reporting results"],
         ["Window line", "Recording start and analysed window in minutes (lights-off to 30 min after the last sleep)"],
         ["Hard-night warning (information box)", "The stage probabilities of this night are unusually uncertain; stage "
@@ -152,6 +154,7 @@ def appendix_a(R):
                "Fewer than 15 nights gives a warning; with 5 nights the offset was clearly less accurate (Section 7.3). "
                "This procedure is a recommendation tested on one hospital, not a validated method."])
     R.h3("A.6  Output file")
+    R.p("{tab:mjson} describes the main fields of the JSON report.")
     R.table(["Field (JSON)", "Content"], [
         ["rules_version, schema_version, library_version", "Versions that produced the report; needed to reproduce it"],
         ["input", "File name, recording start and channels used (delete the file path before sharing)"],
@@ -165,6 +168,7 @@ def appendix_a(R):
     R.p("The JSON file can be read by any statistics program. The ranges and labels depend on the rules version: "
         "reports made with different rules versions should not be pooled.", align="justify")
     R.h3("A.7  Messages and troubleshooting")
+    R.p("{tab:msgs} lists the messages the product can show and what to do about each.")
     R.table(["Message", "Meaning and what to do"], [
         ["No report: … channel '…' not found; available: […]", "Give the right channel names with --eeg / --eog."],
         ["No report: … sampling rate … Hz is below the 80 Hz this stager needs", "The recording is sampled too slowly; "
@@ -193,7 +197,7 @@ def appendix_a(R):
 def appendix_bd(R):
     R.h2("Appendix B – Source code")
     R.p("Repository: https://github.com/Ringodono/sleep-prestudy (public). "
-        "Tests: python -m pytest (24 tests).")
+        "Tests: python -m pytest (25 tests). {tab:tree} shows the repository structure.")
     R.table(["Folder / file", "Content"], [
         ["sleeprc/", "The library: edf.py (reader), quality.py (gate), features.py, stager.py, metrics.py, report.py "
                      "(trust layer and JSON), rules_v3.py (frozen numbers), site.py (calibration), __main__.py (CLI)"],
@@ -202,17 +206,18 @@ def appendix_bd(R):
         ["src/", "Validation workbench: downloads, v3_baseline.py, v3_window.py, v3_stager.py, dod_run.py, "
                  "hmc_run.py, error-mode and calibration analyses"],
         ["scripts/", "freeze_v3.py (generates rules_v3.py), requirements_tests.py (R9–R11), c7_timing.py, "
-                     "proportional_bias.py"],
+                     "proportional_bias.py, hmc_calibration_joint.py"],
         ["tests/", "pytest suite: quality gate, metrics, interface reading, regressions"],
         ["docs/", "Rules and protocol, test plans, reports, wording, usability, definitions; this report's sources"],
     ], [2.2, 8.0], caption="Repository structure", key="tree", size=9.5)
     R.h2("Appendix D – Raw test data")
+    R.p("{tab:data} lists the result file behind each test; every file is produced by a script in the repository.")
     R.table(["Test", "Result file(s) in the repository"], [
         ["Leakage baseline, window and stager selection", "results/v3_baseline.txt, v3_window.txt, v3_stager.txt"],
         ["Per-night errors (4 datasets)", "results/per_night_v3.csv"],
         ["DOD-O (T1–T3, hard night, calibration)", "results/dodo/C3_M2_EOG1mEOG2/score.txt; run 1 (invalid): "
                                                    "results/dodo/run1_INVALID_alignment/"],
-        ["HMC (T1–T3, confusion, calibration)", "results/hmc/score.txt, score_nights_v3.csv"],
+        ["HMC (T1–T3, confusion, calibration)", "results/hmc/score.txt, score_nights_v3.csv, calibration_joint.txt"],
         ["Drug study (T4)", "results/v3_telemetry.txt"],
         ["Usability (T5)", "docs/usability/C6_Administrator_Guide__and_Recording_Table_RESULTS.docx"],
         ["Speed (T6)", "results/c7_timing_8gb.txt, results/c7_timing.txt; results/hmc/blind_summary.csv"],

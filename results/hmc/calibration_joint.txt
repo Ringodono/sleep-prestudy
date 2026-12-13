@@ -1,0 +1,10 @@
+HMC site calibration, v3: share of 1000 splits passing each criterion and all of them together
+(same splits as src/hmc_run.py score; separate shares must equal results/hmc/score.txt)
+
+## k = 5
+TST  C1  53%  C3  87%  C4  88%  all three  53%
+SE   C1  50%  C3  76%  C4  41%  all three  36%
+
+## k = 15
+TST  C1  67%  C3  96%  C4  98%  all three  67%
+SE   C1  63%  C3  87%  C4  63%  all three  52%

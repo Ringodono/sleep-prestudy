@@ -29,8 +29,9 @@ def main(argv=None):
     ap = argparse.ArgumentParser(prog="sleeprc")
     ap.add_argument("--eeg", default="EEG Fpz-Cz")
     ap.add_argument("--eog", default="EOG horizontal")
-    ap.add_argument("--rules", choices=["v1", "v2", "v2.1", "v3"], default="v3",
-                    help="v3 = default (whole-night window finder, v2 stager, no correction); v2.1 = 8 Dec default; "
+    ap.add_argument("--rules", choices=["v1", "v2", "v2.1", "v3", "v3.1"], default="v3.1",
+                    help="v3.1 = default (v3 with the group reference re-derived for v3); v3 = 9 Dec frozen rules "
+                         "(whole-night window finder, v2 stager, no correction); v2.1 = 8 Dec default; "
                          "v2 = with correction; v1 = 2 Dec rules")
     ap.add_argument("--correction", action="store_true",
                     help="apply the per-night correction fitted on Sleep-EDF (same as --rules v2)")
@@ -76,11 +77,11 @@ def main(argv=None):
         site_cal = site_mod.load(args.site)
 
     t = time.perf_counter()
-    if args.correction and args.rules in ("v2.1", "v3"):
+    if args.correction and args.rules in ("v2.1", "v3", "v3.1"):
         args.rules = "v2"
     profile = Profile(args.rules)
     male = None if args.sex is None else args.sex == "M"
-    if args.rules in ("v2", "v2.1", "v3"):
+    if args.rules in ("v2", "v2.1", "v3", "v3.1"):
         stager = V2Stager(args.eeg, args.eog, args.age, male)
     elif args.stager == "yasa":
         stager = YasaStager(args.eeg, args.eog, args.age, male)

@@ -85,11 +85,16 @@ class Profile:
         elif version == "v3":
             from . import rules_v3
             self.rules, self.correction, self.stager_name = rules_v3, None, rules_v3.STAGER
+        elif version == "v3.1":
+            from . import rules_v31
+            self.rules, self.correction, self.stager_name = rules_v31, None, rules_v31.STAGER
         else:
             raise ValueError(version)
 
 
-DEFAULT_RULES = "v3"  # 9 Dec 2026: whole-night window finder, v2 stager, three-dataset ranges (docs/rules/v3_default.md)
+# 13 Dec 2026: v3.1 = v3 (whole-night window finder, v2 stager, three-dataset ranges; docs/rules/v3_default.md) with the
+# group reference re-derived for v3 (sleeprc/rules_v31.py). Use "v3" to reproduce the frozen DOD-O and HMC runs exactly.
+DEFAULT_RULES = "v3.1"
 
 
 def night(recording, stager, lights_off=None, lights_on=None, profile=None, site_cal=None):

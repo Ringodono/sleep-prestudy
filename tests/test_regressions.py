@@ -29,12 +29,22 @@ def test_gitattributes_protects_models():
     assert "models/*.txt -text" in text
 
 
-def test_default_rules_are_v3_with_window_model():
+def test_default_rules_are_v31_with_window_model():
     from sleeprc import report
     from sleeprc.stager import MODELS
     p = report.Profile(report.DEFAULT_RULES)
-    assert p.rules.RULES_VERSION == "rules-v3-2026-12-09"
+    assert p.rules.RULES_VERSION == "rules-v3.1-2026-12-13"
     assert (MODELS / p.rules.WINDOW_MODEL).exists()
+
+
+def test_v31_changes_only_the_group_reference():
+    """v3.1 must keep every tested v3 number; only the group reference (and its source text) may differ."""
+    from sleeprc import rules_v3, rules_v31
+    names = {k for k in dir(rules_v3) if k.isupper()}
+    assert names == {k for k in dir(rules_v31) if k.isupper()}
+    differ = {k for k in names if getattr(rules_v3, k) != getattr(rules_v31, k)}
+    assert differ == {"RULES_VERSION", "COHORT_REFERENCE", "COHORT_REFERENCE_SOURCE"}
+    assert rules_v31.COHORT_REFERENCE["TST"] == (22.0, 6.3, 37.6)
 
 
 def _fake_record(tmp, lead, n_scored, trail, h5_starts_at_index_min):

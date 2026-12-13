@@ -44,7 +44,7 @@ table(["Item", "Details"], [
     ["Course code and term", "Interdisciplinary Design Project, 1400411003 (Monday 12:00), Fall 2026"],
     ["Submission date", "13 December 2026 (Week 13)"],
     ["Repository link", "https://github.com/Ringodono/sleep-prestudy (public). "
-                        "Final rules tag: rules-v3-2026-12-09"],
+                        "Rules tags: rules-v3-2026-12-09 (frozen, tested), rules-v3.1-2026-12-13 (product default)"],
 ], [2.2, 6.0], first_col_bold=True)
 table(["Team member (full name)", "Student ID", "Discipline", "Main responsibility in the project"], [
     ["Erin Su ÖZ", "230504010", "SE", "Software and Data Lead, team coordinator: staging, trust-layer library (F1–F7), "
@@ -86,7 +86,7 @@ box("Sleep researchers who score polysomnography (PSG) nights automatically must
     "agreement was 0.839 against 0.806 for a single expert and the total-sleep-time error SD (32.4 min) matched the "
     "experts' spread (33.0 min), but a constant bias (+17.5 min) failed the ±10 min target. In a new hospital (HMC, 151 "
     "patients) the bias was −18.9 min. Calibration with 15 locally scored nights "
-    "made total sleep time pass all three criteria in most random draws. All malformed files were rejected, a night "
+    "made total sleep time pass all three criteria together in 67% of random draws. All malformed files were rejected, a night "
     "takes about 15 s on an 8 GB laptop, and 8 of 10 first-time users read the report correctly. Group-level changes "
     "agree well; individual two-night changes are not validated, and absolute values need local calibration.", size=10.5)
 p("**Keywords:** sleep staging; polysomnography; measurement uncertainty; trust labels; external validation; "
@@ -141,6 +141,7 @@ box("Sleep researchers who score PSG recordings automatically need a way to see,
 h2("1.3  Aim and objectives")
 p("**Aim:** deliver a software prototype that turns one EDF night into a report in which every number states how far it "
   "can be trusted, and prove by testing on public data whether those statements hold.")
+p("The objectives and the success criteria each one serves are listed in {tab:obj}.", align="justify")
 table(["#", "Objective", "Linked criterion / requirement"], [
     ["O1", "TST and SE agree with expert scoring: |bias| ≤ 10 min and ≤ 2 points, error SD below the within-person SD.",
      "C1 / R1"],
@@ -172,6 +173,7 @@ h1("2", "Requirements and Success Criteria")
 p("The requirement specification of Assignment 2 is carried forward unchanged in its IDs; changes after Week 8 are in "
   "{tab:chg}. Every requirement has a test in Section 7 ({tab:tests}).", align="justify")
 h2("2.1  Final requirement specification")
+p("{tab:req} gives the final requirements with their targets, priority and the test that verifies each.", align="justify")
 table(["ID", "Requirement", "Metric and target", "Priority", "Verification (test)"], [
     ["R1", "TST and SE agree with expert scoring (C1).", "|bias| ≤ 10 min, ≤ 2 points; error SD < within-person SD "
                                                           "(53.4 min, 9.9 points)", "Must", "Test T1"],
@@ -192,7 +194,7 @@ table(["ID", "Requirement", "Metric and target", "Priority", "Verification (test
     ["R10", "Unsuitable files rejected with a clear message.", "100% of 10 malformed files", "Must", "Test T9"],
     ["R11", "Recordings stay on the user's computer.", "0 files kept or sent", "Must", "Test T10"],
     ["R12", "No composite sleep score and no time-in-bed target.", "0 shown", "Should", "Inspection T11"],
-    ["R13", "Accepts EDF with one EEG + one EOG channel from any PSG system.", "100% of valid files from ≥ 2 sources",
+    ["R13", "Accepts standard EDF/EDF+ with one EEG + one EOG channel, not tied to one PSG vendor.", "100% of valid files from ≥ 2 sources",
      "Must", "Test T12"],
 ], [0.5, 3.4, 3.1, 1.0, 1.4], caption="Final requirement specification (IDs as in Assignment 2)", key="req", size=9.5)
 p("Priority: Must = the product fails without it; Should = important but negotiable. The within-person SD is the "
@@ -209,6 +211,9 @@ table(["ID", "Change", "Reason and evidence"], [
     ["R3, R4 (tests)", "Two independent tests added (DOD-O, HMC); the single UCDDB run moved to development", "UCDDB "
                "and DOD-H were used while building v3, so they no longer test it. DOD-O (55 patients, 5 scorers) and HMC "
                "(151 patients, new hospital) were planned and approved before download (Section 7.1)."],
+    ["R5", "Group reference re-derived for v3 (rules v3.1, 13 Dec)", "v3 had carried over the v2 group reference "
+           "(TST +22.8 min) without re-deriving it; v3.1 uses the v3 values (+22.0 min, results/v3_telemetry.txt). "
+           "Every tested number is unchanged, which an automated test checks, so the results of v3 apply to v3.1."],
     ["R7", "Verified on an 8 GB laptop and the 32 GB team PC", "First timed on the team PC only (one file, 206 files "
            "for the pipeline); on 13 December file-to-screen was timed on 10 nights on an 8 GB laptop (Ömer): typical "
            "15.4 s, worst 26.5 s."],
@@ -217,6 +222,7 @@ table(["ID", "Change", "Reason and evidence"], [
     ["R13", "Wrist CSV and EEG-only input dropped", "Stretch goals; not built in the four build weeks."],
 ], [1.2, 3.0, 6.0], caption="Requirement change log", key="chg", size=9.5)
 h2("2.3  Constraints and applicable standards")
+p("{tab:std} lists the constraints and the standards that shaped the design.", align="justify")
 table(["Constraint or standard", "How it affected the design"], [
     ["Time: four build weeks (Weeks 10–13)", "Core first (library, report, validation); wrist input, REST API dropped."],
     ["Cost: 0 TL", "Open-source software, public datasets, team laptops (Section 9)."],
@@ -254,7 +260,9 @@ p("**Agreement and natural variation.** Agreement with the expert is summarised 
 R.equation(sub(v("SD"), txt("within")) + txt(" = ") + frac(v("SD") + paren(v("d")), sqrt(txt("2"))))
 p("**90% range and label.** For each metric the half-width h is the conformal 90% quantile of absolute out-of-fold "
   "errors {cite:vovk}; the range is estimate ± h. The folds are person-wise, but the quantile treats the nights of one "
-  "person as independent; Section 7.3 gives person-clustered coverage intervals for Sleep-EDF. The trust label follows a fixed rule (BME wording, IE decision rule):",
+  "person as independent; Section 7.3 gives person-clustered coverage intervals for Sleep-EDF. The 90% guarantee "
+  "holds only for new nights that are exchangeable with the development nights; a new population or hospital breaks "
+  "this, which is why coverage is tested on independent data (Section 7.3). The trust label follows a fixed rule (BME wording, IE decision rule):",
   align="justify")
 R.equation(txt("label = ") + cases([txt("not eligible,  if ") + sub(v("SD"), txt("within")) + txt(" ≥ mean"),
                                      txt("reliable,  if ") + v("h") + txt(" ≤ ") + sub(v("SD"), txt("within")),
@@ -273,6 +281,7 @@ p("**Honest evaluation.** Choosing a model on the same data that measures it is 
   "where inner folds choose and outer folds measure, removes this bias {cite:varma}. Every design choice in this project "
   "was made this way (Section 5.4).", align="justify")
 h2("3.2  Existing solutions and research")
+p("{tab:rel} compares existing solutions and the gap each leaves.", align="justify")
 table(["Existing product / study", "What it does well", "Limitation that our product addresses"], [
     ["YASA open-source stager {cite:vallat}", "Free, human-level staging; confidence per epoch and night",
      "No range or trust label per nightly metric; no two-night comparison. Used inside our stager."],
@@ -294,6 +303,7 @@ box("Existing tools either stage a night or measure a stager's accuracy for a gr
 # =========================================================================================== 4 Concept selection
 h1("4", "Concept Selection Summary")
 h2("4.1  Concepts considered")
+p("{tab:conc} summarises the four concepts considered.", align="justify")
 table(["Concept", "Short description", "Main reason it was / was not selected"], [
     ["1", "Trust layer on the team's pilot-tested EEG + EOG stager", "Selected: highest score; only concept with "
                                                                      "validated ranges and labels"],
@@ -304,6 +314,7 @@ table(["Concept", "Short description", "Main reason it was / was not selected"],
                                  "Week 10 trial"],
 ], [0.9, 4.3, 5.0], caption="Concepts considered", key="conc", size=10)
 h2("4.2  Decision matrix result")
+p("{tab:dm} shows the weighted decision matrix.", align="justify")
 table(["Criterion (ref. R#)", "Weight %", "C1 own stager", "C2 wrist", "C3 diary", "C4 YASA"], [
     ["Input the primary user already has (R13)", "20", "5", "2", "4", "5"],
     ["Metrics supported (six)", "20", "5", "4", "3", "5"],
@@ -325,6 +336,7 @@ box("**Stager:** the Week 10 trial kept the team model under the frozen rule, bu
 # =========================================================================================== 5 Detailed design
 h1("5", "Detailed Design")
 h2("5.1  System architecture")
+p("{fig:arch} shows the system architecture; {tab:blocks} lists its sub-systems, their inputs and outputs and the owning discipline.", align="justify")
 R.figure(FIG / "fig1_architecture.png", "System block diagram. Solid arrows: the user's path from EDF file to the "
          "report on screen; dashed: offline inputs (validated half-widths and thresholds, frozen rules and wording). "
          "Colours show the owning discipline.", 17.0, key="arch")
@@ -384,22 +396,22 @@ p("{fig:comp} shows the package as a UML component diagram. The report builder d
 R.figure(FIG / "fig_components.png", "UML component diagram of the sleeprc package and the page. Ball and socket: "
          "provided and required interfaces; dashed arrows: dependencies; dashed boxes: files (artifacts).", key="comp")
 h3("Stager and analysis window")
-p("The stager averages two probability estimates per epoch: a LightGBM model on 110 spectral features of one EEG and one "
+p("The stager averages two probability estimates per epoch: a LightGBM model on 120 spectral features of one EEG and one "
   "EOG channel, with the same features also z-scored within the night (removing device and person amplitude "
   "differences), and the pre-trained YASA model {cite:vallat}. The analysis window starts at lights-off and ends 30 min "
   "after the last epoch predicted as sleep. In v3 the model that finds this end is trained on whole recordings, "
   "including daytime wake; this cut the distance between the window end and the expert's from 97 to 47 min on "
-  "Sleep-EDF (Section 6.3).", align="justify")
+  "Sleep-EDF (Section 6.3). {tab:model} gives the settings needed to rebuild the models.", align="justify")
 table(["Part", "Specification (enough to rebuild the models from the repository)"], [
-    ["Epoch features (per channel)", "11 per 30-s epoch: log total power 0.5–30 Hz (Welch, 4-s segments); relative "
+    ["Epoch features (per channel)", "12 per 30-s epoch: log total power 0.5–30 Hz (Welch, 4-s segments); relative "
                                      "power in 0.5–2, 2–4, 4–8, 8–11, 11–16 and 16–30 Hz; SD, skewness, kurtosis, "
                                      "zero-crossing rate, peak-to-peak amplitude"],
-    ["Context", "Features of the 2 previous and 2 next epochs appended: 55 per channel, 110 for EEG + EOG"],
-    ["Night normalisation", "The 110 features also z-scored within the analysis window (median / IQR): 220 inputs"],
+    ["Context", "Features of the 2 previous and 2 next epochs appended: 60 per channel, 120 for EEG + EOG"],
+    ["Night normalisation", "The 120 features also z-scored within the analysis window (median / IQR): 240 inputs"],
     ["Stage model", "LightGBM multiclass (W, N1, N2, N3, REM): 200 trees, learning rate 0.05, 31 leaves, ≥ 20 epochs per "
                     "leaf, 80% row and 50% feature subsampling, seed 0, deterministic; trained on the 153 Sleep-EDF "
                     "nights (models/lgbm_eeg_eog_norm_v2.txt)"],
-    ["Window finder", "Same 110 features and settings, trained on every scored epoch of the 153 whole Sleep-EDF "
+    ["Window finder", "Same 120 features and settings, trained on every scored epoch of the 153 whole Sleep-EDF "
                       "recordings, daytime wake included (models/lgbm_eeg_eog_window_v3.txt)"],
     ["Second stager", "YASA 0.8.1 pre-trained model on the same EEG and EOG (age and sex optional); equal-weight average "
                       "with the stage model"],
@@ -407,6 +419,7 @@ table(["Part", "Specification (enough to rebuild the models from the repository)
 ], [2.6, 7.6], caption="Stager features and model settings (sleeprc/features.py, src/v2_candidates.py, "
                        "scripts/freeze_v3.py)", key="model", size=9.5)
 h3("Metrics, ranges and labels")
+p("{tab:metrics} defines the six metrics, and {tab:rules} gives the frozen v3 numbers behind their ranges and labels.", align="justify")
 table(["Metric", "Definition (window = lights-off to window end)", "Unit"], [
     ["TST", "Expected sleep time, Equation 1", "min"], ["SE", "TST divided by window length, Equation 2", "%"],
     ["SOL", "Lights-off to first sleep epoch", "min"], ["WASO", "Wake between first and last sleep epoch", "min"],
@@ -425,14 +438,14 @@ p("The labels are derived from the development data; T3 (Section 7.2) shows wher
   "Each label states both numbers on screen, for example: 'reliable: error range ±40.6 min is smaller than typical "
   "night-to-night change ±53.4 min'. Individual two-night changes are not validated for any metric (Section 7.2, T4), so "
   "the comparison shows 'Individual change interpretation has not been validated for this metric', the group reference "
-  "from the 22-person drug study (TST +22.8 min, 95% CI +6.3 to +39.3; a value carried over from v2, see Section 7.3) and 'This is a group average, not this "
+  "from the 22-person drug study (TST +22.0 min, 95% CI +6.3 to +37.6; rules v3.1, Section 7.3) and 'This is a group average, not this "
   "participant's change.'", align="justify")
 h3("Main screens and user workflow")
 p("The user runs one command (Appendix A), then opens the JSON report in the page. {fig:ui} shows a night: intended-use "
   "statement, hard-night warning, then for each metric its value, 90% range and label with icon and explanation, and "
   "the estimated hypnogram. A night that fails the quality gate shows only the reason ({fig:withheld}).", align="justify")
 R.figure(IMG / "ui_report_card.png", "Report card of one night in the Streamlit page (drug-study participant 8, placebo "
-         "night, rules v3): intended use, hard-night warning, value, 90% range and label (text, icon and colour) per "
+         "night, rules v3; a v3.1 report differs only in the version line): intended use, hard-night warning, value, 90% range and label (text, icon and colour) per "
          "metric, and the estimated hypnogram.", 15.5, key="ui")
 R.figure(IMG / "ui_withheld.png", "The same recording with a lights-off time that leaves less than 3 hours: the quality "
          "gate withholds the report and the page shows only the reason.", 15.5, key="withheld")
@@ -443,7 +456,7 @@ p("All processing runs on the user's computer; there are no accounts, no server 
 h2("5.5  Interfaces and communication")
 p("The blocks communicate through files and in-process calls; no network protocol is used. The library's stager "
   "interface returns an array of shape (epochs × 5); the trust layer returns a versioned JSON report, which is the only "
-  "contract between library and page.", align="justify")
+  "contract between library and page ({tab:json}).", align="justify")
 table(["Interface", "Format", "Content and error handling"], [
     ["Input", "EDF (16-bit, any record length); one EEG + one EOG channel, or a derivation 'A-B'",
      "Unreadable header, missing channel or rate below 80 Hz → one line 'No report: <reason>', exit code 2"],
@@ -458,14 +471,14 @@ table(["Interface", "Format", "Content and error handling"], [
 p("{tab:example} shows part of a real report, the placebo night of drug-study participant 8 "
   "(examples/subject8_placebo_vs_temazepam.json, the night in {fig:ui}).")
 table(["JSON field", "Value in the example"], [
-    ["schema_version / rules_version", "0.1 / rules-v3-2026-12-09"],
+    ["schema_version / rules_version", "0.1 / rules-v3.1-2026-12-13"],
     ["window", "start_epoch 0, end_epoch 951, minutes 475.5, lights_off_given true"],
     ["quality", "passed true, reasons [], bad_epoch_fraction 0.023"],
     ["night_difficulty", "mean_entropy 0.6111, threshold 0.6051, hard_night true, text 'Hard night: …'"],
     ["metrics.TST", "value 349.7, unit min, range90 [309.1, 390.3], half_width 40.6, within_person_sd 53.4, "
                     "label reliable"],
     ["metrics.TST.label_text", "'reliable: error range ±40.6 min is smaller than typical night-to-night change ±53.4 min'"],
-    ["change.TST (comparison file)", "validated false; cohort_reference mean 22.8, ci95 [6.3, 39.3] (v2 value, Section 7.3); text 'Individual "
+    ["change.TST (comparison file)", "validated false; cohort_reference mean 22.0, ci95 [6.3, 37.6]; text 'Individual "
                                      "change interpretation has not been validated for this metric.'"],
     ["hypnogram", "951 integers, 0 = W, 1 = N1, 2 = N2, 3 = N3, 4 = REM"],
 ], [3.0, 7.2], caption="Example report (excerpt)", key="example", size=9.5)
@@ -473,6 +486,7 @@ table(["JSON field", "Value in the example"], [
 # =========================================================================================== 6 Implementation
 h1("6", "Implementation and Integration")
 h2("6.1  Build process and tools")
+p("{tab:tools} lists the build sequence and the tools used.", align="justify")
 table(["Week / dates", "What was built", "Tools"], [
     ["Week 9 (to 2 Dec)", "Pilot on Sleep-EDF and wrist data; rules frozen (rules-2026-12-02)", "Python, LightGBM, Git"],
     ["Week 10 (3–8 Dec)", "Library sleeprc behind the stager interface; YASA trial; v2 stager; quality gate; UCDDB and "
@@ -490,6 +504,7 @@ h2("6.2  Prototype")
 p("The prototype is the installed package and page shown in {fig:ui} and {fig:withheld}; the repository's example "
   "report (examples/subject8_placebo_vs_temazepam.json) can be opened in the page without any data.", align="justify")
 h2("6.3  Problems encountered and solutions")
+p("{tab:prob} lists the main problems met during the build and how each was solved.", align="justify")
 table(["Problem", "Root cause (how found)", "Solution implemented", "Effect on requirements"], [
     ["Pilot results looked better than the product would achieve", "Leakage audit: on Sleep-EDF the window ended at the "
      "expert's last sleep epoch, which the product cannot know", "Every evaluation uses the product's own window; "
@@ -515,6 +530,7 @@ table(["Problem", "Root cause (how found)", "Solution implemented", "Effect on r
 # =========================================================================================== 7 Testing
 h1("7", "Testing and Verification")
 h2("7.1  Test set-up and equipment")
+p("{tab:setup} describes the test set-up.", align="justify")
 table(["Item", "Details"], [
     ["Computer", "Team Windows 11 PC, 32 GB RAM; for C7 also an 8 GB laptop (Windows 11); Python 3.12; library versions pinned in requirements.txt"],
     ["Development data", "Sleep-EDF Expanded: 153 healthy nights of 78 people and 44 drug-study nights of 22 people "
@@ -524,7 +540,7 @@ table(["Item", "Details"], [
                           "device never used before, AASM 2.4 {cite:hmc, hmcdata}"],
     ["Protocol", "Nested person-wise CV for every choice; rules frozen and tagged; test plan approved before download; "
                  "blind run (no expert labels read) committed before a single scoring run"],
-    ["Software tests", "pytest (24 tests); prepared malformed files (R10); network-blocked run (R11); screenshot "
+    ["Software tests", "pytest (25 tests); prepared malformed files (R10); network-blocked run (R11); screenshot "
                        "contrast measurement (R9)"],
     ["Data recording", "Every result written by a script to results/ and committed (Appendix D)"],
 ], [2.2, 8.0], caption="Test set-up", key="setup", size=9.5)
@@ -556,7 +572,7 @@ table(["Test", "Req.", "Procedure (short)", "Target", "Measured result", "Trials
                                                                                 "requested report", "1", "Pass"],
     ["T11", "R12", "Inspection of the page", "0 scores", "No composite score or time-in-bed target", "1", "Pass"],
     ["T12", "R13", "Process EDF files from several sources", "100%, ≥ 2 sources", "Sleep-EDF 197, UCDDB 25, HMC 151 "
-                                                                                 "processed; channel layouts differ",
+                                                                                 "processed; channel layouts differ; other vendors not tested",
      "373", "Pass"],
 ], [0.6, 0.6, 2.2, 1.6, 3.4, 0.9, 0.7], caption="Test plan and results (source: results/ files, Appendix D)",
     key="tests", size=9)
@@ -623,7 +639,7 @@ p("**Hard-night warning.** On DOD-O, flagged nights had a TST error of 42.8 min 
 p("**Local calibration.** Because the failure is an offset, the frozen site-calibration procedure (mean offset of k "
   "locally scored nights, range widened by Equation 7) was tested as a planned secondary analysis. {fig:calk} shows that "
   "5 nights are not enough, while with 15 nights HMC passes C1, C3 and C4 for TST in 67%, 96% and 98% of 1000 random "
-  "draws. SE remains weaker (C4 in 63% of draws). Fifteen nights is therefore an experimental recommendation, not a "
+  "draws, and all three together in 67% (SE 52%; results/hmc/calibration_joint.txt). SE remains weaker (C4 in 63% of draws). Fifteen nights is therefore an experimental recommendation, not a "
   "guarantee: even with 15 nights TST misses C1 in a third of draws, and the recommendation has not been confirmed at a "
   "real laboratory. Each draw splits HMC by person (k people calibrate, the others are scored), so it is a split-sample "
   "check inside one hospital, not a prospective validation. Equation 7 also assumes that the error has the same "
@@ -650,10 +666,11 @@ R.figure(FIG / "fig_proportional_dodo.png", "Proportional bias in DOD-O: error a
 p("**Changes within a person (T4).** Across the 22 drug-study pairs, the tool's temazepam-minus-placebo change followed "
   "the experts' change closely (r = 0.91 for TST, 0.90 for SE). The group mean change was larger than the experts' "
   "(TST +22.0 against +14.6 min, SE +4.5 against +2.4 points): the TST difference of +7.4 min meets the ≤ 10 min "
-  "target, the SE difference of +2.1 points misses the ≤ 2 point target by 0.1. The group reference that the product "
-  "displays (TST +22.8 min, 95% CI +6.3 to +39.3; SE +4.9 points) was carried over from v2 and not re-derived when v3 "
-  "was frozen; the v3 values are +22.0 (+6.3 to +37.6) and +4.5 (+1.7 to +7.4) (results/v3_telemetry.txt). The "
-  "difference does not change any reading; the value will be replaced in the next rules version.", align="justify")
+  "target, the SE difference of +2.1 points misses the ≤ 2 point target by 0.1. Rules v3 "
+  "had carried over the group reference of v2 (TST +22.8 min, 95% CI +6.3 to +39.3; SE +4.9 points) without "
+  "re-deriving it. Rules v3.1 (13 December) replaces it with the v3 values, +22.0 (+6.3 to +37.6) and +4.5 (+1.7 to "
+  "+7.4) (results/v3_telemetry.txt). Nothing else changed: an automated test checks that every number used by the "
+  "tests is identical to v3, so the results of v3 apply to v3.1, the product default.", align="justify")
 p("**Sources of error and uncertainty.** The reference is itself uncertain: one technician per night in Sleep-EDF and "
   "HMC, and experts disagree on about 17–20% of epochs {cite:rosenberg}. Sleep-EDF has two nights per person, which makes "
   "its conformal quantile less precise than 153 nights suggest; its coverage intervals are person-clustered ({tab:cover}). The first DOD-O run was invalid because of an alignment bug in the "
@@ -675,11 +692,12 @@ table(["Item", "Details"], [
                      "change' was added afterwards; it passed the C8 wording check but was not re-tested with users."],
     ["Limitations", "Students, not sleep researchers; 8/10 is at the limit of the target, so C6 passes narrowly and is "
                     "a formative finding: the Q3 sentence added afterwards has not been re-tested with users. "
-                    "The screens showed the v2 group reference (+22.8 min) that the product still displays (Section 7.3). "
+                    "The screens showed the earlier group reference (+22.8 min), replaced in rules v3.1 by +22.0 min (Section 7.3). "
                     "Speed was not asked for, so the time limit was met but reading speed was not measured; the median of "
                     "177.5 s is an upper bound for reading time"],
 ], [2.2, 8.0], caption="Usability evaluation (C6)", key="usab", size=9.5)
 h2("7.5  Traceability: from need to proof")
+p("{tab:trace} traces each success criterion from requirement to test and evidence.", align="justify")
 table(["Success criterion (A1)", "Requirement(s) (A2)", "Test(s)", "Met?", "Evidence"], [
     ["C1 TST and SE agreement", "R1", "T1", "Partly", "Development pass; both independent tests fail on bias "
                                                        "({tab:indep}, {fig:bias}, {fig:ba})"],
@@ -694,6 +712,7 @@ table(["Success criterion (A1)", "Requirement(s) (A2)", "Test(s)", "Met?", "Evid
 
 # =========================================================================================== 8 Safety
 h1("8", "Safety, Ethics and Sustainability")
+p("{tab:haz} updates the hazard analysis with what was built and tested; {tab:safety} summarises safety, privacy, ethics and sustainability.", align="justify")
 table(["Hazard", "Cause", "Severity", "Control implemented in the final product", "Verified by"], [
     ["A wrong number is trusted and the user worries or changes habits", "Model error, other population", "M",
      "90% range and label on every metric; caution / not eligible labels; hard-night warning; site calibration", "T1–T3"],
@@ -720,6 +739,7 @@ table(["Area", "Final product"], [
 
 # =========================================================================================== 9 Cost
 h1("9", "Cost Analysis")
+p("{tab:cost} is the final bill of materials.", align="justify")
 table(["#", "Item", "Qty", "Unit price", "Total", "Supplier / date"], [
     ["1", "Team laptops / PC (already owned)", "5", "0 TL", "0 TL", "Team members, Dec 2026"],
     ["2", "Python 3.12, NumPy, SciPy, scikit-learn, LightGBM, YASA, Streamlit (open source)", "1 set", "0 TL", "0 TL",
@@ -750,6 +770,7 @@ table(["Team member", "Hours (estimate)", "Rate A", "Rate B"], [
 p("Computer time adds little: about 30 h of validation runs (estimate) at about 150 W is 4.5 kWh, about 22 TL at an "
   "assumed 5 TL/kWh. The five datasets take 82 GB on a disk the team already had.", align="justify")
 h3("Cost per night of use")
+p("{tab:opcost} prices one night of use.", align="justify")
 table(["Item", "Basis", "Rate A", "Rate B"], [
     ["Computer time and energy", "15.4 s per night on an 8 GB laptop (T6), about 65 W", "≈ 0.001 TL", "≈ 0.001 TL"],
     ["Reading the report", "At most 3 min, the allowance in the usability session (T5); an upper bound", "9 TL", "21 TL"],
@@ -760,6 +781,7 @@ p("The product does not replace manual scoring: it adds about 3 min of reading t
   "states which of its numbers can be reported. Manual scoring is shown only for scale; automatic scoring with "
   "technologist review already saves about 39 min per night in a sleep laboratory {cite:choo}.", align="justify")
 h3("Adoption cost at a laboratory")
+p("{tab:adopt} gives the one-time cost for a laboratory that adopts the tool.", align="justify")
 table(["Situation", "Hours", "Rate A", "Rate B"], [
     ["15 nights already scored in the archive: export the files, run the calibrate command (estimate 2 h)", "2",
      "363 TL", "853 TL"],
@@ -775,6 +797,7 @@ p("Sleep laboratories score their nights manually as routine, so calibration can
 # =========================================================================================== 10 Project management
 h1("10", "Project Management and Teamwork")
 h2("10.1  Planned versus actual timeline")
+p("{tab:time} compares the planned and the actual timeline.", align="justify")
 table(["Week(s)", "Planned milestone", "What actually happened", "Delay and reason"], [
     ["5", "Proposal (Assignment 1)", "Submitted on GenoGuard; project changed to Sleep Report Card with the instructor's "
                                      "approval", "Topic change"],
@@ -788,6 +811,7 @@ table(["Week(s)", "Planned milestone", "What actually happened", "Delay and reas
     ["13", "Report, demonstration", "Final report from the five discipline sections", "—"],
 ], [1.0, 2.6, 4.6, 2.0], caption="Planned versus actual timeline", key="time", size=9.5)
 h2("10.2  Individual contributions")
+p("{tab:contrib} lists each member's contribution and the agreed share.", align="justify")
 table(["Team member", "Disc.", "Specific contribution (design, build, test, report sections)", "Share %", "Signature"], [
     ["Erin Su ÖZ", "SE", "Pilot and trust-layer library (F1–F7); validation workbench (F9); leakage audit; nested "
                          "selection and v3; DOD-O and HMC runs; requirement tests R9–R11; coordination from 8 Dec; "
@@ -804,6 +828,7 @@ table(["Team member", "Disc.", "Specific contribution (design, build, test, repo
 ], [2.0, 0.7, 5.3, 0.9, 1.3], caption="Individual contributions (shares agreed by the team; total 100%)",
     key="contrib", size=9.5)
 h2("10.3  Risk register outcome")
+p("{tab:risk} shows how the risks in the register turned out.", align="justify")
 table(["Risk (from Assignment 2)", "Occurred?", "Action taken", "Lesson learned"], [
     ["Thresholds set after seeing the pilot are optimistic", "Yes", "Leakage audit, nested CV, two independent tests",
      "Audit your own pipeline before claiming results"],
@@ -816,9 +841,10 @@ table(["Risk (from Assignment 2)", "Occurred?", "Action taken", "Lesson learned"
     ["Only four build weeks", "Yes", "Stretch goals dropped", "Freeze early, test once"],
 ], [3.0, 1.1, 3.1, 3.0], caption="Risk register outcome", key="risk", size=9.5)
 h2("10.4  Use of software and AI tools")
+p("{tab:ai} lists the software and AI tools used and how their output was checked.", align="justify")
 table(["Tool", "Used for", "How the output was checked"], [
     ["Python, LightGBM, YASA, scikit-learn, Streamlit, Git", "Product, analysis, interface, version control",
-     "24 automated tests; reproduction of pilot numbers"],
+     "25 automated tests; reproduction of pilot numbers"],
     ["Claude (Anthropic), via Claude Code", "Writing and running analysis code, the library and tests; the leakage audit; "
      "drafting and editing report sections and this report; formatting", "Every number recomputed by scripts in the "
      "repository and committed; results cross-checked between scripts; teammates reviewed their own sections; bugs found "
@@ -830,6 +856,7 @@ table(["Tool", "Used for", "How the output was checked"], [
 # =========================================================================================== 11 Conclusions
 h1("11", "Conclusions and Future Work")
 h2("11.1  Achievement of objectives")
+p("{tab:achieve} summarises how far each objective was achieved.", align="justify")
 table(["#", "Objective (Section 1.3)", "Achieved?", "Evidence"], [
     ["O1", "TST and SE agreement", "Partly", "Development pass; independent tests fail on bias ({tab:indep})"],
     ["O2", "Ranges and labels hold out of sample", "Partly", "REM, SOL, N3 (DOD-O) and HMC TST C4 pass; TST/SE "
@@ -875,6 +902,7 @@ for i, k in enumerate(R.ref_order, 1):
 
 # =========================================================================================== Appendices
 h1("", "Appendices")
+p("{tab:app} lists the appendices.", align="justify")
 table(["Appendix", "Content", "Notes"], [
     ["A", "User manual", "Below"], ["B", "Source code", "Repository structure below"],
     ["C", "Schematics and PCB", "Not applicable (software-only)"], ["D", "Raw test data", "Result files below"],

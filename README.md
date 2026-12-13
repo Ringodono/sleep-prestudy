@@ -3,7 +3,7 @@
 > Ekip belgeleri, teslim edilen ödevler ve haftalık iş planı: [docs/README.md](docs/README.md)
 
 ## Current state (read this first, 9 December 2026)
-- **Product:** `python -m sleeprc report NIGHT.edf --lights-off 23:20` (default rules **v3**, `rules-v3-2026-12-09`):
+- **Product:** `python -m sleeprc report NIGHT.edf --lights-off 23:20` (default rules **v3.1**, `rules-v3.1-2026-12-13` = v3 `rules-v3-2026-12-09` with the group reference re-derived):
   whole-night window finder, v2 stager (night-normalised LightGBM + YASA), no correction, 90% ranges from
   three development datasets. Details: [docs/rules/v3_default.md](docs/rules/v3_default.md).
 - **Results report:** [docs/reports/sonuclar_2026-12-09.pdf](docs/reports/sonuclar_2026-12-09.pdf) (supersedes the 8 Dec report).
