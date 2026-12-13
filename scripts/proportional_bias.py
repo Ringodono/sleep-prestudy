@@ -6,6 +6,7 @@ For each dataset and metric (TST, SE):
   coverage     = share of nights with |error| <= frozen v3 half-width, Wilson 95% CI
 Sleep-EDF has two nights per person, so its standard errors are clustered by person (normal approximation) and its
 coverage CI is a person-level bootstrap (10,000 resamples of the 78 people, seed 0) instead of Wilson.
+HMC (one night per person) comes from results/hmc/score_nights_v3.csv, scored once under its approved plan.
 Reproduces the IE section's table (Sleep_Report_Card_Industrial_Engineering_FINAL.pdf, pages 7 and 12).
 
   .venv\\Scripts\\python.exe scripts\\proportional_bias.py   ->  results/proportional_bias_v3.txt
@@ -64,7 +65,7 @@ def main():
     d = pd.read_csv(ROOT / "results/per_night_v3.csv")
     d = d[(d.variant == "v3") & d.metric.isin(["TST", "SE"])]
     lines = ["Proportional bias and coverage of v3 (results/per_night_v3.csv; scripts/proportional_bias.py)",
-             "slope < 0: the tool overestimates low values and underestimates high values. HMC is not in this file.",
+             "slope < 0: the tool overestimates low values and underestimates high values.",
              "",
              f"{'dataset':10s} {'metric':6s} {'n':>4s}  {'bias slope [95% CI]':28s} {'spread slope [95% CI]':28s} "
              f"{'coverage [95% CI]':18s} verdict"]
@@ -82,6 +83,19 @@ def main():
             lines.append(f"{NAMES[ds]:10s} {m:6s} {n:4d}  {b:+.3f} [{lo:+.3f}, {hi:+.3f}]       "
                          f"{sb:+.3f} [{slo:+.3f}, {shi:+.3f}]       {k / n:4.0%} [{clo:.0%}, {chi:.0%}]    "
                          f"{verdict(lo, hi)}")
+    H = pd.read_csv(ROOT / "results/hmc/score_nights_v3.csv")
+    H = H[~H.excluded.astype(bool)]
+    for m in ["TST", "SE"]:
+        est, exp = H[f"est_{m}"].to_numpy(float), H[f"true_{m}"].to_numpy(float)
+        x, y = (est + exp) / 2, est - exp
+        b, lo, hi, e = slope(x, y)
+        sb, slo, shi, _ = slope(x, np.abs(e))
+        inside = H[f"cov_{m}"].astype(str).str.lower().eq("true").to_numpy()
+        k, n = int(inside.sum()), len(H)
+        clo, chi = wilson(k, n)
+        lines.append(f"{'HMC':10s} {m:6s} {n:4d}  {b:+.3f} [{lo:+.3f}, {hi:+.3f}]       "
+                     f"{sb:+.3f} [{slo:+.3f}, {shi:+.3f}]       {k / n:4.0%} [{clo:.0%}, {chi:.0%}]    "
+                     f"{verdict(lo, hi)}")
     out = ROOT / "results/proportional_bias_v3.txt"
     out.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("\n".join(lines))

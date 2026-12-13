@@ -21,7 +21,7 @@ FIG = HERE / "fig"
 IMG = ROOT / "docs/reports/img"
 
 FIGS = ["arch", "comp", "ui", "withheld", "bias", "ba", "conf", "calk", "prop"]
-TABS = ["obj", "req", "chg", "std", "rel", "conc", "dm", "blocks", "decide", "model", "metrics", "rules", "json", "example", "tools", "prob",
+TABS = ["obj", "req", "chg", "std", "rel", "conc", "dm", "blocks", "decide", "model", "gate", "metrics", "rules", "json", "example", "tools", "prob",
         "setup", "tests", "indep", "cover", "prop", "usab", "trace", "haz", "safety", "cost", "labour", "opcost", "adopt", "time", "contrib", "risk", "ai", "achieve",
         "app", "mreq", "mcard", "mjson", "msgs", "tree", "data"]
 
@@ -260,9 +260,11 @@ p("**Agreement and natural variation.** Agreement with the expert is summarised 
 R.equation(sub(v("SD"), txt("within")) + txt(" = ") + frac(v("SD") + paren(v("d")), sqrt(txt("2"))))
 p("**90% range and label.** For each metric the half-width h is the conformal 90% quantile of absolute out-of-fold "
   "errors {cite:vovk}; the range is estimate ± h. The folds are person-wise, but the quantile treats the nights of one "
-  "person as independent; Section 7.3 gives person-clustered coverage intervals for Sleep-EDF. The 90% guarantee "
-  "holds only for new nights that are exchangeable with the development nights; a new population or hospital breaks "
-  "this, which is why coverage is tested on independent data (Section 7.3). The trust label follows a fixed rule (BME wording, IE decision rule):",
+  "person as independent; Section 7.3 gives person-clustered coverage intervals for Sleep-EDF. A conformal quantile "
+  "guarantees 90% coverage only for new nights that are exchangeable with the calibration nights. Here the quantile is "
+  "pooled over three datasets with equal weight, nights of one person are not independent, and new populations differ, "
+  "so 90% is a design target whose coverage is measured, not guaranteed: 81–100% on the development datasets and "
+  "75–81% on the independent tests (Section 7.3). The trust label follows a fixed rule (BME wording, IE decision rule):",
   align="justify")
 R.equation(txt("label = ") + cases([txt("not eligible,  if ") + sub(v("SD"), txt("within")) + txt(" ≥ mean"),
                                      txt("reliable,  if ") + v("h") + txt(" ≤ ") + sub(v("SD"), txt("within")),
@@ -404,7 +406,7 @@ R.figure(FIG / "fig_components.png", "UML component diagram of the sleeprc packa
          "provided and required interfaces; dashed arrows: dependencies; dashed boxes: files (artifacts).", key="comp")
 h3("Stager and analysis window")
 p("The stager averages two probability estimates per epoch: a LightGBM model on 120 spectral features of one EEG and one "
-  "EOG channel, with the same features also z-scored within the night (removing device and person amplitude "
+  "EOG channel, with the same features also robust-scaled within the night (median and IQR; removing device and person amplitude "
   "differences), and the pre-trained YASA model {cite:vallat}. The analysis window starts at lights-off and ends 30 min "
   "after the last epoch predicted as sleep. In v3 the model that finds this end is trained on whole recordings, "
   "including daytime wake; this cut the distance between the window end and the expert's from 97 to 47 min on "
@@ -414,7 +416,7 @@ table(["Part", "Specification (enough to rebuild the models from the repository)
                                      "power in 0.5–2, 2–4, 4–8, 8–11, 11–16 and 16–30 Hz; SD, skewness, kurtosis, "
                                      "zero-crossing rate, peak-to-peak amplitude"],
     ["Context", "Features of the 2 previous and 2 next epochs appended: 60 per channel, 120 for EEG + EOG"],
-    ["Night normalisation", "The 120 features also z-scored within the analysis window (median / IQR): 240 inputs"],
+    ["Night normalisation", "The 120 features also robust-scaled within the analysis window (minus the median, divided by the IQR): 240 inputs"],
     ["Stage model", "LightGBM multiclass (W, N1, N2, N3, REM): 200 trees, learning rate 0.05, 31 leaves, ≥ 20 epochs per "
                     "leaf, 80% row and 50% feature subsampling, seed 0, deterministic; trained on the 153 Sleep-EDF "
                     "nights (models/lgbm_eeg_eog_norm_v2.txt)"],
@@ -425,6 +427,20 @@ table(["Part", "Specification (enough to rebuild the models from the repository)
     ["Input requirements", "Sampling rate ≥ 80 Hz (YASA), at least 3 h after lights-off, readable EDF header"],
 ], [2.6, 7.6], caption="Stager features and model settings (sleeprc/features.py, src/v2_candidates.py, "
                        "scripts/freeze_v3.py)", key="model", size=9.5)
+h3("Input quality gate")
+p("Before staging, every night passes the input checks in {tab:gate}. A night that fails any of them gets no numbers, "
+  "only the reason ({fig:withheld}). The thresholds were set on Sleep-EDF so that no development night is rejected "
+  "(scripts/calibrate_quality.py); they are input checks, not part of the frozen measurement rules. Ten of ten "
+  "prepared malformed files were rejected (T9).", align="justify")
+table(["Check (per channel, on the analysis window)", "Threshold", "Rejected when"], [
+    ["Sampling rate", "≥ 60 Hz (gate); ≥ 80 Hz for the default stager (YASA)", "Below either limit"],
+    ["Analysis window length", "≥ 3 h", "Shorter window"],
+    ["Typical amplitude (median epoch SD)", "2–300 µV", "Outside the range (wrong units or channel)"],
+    ["Flat epoch", "Epoch SD < 0.5 µV", "Counts as a bad epoch"],
+    ["Extreme epoch", "Epoch SD > 10 × the channel's median epoch SD", "Counts as a bad epoch"],
+    ["Non-finite samples", "Any NaN or infinite value in the epoch", "Counts as a bad epoch"],
+    ["Bad epochs, all channels together", "≤ 20% of the window", "More than 20% bad"],
+], [3.6, 3.6, 3.0], caption="Input quality gate (sleeprc/quality.py)", key="gate", size=9.5)
 h3("Metrics, ranges and labels")
 p("{tab:metrics} defines the six metrics, and {tab:rules} gives the frozen v3 numbers behind their ranges and labels.", align="justify")
 table(["Metric", "Definition (window = lights-off to window end)", "Unit"], [
@@ -491,7 +507,7 @@ table(["JSON field", "Value in the example"], [
 ], [3.0, 7.2], caption="Example report (excerpt)", key="example", size=9.5)
 
 # =========================================================================================== 6 Implementation
-h1("6", "Implementation and Integration")
+h1("6", "Implementation and Integration", page_break=False)
 h2("6.1  Build process and tools")
 p("{tab:tools} lists the build sequence and the tools used.", align="justify")
 table(["Week / dates", "What was built", "Tools"], [
@@ -600,7 +616,9 @@ p("**Same spread, different offset.** {fig:bias} shows the total-sleep-time bias
   "populations. Within the development data the bias stays inside ±10 min; in the two independent tests it is "
   "outside, and with opposite signs. {fig:ba} shows that the scatter is moderate: the error SD (32.4 and 37.3 min) is "
   "below the within-person SD (53.4 min) and on DOD-O equal to the spread between one expert and the other four "
-  "(33.0 min). The failure is therefore a constant shift, which a researcher would not see from an accuracy figure.",
+  "(33.0 min). The failure is therefore mainly a constant shift, which a researcher would not see from an accuracy "
+  "figure. The bias has two parts: a constant offset per population, discussed here, and a smaller part that depends "
+  "on the value (proportional bias, below). Local calibration with a mean offset corrects only the first.",
   align="justify")
 R.figure(FIG / "fig_bias_by_dataset.png", "Total-sleep-time bias of v3 in five datasets: tool − expert, mean with 95% CI, "
          "in three development and two independent datasets; green band: C1 target ±10 min.", 15.0, key="bias")
@@ -656,8 +674,8 @@ R.figure(FIG / "fig_calibration_k.png", "Site calibration and the number of loca
          "and C4 (DOD-O exploratory curve; HMC planned before scoring).", 14.0, key="calk")
 p("**Does the error depend on the value?** The IE proportional-bias analysis regresses each night's error on the mean "
   "of tool and expert {cite:bland99}. A negative slope means that low values are overestimated and high values "
-  "underestimated. SE shows this trend in all four datasets with per-night data (DOD-H borderline), TST in UCDDB "
-  "(−0.28) and DOD-O (−0.17) but not in Sleep-EDF or DOD-H ({tab:prop}, {fig:prop}). In DOD-O the SE range therefore "
+  "underestimated. SE shows this trend in all five datasets (DOD-H borderline), TST in UCDDB (−0.28), DOD-O "
+  "(−0.17) and HMC (−0.15) but not in Sleep-EDF or DOD-H ({tab:prop}, {fig:prop}). In DOD-O the SE range therefore "
   "covers only 57% of the lower-half nights against 100% of the upper half. One fixed width per metric is too narrow "
   "for short or fragmented nights; a level-dependent range has to be built and tested on new data (Section 11.3), not "
   "re-fitted on these test sets.", align="justify")
@@ -666,8 +684,9 @@ table(["Dataset", "Nights", "TST slope [95% CI]", "SE slope [95% CI]"], [
     ["UCDDB", "25", "−0.28 [−0.44, −0.13]", "−0.34 [−0.55, −0.13]"],
     ["DOD-H", "25", "−0.05 [−0.12, +0.03]", "−0.14 [−0.28, −0.001]"],
     ["DOD-O", "55", "−0.17 [−0.28, −0.06]", "−0.39 [−0.52, −0.25]"],
+    ["HMC", "151", "−0.15 [−0.23, −0.08]", "−0.27 [−0.36, −0.17]"],
 ], [3.6, 1.2, 2.7, 2.7], caption="Proportional bias of v3: slope of the error on the mean of tool and expert "
-                                 "(results/proportional_bias_v3.txt; HMC not included)", key="prop", size=9.5)
+                                 "(results/proportional_bias_v3.txt)", key="prop", size=9.5)
 R.figure(FIG / "fig_proportional_dodo.png", "Proportional bias in DOD-O: error against the mean of tool and expert, with "
          "the fitted line and the frozen 90% range (dashed); orange points fall outside the range.", 16.0, key="prop")
 p("**Changes within a person (T4).** Across the 22 drug-study pairs, the tool's temazepam-minus-placebo change followed "

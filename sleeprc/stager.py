@@ -82,7 +82,7 @@ class YasaStager:
 
 
 def night_norm(X):
-    """Append the features z-scored within the analysed window (median / IQR)."""
+    """Append the features robust-scaled within the analysed window (minus the median, divided by the IQR)."""
     med = np.median(X, 0)
     iqr = np.subtract(*np.percentile(X, [75, 25], 0))
     return np.hstack([X, (X - med) / (iqr + 1e-6)]).astype(np.float32)
