@@ -4,7 +4,8 @@ For each dataset and metric (TST, SE):
   bias slope   = OLS slope of error (tool - expert) on the mean of tool and expert
   spread slope = OLS slope of |residual of that fit| on the same mean
   coverage     = share of nights with |error| <= frozen v3 half-width, Wilson 95% CI
-Sleep-EDF has two nights per person, so its standard errors are clustered by person (normal approximation).
+Sleep-EDF has two nights per person, so its standard errors are clustered by person (normal approximation) and its
+coverage CI is a person-level bootstrap (10,000 resamples of the 78 people, seed 0) instead of Wilson.
 Reproduces the IE section's table (Sleep_Report_Card_Industrial_Engineering_FINAL.pdf, pages 7 and 12).
 
   .venv\\Scripts\\python.exe scripts\\proportional_bias.py   ->  results/proportional_bias_v3.txt
@@ -46,6 +47,15 @@ def slope(x, y, groups=None):
     return b[1], b[1] - q * se, b[1] + q * se, e
 
 
+def cluster_ci(inside, groups, n_boot=10000, seed=0):
+    """95% percentile CI of a proportion, resampling whole people."""
+    df = pd.DataFrame({"g": groups, "x": inside}).groupby("g").x.agg(["sum", "count"]).to_numpy()
+    rng = np.random.default_rng(seed)
+    idx = rng.integers(0, len(df), (n_boot, len(df)))
+    share = df[idx, 0].sum(axis=1) / df[idx, 1].sum(axis=1)
+    return np.percentile(share, 2.5), np.percentile(share, 97.5)
+
+
 def verdict(lo, hi):
     return "no clear trend" if lo <= 0 <= hi else "proportional"
 
@@ -67,7 +77,8 @@ def main():
             b, lo, hi, e = slope(x, y, groups)
             sb, slo, shi, _ = slope(x, np.abs(e), groups)
             k, n = int((g.error.abs() <= g.half_width).sum()), len(g)
-            clo, chi = wilson(k, n)
+            clo, chi = wilson(k, n) if groups is None else cluster_ci(
+                (g.error.abs() <= g.half_width).to_numpy(int), groups)
             lines.append(f"{NAMES[ds]:10s} {m:6s} {n:4d}  {b:+.3f} [{lo:+.3f}, {hi:+.3f}]       "
                          f"{sb:+.3f} [{slo:+.3f}, {shi:+.3f}]       {k / n:4.0%} [{clo:.0%}, {chi:.0%}]    "
                          f"{verdict(lo, hi)}")

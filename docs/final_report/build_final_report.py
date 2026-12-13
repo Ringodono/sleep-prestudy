@@ -253,7 +253,8 @@ p("**Agreement and natural variation.** Agreement with the expert is summarised 
   "same healthy person, the within-person SD is", align="justify")
 R.equation(sub(v("SD"), txt("within")) + txt(" = ") + frac(v("SD") + paren(v("d")), sqrt(txt("2"))))
 p("**90% range and label.** For each metric the half-width h is the conformal 90% quantile of absolute out-of-fold "
-  "errors {cite:vovk}; the range is estimate ± h. The trust label follows a fixed rule (BME wording, IE decision rule):",
+  "errors {cite:vovk}; the range is estimate ± h. The folds are person-wise, but the quantile treats the nights of one "
+  "person as independent; Section 7.3 gives person-clustered coverage intervals for Sleep-EDF. The trust label follows a fixed rule (BME wording, IE decision rule):",
   align="justify")
 R.equation(txt("label = ") + cases([txt("not eligible,  if ") + sub(v("SD"), txt("within")) + txt(" ≥ mean"),
                                      txt("reliable,  if ") + v("h") + txt(" ≤ ") + sub(v("SD"), txt("within")),
@@ -561,7 +562,10 @@ table(["Test", "Req.", "Procedure (short)", "Target", "Measured result", "Trials
     key="tests", size=9)
 p("T1–T3 report the frozen v3 product on data never used to build it. On the development data (out-of-fold Sleep-EDF; "
   "UCDDB and DOD-H already seen) TST and SE passed C1 everywhere (bias −4.1 to +0.7 min), so the failures are a "
-  "transfer effect, not a design that never worked.", size=10)
+  "transfer effect, not a design that never worked. C1 and C4 can seem to disagree: on DOD-O the TST error SD "
+  "(32.4 min) is well below the within-person SD (53.4 min), yet only 84% of nights fall within ±53.4 min. The cause "
+  "is the +17.5 min bias, which shifts the error distribution: with this bias and SD a normal distribution puts 85% of "
+  "nights inside, without the bias 90%. The C4 shortfall comes from the offset, not from the spread.", size=10)
 p("**What 'reliable' means after the independent tests.** The labels were frozen on the development data and were not "
   "changed after scoring, so that the independent tests remain a fair check. On those tests the reliable label met C4 "
   "(≥ 85% of nights within the night-to-night SD) only for TST in HMC (87%); TST in DOD-O (84%) and SE in both tests "
@@ -593,16 +597,18 @@ p("**Coverage of the ranges (R3).** Each frozen half-width is a conformal quanti
   "85–95% target ({tab:cover}). The product uses one width per metric for all datasets; with it, Sleep-EDF TST falls "
   "to 81%, because its own nested width (±58.9 min) is wider than the frozen ±40.6 min. On the independent tests, TST "
   "and SE coverage is 75–81%, at or below the 80% external limit; all four 95% confidence intervals include 80%, so the "
-  "shortfall is likely but not certain.", align="justify")
+  "shortfall is likely but not certain. Sleep-EDF has two nights per person, so its coverage intervals are computed "
+  "by resampling people rather than nights; they are one to two points wider than if nights were independent.", align="justify")
 table(["Dataset", "Role", "Nights", "TST nested", "TST frozen v3", "SE nested", "SE frozen v3"], [
-    ["Sleep-EDF", "Development", "153", "90%", "81% [74, 86]", "90%", "87% [81, 91]"],
+    ["Sleep-EDF", "Development", "153", "90%", "81% [74, 88]*", "90%", "87% [81, 92]*"],
     ["UCDDB", "Development", "25", "92%", "92% [75, 98]", "92%", "88% [70, 96]"],
     ["DOD-H", "Development", "25", "92%", "100% [87, 100]", "92%", "100% [87, 100]"],
     ["DOD-O", "Independent", "55", "—", "78% [66, 87]", "—", "78% [66, 87]"],
     ["HMC", "Independent", "151", "—", "81% [75, 87]", "—", "75% [68, 82]"],
 ], [1.5, 1.6, 1.0, 1.3, 1.7, 1.3, 1.7], caption="Coverage of the 90% range: nested = each development dataset's own "
                                                  "leave-one-person-out width; frozen v3 = the product's single width "
-                                                 "(TST ±40.6 min, SE ±8.3 points), Wilson 95% CI", key="cover", size=9.5)
+                                                 "(TST ±40.6 min, SE ±8.3 points), Wilson 95% CI; * person-level bootstrap CI (78 people, "
+                                                 "two nights each)", key="cover", size=9.5)
 p("**Where the error comes from.** Epoch-level analysis explains both offsets. In DOD-O, 93% of the falsely detected "
   "sleep lies in wake after sleep onset, and in 30% of those epochs all five experts agreed on wake: brief arousals and "
   "quiet wake of apnoea patients look like light sleep with EEG and EOG only. In HMC the opposite happens: 38% of the "
@@ -619,7 +625,10 @@ p("**Local calibration.** Because the failure is an offset, the frozen site-cali
   "5 nights are not enough, while with 15 nights HMC passes C1, C3 and C4 for TST in 67%, 96% and 98% of 1000 random "
   "draws. SE remains weaker (C4 in 63% of draws). Fifteen nights is therefore an experimental recommendation, not a "
   "guarantee: even with 15 nights TST misses C1 in a third of draws, and the recommendation has not been confirmed at a "
-  "real laboratory.", align="justify")
+  "real laboratory. Each draw splits HMC by person (k people calibrate, the others are scored), so it is a split-sample "
+  "check inside one hospital, not a prospective validation. Equation 7 also assumes that the error has the same "
+  "variance at every level; SE errors grow at low values (proportional bias, below) and have heavy tails, which is "
+  "consistent with the weaker SE result.", align="justify")
 R.figure(FIG / "fig_calibration_k.png", "Site calibration and the number of locally scored nights: share of random draws in which TST passes C1 "
          "and C4 (DOD-O exploratory curve; HMC planned before scoring).", 14.0, key="calk")
 p("**Does the error depend on the value?** The IE proportional-bias analysis regresses each night's error on the mean "
@@ -646,8 +655,8 @@ p("**Changes within a person (T4).** Across the 22 drug-study pairs, the tool's 
   "was frozen; the v3 values are +22.0 (+6.3 to +37.6) and +4.5 (+1.7 to +7.4) (results/v3_telemetry.txt). The "
   "difference does not change any reading; the value will be replaced in the next rules version.", align="justify")
 p("**Sources of error and uncertainty.** The reference is itself uncertain: one technician per night in Sleep-EDF and "
-  "HMC, and experts disagree on about 17–20% of epochs {cite:rosenberg}. Sleep-EDF has two nights per person, so its "
-  "coverage intervals are slightly too narrow. The first DOD-O run was invalid because of an alignment bug in the "
+  "HMC, and experts disagree on about 17–20% of epochs {cite:rosenberg}. Sleep-EDF has two nights per person, which makes "
+  "its conformal quantile less precise than 153 nights suggest; its coverage intervals are person-clustered ({tab:cover}). The first DOD-O run was invalid because of an alignment bug in the "
   "evaluation code (Section 6.3); it is kept in the repository and reported, and v3 did not change between the runs. "
   "The proportional bias described above adds a further error source for low values.", align="justify")
 h2("7.4  User or stakeholder evaluation")
@@ -664,7 +673,8 @@ table(["Item", "Details"], [
                      "answering quickly, and half used the full 180 s, so the median time reflects the time allowed "
                      "rather than the time needed. The sentence 'This is a group average, not this participant's "
                      "change' was added afterwards; it passed the C8 wording check but was not re-tested with users."],
-    ["Limitations", "Students, not sleep researchers; 8/10 is at the limit of the target, so C6 passes narrowly. "
+    ["Limitations", "Students, not sleep researchers; 8/10 is at the limit of the target, so C6 passes narrowly and is "
+                    "a formative finding: the Q3 sentence added afterwards has not been re-tested with users. "
                     "The screens showed the v2 group reference (+22.8 min) that the product still displays (Section 7.3). "
                     "Speed was not asked for, so the time limit was met but reading speed was not measured; the median of "
                     "177.5 s is an upper bound for reading time"],
