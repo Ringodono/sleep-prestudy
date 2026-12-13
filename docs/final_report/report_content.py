@@ -97,8 +97,9 @@ def appendix_a(R):
                "Optional, new laboratory: prepare a CSV of about 15 locally scored nights (columns night, metric, "
                "estimate, expert), run sleeprc calibrate local.csv -o site.json, and add --site site.json to report or "
                "compare.",
-               "Reading the report: use TST and SE ('reliable') for decisions; read REM % and N3 % with caution; SOL and "
-               "WASO carry no label. A hard-night warning means the stages of that night are uncertain. In a comparison, "
+               "Reading the report: TST and SE carry reliability labels derived from the development data, which may not "
+               "hold in every population (Section 7.2); validate and calibrate locally before interpreting absolute "
+               "values. Read REM % and N3 % with caution; SOL and WASO are not eligible. A hard-night warning means the stages of that night are uncertain. In a comparison, "
                "the number shown is a group average, not the person's own change."])
     R.h3("A.3  Messages and troubleshooting")
     R.table(["Message", "Meaning and what to do"], [
