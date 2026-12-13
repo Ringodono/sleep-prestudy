@@ -184,15 +184,25 @@ class Report:
 
     # ------------------------------------------------------------ captions and their lists
     def _caption(self, kind, n, caption, **kw):
-        """'Table 3: ...' with a Word SEQ field for the number, so Word's Table of Figures can list it with pages."""
-        para = self.p("", size=9.5, color=GREY, italic=True, **kw)
+        """'Table 3: <short title>' with a Word SEQ field for the number, so Word's / LibreOffice's list of figures and
+        tables shows the short title with its page; the rest of the caption follows as a separate paragraph."""
+        short = _short(caption)
+        rest = caption[len(short):].lstrip(".:; ")
+        kw1 = dict(kw)
+        if rest:
+            kw1.update(after=0, keep=True)
+            short = short if short.endswith((".", ")")) else short + "."
+        para = self.p("", size=9.5, color=GREY, italic=True, **kw1)
         self._runs(para, f"{kind} ", 9.5, GREY, italic=True)
         para._p.append(parse_xml(
             f'<w:fldSimple {nsdecls("w")} w:instr=" SEQ {kind} \\* ARABIC "><w:r><w:rPr><w:rFonts w:ascii="Calibri" '
             f'w:hAnsi="Calibri"/><w:i/><w:color w:val="{GREY}"/><w:sz w:val="19"/></w:rPr><w:t>{n}</w:t></w:r></w:fldSimple>'))
-        self._runs(para, f": {caption}", 9.5, GREY, italic=True)
-        plain = re.sub(r"\*\*|(?<!\w)_|_(?!\w)", "", self._resolve(caption))
-        self.caps[kind].append(_short(plain))
+        self._runs(para, f": {short}", 9.5, GREY, italic=True)
+        if rest:
+            self.p(rest[0].upper() + rest[1:], size=9.5, color=GREY, italic=True, align=kw.get("align"),
+                   after=kw.get("after", 6), keep=kw.get("keep", False))
+        plain = re.sub(r"\*\*|(?<!\w)_|_(?!\w)", "", self._resolve(_short(caption)))
+        self.caps[kind].append(plain.rstrip("."))
 
     def caption_list(self, kind):
         """Placeholder for the List of Figures / Tables; filled in save() once every caption is known."""
@@ -259,6 +269,11 @@ class Report:
         return self.eq_n
 
     def save(self, path):
+        # the empty paragraph after the last table must stay (Word needs it) but must not spill onto a blank page
+        last = [el for el in self.body if el.tag == qn("w:p")][-1]
+        if not "".join(t.text or "" for t in last.iter(qn("w:t"))).strip():
+            last.insert(0, parse_xml(f'<w:pPr {nsdecls("w")}><w:spacing w:before="0" w:after="0" w:line="20" '
+                                     f'w:lineRule="exact"/><w:rPr><w:sz w:val="2"/></w:rPr></w:pPr>'))
         self._fill_caption_lists()
         if getattr(self, "toc_para", None) is not None:
             self._fill_toc()

@@ -575,8 +575,8 @@ p("**Same spread, different offset.** {fig:bias} shows the total-sleep-time bias
   "below the within-person SD (53.4 min) and on DOD-O equal to the spread between one expert and the other four "
   "(33.0 min). The failure is therefore a constant shift, which a researcher would not see from an accuracy figure.",
   align="justify")
-R.figure(FIG / "fig_bias_by_dataset.png", "Total-sleep-time bias of v3 (tool − expert, mean with 95% CI) in three "
-         "development and two independent datasets; green band: C1 target ±10 min.", 15.0, key="bias")
+R.figure(FIG / "fig_bias_by_dataset.png", "Total-sleep-time bias of v3 in five datasets: tool − expert, mean with 95% CI, "
+         "in three development and two independent datasets; green band: C1 target ±10 min.", 15.0, key="bias")
 R.figure(FIG / "fig_bland_altman_tst.png", "Bland–Altman plots of total sleep time on the two independent tests: bias "
          "(orange) and 95% limits of agreement (dashed).", 17.0, key="ba")
 table(["Metric", "DOD-O bias / SD", "DOD-O coverage", "HMC bias / SD", "HMC coverage", "Expert spread (DOD-O)"], [
