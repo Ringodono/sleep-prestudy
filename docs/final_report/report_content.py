@@ -28,7 +28,7 @@ REFS = {
            "Industry and FDA Staff, 6 Jan. 2026.",
     "mdr": "European Union, \"Regulation (EU) 2017/745 of the European Parliament and of the Council of 5 April 2017 "
            "on medical devices,\" _Off. J. Eur. Union_, vol. L 117, 2017.",
-    "titck": "Türkiye İlaç ve Tıbbi Cihaz Kurumu, \"Tıbbi Cihaz Yönetmeliği,\" _Resmî Gazete_, no. 31499, 2 Jun. 2021.",
+    "titck": "Türkiye İlaç ve Tıbbi Cihaz Kurumu, \"Tıbbi Cihaz Yönetmeliği,\" _Resmî Gazete_, no. 31499 (Mükerrer), 2 Jun. 2021.",
     "wcag": "World Wide Web Consortium, \"Web Content Accessibility Guidelines (WCAG) 2.1,\" W3C Recommendation, "
             "Jun. 2018.",
     "iec62366": "International Electrotechnical Commission, _Medical devices – Part 1: Application of usability "
@@ -51,16 +51,18 @@ REFS = {
                   "communicating uncertainty on public trust in facts and numbers,\" _Proc. Natl. Acad. Sci. USA_, "
                   "vol. 117, no. 14, pp. 7672–7683, 2020, doi: 10.1073/pnas.1913678117.",
     "sleepedf": "B. Kemp, A. Zwinderman, B. Tuk, H. Kamphuisen, and J. Oberyé, \"Sleep-EDF Database Expanded "
-                "(version 1.0.0),\" PhysioNet, 2018, doi: 10.13026/C2X676.",
+                "(version 1.0.0),\" PhysioNet, published Oct. 24, 2013, doi: 10.13026/C2X676.",
     "kemp2000": "B. Kemp, A. H. Zwinderman, B. Tuk, H. A. C. Kamphuisen, and J. J. L. Oberyé, \"Analysis of a "
                 "sleep-dependent neuronal feedback loop: The slow-wave microcontinuity of the EEG,\" _IEEE Trans. "
                 "Biomed. Eng._, vol. 47, no. 9, pp. 1185–1194, 2000, doi: 10.1109/10.867928.",
     "ucddb": "W. McNicholas, L. Doherty, S. Ryan, J. Garvey, P. Boyle, and E. Chua, \"St. Vincent's University Hospital / "
-             "University College Dublin Sleep Apnea Database (version 1.0.0),\" PhysioNet, 2004, "
+             "University College Dublin Sleep Apnea Database (version 1.0.0),\" PhysioNet, published Oct. 9, 2007, "
              "doi: 10.13026/C26C7D.",
     "goldberger": "A. L. Goldberger _et al._, \"PhysioBank, PhysioToolkit, and PhysioNet: Components of a new "
                   "research resource for complex physiologic signals,\" _Circulation_, vol. 101, no. 23, "
                   "pp. e215–e220, 2000, doi: 10.1161/01.CIR.101.23.e215.",
+    "pollard": "T. Pollard _et al._, \"PhysioNet as a global platform for biomedical research,\" _Nature Health_, "
+               "vol. 1, no. 8, pp. 792–795, 2026, doi: 10.1038/s44360-026-00096-z.",
     "hmc": "D. Alvarez-Estevez and R. M. Rijsman, \"Inter-database validation of a deep learning approach for "
            "automatic sleep scoring,\" _PLoS ONE_, vol. 16, no. 8, art. e0256111, 2021, "
            "doi: 10.1371/journal.pone.0256111.",

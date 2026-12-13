@@ -559,7 +559,7 @@ table(["Item", "Details"], [
     ["Computer", "Team Windows 11 PC, 32 GB RAM; for C7 also an 8 GB laptop (Windows 11); Python 3.12; library versions pinned in requirements.txt"],
     ["Development data", "Sleep-EDF Expanded: 153 healthy nights of 78 people and 44 drug-study nights of 22 people "
                          "{cite:sleepedf, kemp2000}; UCDDB, 25 apnoea nights {cite:ucddb}; DOD-H, 25 nights scored by 5 "
-                         "experts {cite:guillot}. All from PhysioNet {cite:goldberger} or Zenodo, checksum-verified."],
+                         "experts {cite:guillot}. All from PhysioNet {cite:goldberger, pollard} or Zenodo, checksum-verified."],
     ["Independent tests", "DOD-O, 55 apnoea patients, 5 experts {cite:guillot}; HMC, 151 patients from a hospital and "
                           "device never used before, AASM 2.4 {cite:hmc, hmcdata}"],
     ["Protocol", "Nested person-wise CV for every choice; rules frozen and tagged; test plan approved before download; "
