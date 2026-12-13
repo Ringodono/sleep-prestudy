@@ -160,5 +160,84 @@ def calibration_k():
     save(fig, "fig_calibration_k.png")
 
 
+# ------------------------------------------------------------------ UML component diagram (Section 5.4)
+def component_diagram():
+    from matplotlib.patches import Arc, Circle, Rectangle
+    fig, ax = plt.subplots(figsize=(9.6, 6.2))
+    ax.set_xlim(0, 100); ax.set_ylim(0, 66); ax.axis("off")
+    W, H = 25, 11
+    X = {"L": 2, "M": 37.5, "R": 73}
+    Y = {1: 52, 2: 35, 3: 18, 4: 1}
+
+    def comp(col, row, name, module, ops, colour=TEAL, stereo="component"):
+        x, y = X[col], Y[row]
+        dashed = stereo != "component"
+        ax.add_patch(Rectangle((x, y), W, H, lw=1.3, ec=colour, fc="white", ls="--" if dashed else "-"))
+        if not dashed:  # UML component icon
+            ax.add_patch(Rectangle((x + W - 3.2, y + H - 3.0), 2.4, 2.2, lw=0.9, ec=colour, fc="white"))
+            for dy in (0.35, 1.15):
+                ax.add_patch(Rectangle((x + W - 3.7, y + H - 3.0 + dy), 1.0, 0.55, lw=0.9, ec=colour, fc="white"))
+        ax.text(x + 1.2, y + H - 1.6, f"«{stereo}»", fontsize=6.8, color=GREY, va="center")
+        ax.text(x + W / 2, y + H - 4.1, name, ha="center", va="center", fontsize=9, weight="bold", color=colour)
+        ax.text(x + W / 2, y + H - 6.3, module, ha="center", va="center", fontsize=7, color=NAVY, family="Consolas")
+        ax.text(x + W / 2, y + 1.9, ops, ha="center", va="center", fontsize=6.9, color="#333", linespacing=1.15)
+        return x, y
+
+    def side(col, row, where):
+        x, y = X[col], Y[row]
+        return {"r": (x + W, y + H / 2), "l": (x, y + H / 2), "t": (x + W / 2, y + H), "b": (x + W / 2, y)}[where]
+
+    def use(*pts, label=None, at=None):
+        xs, ys = zip(*pts)
+        ax.plot(xs[:-1], ys[:-1], color=GREY, lw=1.0, ls=(0, (4, 3)))
+        ax.add_patch(FancyArrowPatch(pts[-2], pts[-1], arrowstyle="->", mutation_scale=10, lw=1.0, color=GREY,
+                                     ls=(0, (4, 3))))
+        if label:
+            ax.text(*at, label, ha="center", fontsize=6.6, color=GREY, style="italic")
+
+    def ball_socket(provider, consumer, label, off=(0, 2.2)):
+        (x0, y0), (x1, y1) = provider, consumer
+        bx, by = (x0 + x1) / 2, (y0 + y1) / 2
+        d = np.hypot(x1 - x0, y1 - y0); ux, uy = (x1 - x0) / d, (y1 - y0) / d
+        r = 1.0
+        ax.plot([x0, bx - ux * r], [y0, by - uy * r], color=NAVY, lw=1.1)
+        ax.add_patch(Circle((bx, by), r, fc="white", ec=NAVY, lw=1.1, zorder=3))
+        ang = np.degrees(np.arctan2(-uy, -ux))
+        ax.add_patch(Arc((bx, by), 2 * (r + 0.7), 2 * (r + 0.7), theta1=ang - 80, theta2=ang + 80, color=NAVY, lw=1.1))
+        ax.plot([bx + ux * (r + 0.7), x1], [by + uy * (r + 0.7), y1], color=NAVY, lw=1.1)
+        ax.text(bx + off[0], by + off[1], label, ha="center", fontsize=6.8, color=NAVY, weight="bold")
+
+    comp("L", 1, "Command line", "sleeprc.__main__", "report · compare · calibrate", NAVY)
+    comp("M", 1, "Report file", "report.json", "versioned schema 0.1", NAVY, stereo="artifact")
+    comp("R", 1, "Streamlit page", "app/app.py, reading.py", "report card, hypnogram,\n'no report' screen", ORANGE)
+    comp("L", 2, "EDF reader", "sleeprc.edf", "read_edf(), load_recording()\nclear error on invalid file")
+    comp("M", 2, "Report builder", "sleeprc.report", "night(), comparison()\nanalysis window, hard-night flag")
+    comp("R", 2, "Stager", "sleeprc.stager, .features", "V2Stager = mean(LightGBM, YASA)\nmin_fs = 80 Hz")
+    comp("L", 3, "Quality gate", "sleeprc.quality", "check(): length, flat or\nclipped signal, sampling rate")
+    comp("M", 3, "Metrics", "sleeprc.metrics", "soft(), summaries():\nTST, SE, SOL, WASO, REM %, N3 %")
+    comp("R", 3, "Model files", "models/*.txt", "LightGBM window and stage\nmodels (pinned versions)", GREY,
+         stereo="artifact")
+    comp("L", 4, "Site calibration", "sleeprc.site", "fit(), apply(): offset of\nk local nights, h·√(1+1/k)")
+    comp("M", 4, "Change comparison", "sleeprc.compare", "compare(): change vs\nthreshold (TST 102.8 min)")
+    comp("R", 4, "Trust rules", "rules_v3, ranges, labels", "interval(): 90% range\nlabel(): reliable / caution / n.e.")
+
+    ball_socket(side("L", 2, "r"), side("M", 2, "l"), "Recording")
+    ball_socket(side("R", 2, "l"), side("M", 2, "r"), "predict_proba")
+    ball_socket(side("M", 1, "r"), side("R", 1, "l"), "Report JSON")
+    xl, xm, xr = X["L"] + W, X["M"], X["M"] + W  # gutter edges
+    use(side("L", 1, "r"), side("M", 1, "l"), label="«write»", at=(32.2, 58.7))
+    use((X["L"] + W - 4, Y[1]), (X["L"] + W - 4, 49), (X["M"] + 5, 49), (X["M"] + 5, Y[2] + H),
+        label="«use» night(), comparison()", at=(30, 49.8))
+    use(side("L", 1, "b"), side("L", 2, "t"), label="«use»", at=(17.6, 48.6))
+    use(side("M", 2, "b"), side("M", 3, "t"), label="«use»", at=(52.6, 31.2))
+    use((xm, 37), (31, 37), (31, 23.5), (xl, 23.5), label="«use» check()", at=(32.2, 37.8))
+    use((X["M"] + 3, Y[2]), (X["M"] + 3, 32), (34.5, 32), (34.5, 6.5), (xl, 6.5), label="«use»", at=(30.6, 7.3))
+    use((X["M"] + W - 3, Y[2]), (X["M"] + W - 3, 32), (66, 32), (66, 6.5), (xr, 6.5), label="«use» compare()",
+        at=(58.5, 14.2))
+    use((xr, 37), (70, 37), (70, 6.5), (X["R"], 6.5), label="«use»", at=(74.2, 32.6))
+    use(side("R", 2, "b"), side("R", 3, "t"), label="«load»", at=(89.5, 31.2))
+    save(fig, "fig_components.png")
+
+
 if __name__ == "__main__":
-    block_diagram(); bland_altman(); bias_by_dataset(); confusion_hmc(); calibration_k()
+    block_diagram(); component_diagram(); bland_altman(); bias_by_dataset(); confusion_hmc(); calibration_k()

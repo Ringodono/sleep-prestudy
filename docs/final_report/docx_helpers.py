@@ -15,6 +15,16 @@ STATUS = {"Pass": "1B6E3A", "Yes": "1B6E3A", "Met": "1B6E3A", "Partly": "B26A00"
 W_FULL = 10200  # dxa, template table width
 
 
+def _short(caption):
+    """First clause of a caption (up to '. ', ': ' or '; ' outside brackets), for the List of Figures / Tables."""
+    depth = 0
+    for i, ch in enumerate(caption):
+        depth += (ch == "(") - (ch == ")")
+        if depth == 0 and ch in ".:;" and caption[i + 1:i + 2] == " " and caption[i - 1:i].isalnum() | (caption[i - 1:i] == ")"):
+            return caption[:i]
+    return caption.rstrip(".")
+
+
 class Report:
     def __init__(self, template):
         self.doc = Document(template)
@@ -26,6 +36,8 @@ class Report:
         self.refs, self.ref_order = {}, []
         self.fig_n = self.tab_n = self.eq_n = 0
         self.fig_order, self.tab_order = [], []
+        self.caps = {"Figure": [], "Table": []}  # caption texts for the List of Figures / Tables
+        self.cap_lists = []  # (placeholder paragraph, kind)
 
     def _style(self, style_id):
         return next(s for s in self.doc.styles if s.style_id == style_id)
@@ -133,11 +145,11 @@ class Report:
                         break
             self._runs(para, line, size, "FFFFFF" if header else colour, bold=header or colour != DARK)
 
-    def table(self, header, rows, widths, caption=None, key=None, size=9.5, first_col_bold=False):
+    def table(self, header, rows, widths, caption=None, key=None, size=10, first_col_bold=False):
         if caption:
             self.tab_n += 1
             self.tab_order.append(key)
-            self.p(f"Table {self.tab_n}: {caption}", size=9.5, color=GREY, italic=True, after=3, before=4, keep=True)
+            self._caption("Table", self.tab_n, caption, after=3, before=4, keep=True)
         scale = W_FULL / sum(widths)
         widths = [int(w * scale) for w in widths]
         t = self.doc.add_table(rows=1 + len(rows), cols=len(header))
@@ -170,6 +182,63 @@ class Report:
         self._cell(t.rows[0].cells[0], text, W_FULL, fill=fill, size=size)
         self.p("", after=4)
 
+    # ------------------------------------------------------------ captions and their lists
+    def _caption(self, kind, n, caption, **kw):
+        """'Table 3: ...' with a Word SEQ field for the number, so Word's Table of Figures can list it with pages."""
+        para = self.p("", size=9.5, color=GREY, italic=True, **kw)
+        self._runs(para, f"{kind} ", 9.5, GREY, italic=True)
+        para._p.append(parse_xml(
+            f'<w:fldSimple {nsdecls("w")} w:instr=" SEQ {kind} \\* ARABIC "><w:r><w:rPr><w:rFonts w:ascii="Calibri" '
+            f'w:hAnsi="Calibri"/><w:i/><w:color w:val="{GREY}"/><w:sz w:val="19"/></w:rPr><w:t>{n}</w:t></w:r></w:fldSimple>'))
+        self._runs(para, f": {caption}", 9.5, GREY, italic=True)
+        plain = re.sub(r"\*\*|(?<!\w)_|_(?!\w)", "", self._resolve(caption))
+        self.caps[kind].append(_short(plain))
+
+    def caption_list(self, kind):
+        """Placeholder for the List of Figures / Tables; filled in save() once every caption is known."""
+        para = self.doc.add_paragraph()
+        self.cap_lists.append((para, kind))
+
+    def _fill_field(self, para, instr, entries):
+        """Replace placeholder paragraph `para` by a multi-paragraph field whose cached result is `entries`
+        [(text, level)]; Word shows the entries as they are and adds page numbers when the field is updated."""
+        anchor = para._p
+        for i, (text, level) in enumerate(entries):
+            q = self.p("", size=10, after=1)
+            if level == 0:
+                q.paragraph_format.space_before = Pt(3)
+            elif level == 1:
+                q.paragraph_format.left_indent = Cm(0.6)
+            if i == 0:
+                q._p.append(parse_xml(f'<w:r {nsdecls("w")}><w:fldChar w:fldCharType="begin"/></w:r>'))
+                q._p.append(parse_xml(f'<w:r {nsdecls("w")}><w:instrText xml:space="preserve"> {instr} </w:instrText></w:r>'))
+                q._p.append(parse_xml(f'<w:r {nsdecls("w")}><w:fldChar w:fldCharType="separate"/></w:r>'))
+            r = q.add_run(text)
+            r.font.name, r.font.size, r.font.bold = "Calibri", Pt(10.5 if level == 0 else 10), level == 0
+            if i == len(entries) - 1:
+                q._p.append(parse_xml(f'<w:r {nsdecls("w")}><w:fldChar w:fldCharType="end"/></w:r>'))
+            anchor.addnext(q._p)
+            anchor = q._p
+        para._p.getparent().remove(para._p)
+
+    def _fill_caption_lists(self):
+        for para, kind in self.cap_lists:
+            self._fill_field(para, f'TOC \\h \\z \\c "{kind}"',
+                             [(f"{kind} {i}: {c}", 2) for i, c in enumerate(self.caps[kind], 1)])
+
+    def _fill_toc(self):
+        entries, after = [], False
+        for el in self.body.iterchildren(qn("w:p")):
+            if el is self.toc_para._p:
+                after = True
+                continue
+            sty = el.find(qn("w:pPr") + "/" + qn("w:pStyle"))
+            level = {"Heading1": 0, "Heading2": 1}.get(sty.get(qn("w:val")) if sty is not None else None)
+            text = "".join(t.text or "" for t in el.iter(qn("w:t"))).strip()
+            if after and level is not None and text:
+                entries.append((text, level))
+        self._fill_field(self.toc_para, 'TOC \\o "1-2" \\h \\z \\u', entries)
+
     # ------------------------------------------------------------ figures and equations
     def figure(self, path, caption, width_cm=17.0, key=None):
         self.fig_n += 1
@@ -178,7 +247,7 @@ class Report:
         para.alignment = WD_ALIGN_PARAGRAPH.CENTER
         para.paragraph_format.keep_with_next = True
         para.add_run().add_picture(str(path), width=Cm(width_cm))
-        self.p(f"Figure {self.fig_n}: {caption}", size=9.5, color=GREY, italic=True, align="center", after=8)
+        self._caption("Figure", self.fig_n, caption, align="center", after=8)
 
     def equation(self, omml):
         self.eq_n += 1
@@ -190,14 +259,14 @@ class Report:
         return self.eq_n
 
     def save(self, path):
+        self._fill_caption_lists()
+        if getattr(self, "toc_para", None) is not None:
+            self._fill_toc()
         self.doc.save(path)
 
     def toc(self):
-        xml = (f'<w:p {nsdecls("w")}><w:r><w:fldChar w:fldCharType="begin"/></w:r>'
-               f'<w:r><w:instrText xml:space="preserve"> TOC \\o "1-2" \\h \\z \\u </w:instrText></w:r>'
-               f'<w:r><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:t>Right-click and choose Update Field to build the '
-               f'table of contents.</w:t></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r></w:p>')
-        self.body.insert(len(self.body) - 1, parse_xml(xml))
+        """Table of contents field, pre-filled with the headings in save() so it is readable before Word updates it."""
+        self.toc_para = self.doc.add_paragraph()
         settings = self.doc.settings.element
         settings.append(parse_xml(f'<w:updateFields {nsdecls("w")} w:val="true"/>'))
 

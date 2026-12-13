@@ -36,6 +36,7 @@ h4.h3{font-size:16.5px;color:var(--navy);margin:20px 0 4px}
 p{margin:0 0 12px;max-width:72ch}p.just{max-width:none}
 p.cap{font-size:14px;color:var(--muted);font-style:italic;margin:6px 0 4px}
 p.small{font-size:14px;color:var(--muted)}
+ul.caplist{list-style:none;padding:0;margin:0 0 12px;font-size:15px}ul.caplist li{margin:2px 0}
 ul{margin:0 0 14px;padding-left:22px}li{margin:4px 0}
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:14.5px;margin:2px 0 18px}
@@ -56,12 +57,23 @@ ol.toc{columns:2;column-gap:40px;padding-left:0;list-style:none}ol.toc a{color:v
 """
 
 
+def _short(caption):
+    """First clause of a caption (up to '. ', ': ' or '; ' outside brackets), for the List of Figures / Tables."""
+    depth = 0
+    for i, ch in enumerate(caption):
+        depth += (ch == "(") - (ch == ")")
+        if depth == 0 and ch in ".:;" and caption[i + 1:i + 2] == " " and caption[i - 1:i].isalnum() | (caption[i - 1:i] == ")"):
+            return caption[:i]
+    return caption.rstrip(".")
+
+
 class Report:
     def __init__(self, template=None):
         self.parts, self.sections = [], []
         self.refs, self.ref_order = {}, []
         self.fig_n = self.tab_n = self.eq_n = 0
         self.fig_order, self.tab_order = [], []
+        self.caps = {"Figure": [], "Table": []}
         self.files = {}
         self.cover = []
 
@@ -133,7 +145,7 @@ class Report:
         inner = "<br>".join(self._inline(x) for x in lines)
         return f'<td class="{cls}">{inner}</td>' if cls else f"<td>{inner}</td>"
 
-    def table(self, header, rows, widths, caption=None, key=None, size=9.5, first_col_bold=False):
+    def table(self, header, rows, widths, caption=None, key=None, size=10, first_col_bold=False):
         if not self.sections:  # cover tables go to the top of the page
             self.cover.append(("TABLE", header, rows))
             return
@@ -141,7 +153,8 @@ class Report:
         if caption:
             self.tab_n += 1
             self.tab_order.append(key)
-            cap = f'<p class="cap">Table {self.tab_n}: {self._inline(caption)}</p>'
+            self.caps["Table"].append(self._inline(_short(caption)))
+            cap = f'<p class="cap" id="table-{self.tab_n}">Table {self.tab_n}: {self._inline(caption)}</p>'
         total = sum(widths)
         cols = "".join(f'<col style="width:{100 * w / total:.1f}%">' for w in widths)
         head = "".join(f"<th>{self._inline(h)}</th>" for h in header)
@@ -168,7 +181,8 @@ class Report:
         rel = f"fig/{path.name}"
         self.files[rel] = path
         pct = min(100, round(width_cm / 17.0 * 100))
-        self.parts.append(f'<figure><img src="{rel}" alt="{html.escape(caption)}" style="width:{pct}%" loading="lazy">'
+        self.caps["Figure"].append(self._inline(_short(caption)))
+        self.parts.append(f'<figure id="figure-{self.fig_n}"><img src="{rel}" alt="{html.escape(caption)}" style="width:{pct}%" loading="lazy">'
                           f"<figcaption>Figure {self.fig_n}: {self._inline(caption)}</figcaption></figure>")
 
     def equation(self, mathml):
@@ -179,6 +193,9 @@ class Report:
 
     def toc(self):
         self.parts.append("@@TOC@@")
+
+    def caption_list(self, kind):
+        self.parts.append(f"@@LIST-{kind}@@")
 
     # ------------------------------------------------------------ page
     def save(self, path):
@@ -205,6 +222,9 @@ class Report:
             cover_tables += f'<div class="scroll"><table><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table></div>'
         note = "".join(f'<p class="small">{self._inline(c[0])}</p>' for c in lines[4:])
         body = "\n".join(self.parts).replace("@@TOC@@", toc)
+        for kind, caps in self.caps.items():
+            items = "".join(f'<li><a href="#{kind.lower()}-{i}">{kind} {i}</a>: {c}</li>' for i, c in enumerate(caps, 1))
+            body = body.replace(f"@@LIST-{kind}@@", f'<ul class="caplist">{items}</ul>')
         page = f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sleep Report Card final report</title>

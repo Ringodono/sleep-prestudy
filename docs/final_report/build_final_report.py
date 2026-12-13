@@ -20,7 +20,7 @@ OUT = HERE / ("html/index.html" if HTML else "Team01_FinalReport.docx")
 FIG = HERE / "fig"
 IMG = ROOT / "docs/reports/img"
 
-FIGS = ["arch", "ui", "withheld", "bias", "ba", "conf", "calk"]
+FIGS = ["arch", "comp", "ui", "withheld", "bias", "ba", "conf", "calk"]
 TABS = ["obj", "req", "chg", "std", "rel", "conc", "dm", "blocks", "metrics", "rules", "json", "tools", "prob",
         "setup", "tests", "indep", "usab", "trace", "haz", "safety", "cost", "time", "contrib", "risk", "ai", "achieve",
         "app", "msgs", "tree", "data"]
@@ -97,13 +97,9 @@ p("**Keywords:** sleep staging; polysomnography; measurement uncertainty; trust 
 h1("", "Table of Contents")
 R.toc()
 h2("List of Figures")
-for i, c in enumerate(["System block diagram and data flow", "Report card of one night in the Streamlit page",
-                       "Report withheld by the quality gate", "Total-sleep-time bias of v3 in five datasets",
-                       "Bland–Altman plots of total sleep time on the two independent tests",
-                       "Epoch confusion matrix on HMC", "Site calibration: passing draws versus locally scored nights"], 1):
-    p(f"Figure {i} – {c}", size=10, after=1)
+R.caption_list("Figure")
 h2("List of Tables")
-p("Tables 1–26 are numbered in the order they appear; Tables 27–30 are in the appendices.", size=10, color=GREY, italic=True)
+R.caption_list("Table")
 h2("List of Abbreviations")
 table(["Abbreviation", "Meaning"], [
     ["AASM", "American Academy of Sleep Medicine (scoring rules)"], ["C1–C8", "Success criteria (Assignment 1)"],
@@ -117,7 +113,7 @@ table(["Abbreviation", "Meaning"], [
     ["SE", "Sleep efficiency (metric) or Software Engineering (discipline), by context"],
     ["SOL", "Sleep onset latency"], ["TST", "Total sleep time"], ["UCDDB", "St. Vincent's / UCD Sleep Apnea Database"],
     ["WASO", "Wake after sleep onset"], ["WCAG", "Web Content Accessibility Guidelines"],
-], [2.5, 7.5], size=9.5)
+], [2.5, 7.5], size=10)
 
 # =========================================================================================== 1 Introduction
 h1("1", "Introduction")
@@ -201,7 +197,7 @@ table(["ID", "Requirement", "Metric and target", "Priority", "Verification (test
     ["R12", "No composite sleep score and no time-in-bed target.", "0 shown", "Should", "Inspection T11"],
     ["R13", "Accepts EDF with one EEG + one EOG channel from any PSG system.", "100% of valid files from ≥ 2 sources",
      "Must", "Test T12"],
-], [0.5, 3.4, 3.1, 1.0, 1.4], caption="Final requirement specification (IDs as in Assignment 2)", key="req", size=9)
+], [0.5, 3.4, 3.1, 1.0, 1.4], caption="Final requirement specification (IDs as in Assignment 2)", key="req", size=9.5)
 p("Priority: Must = the product fails without it; Should = important but negotiable. The within-person SD is the "
   "night-to-night variation of the same healthy person (Equation 4).", size=9.5, color=GREY, italic=True)
 h2("2.2  Requirement change log since Assignment 2")
@@ -221,7 +217,7 @@ table(["ID", "Change", "Reason and evidence"], [
     ["R9", "Icons added to labels", "The first inspection found text-only labels; check mark, warning sign and dash "
            "added on 12 December (Section 6.3)."],
     ["R13", "Wrist CSV and EEG-only input dropped", "Stretch goals; not built in the four build weeks."],
-], [1.2, 3.0, 6.0], caption="Requirement change log", key="chg", size=9)
+], [1.2, 3.0, 6.0], caption="Requirement change log", key="chg", size=9.5)
 h2("2.3  Constraints and applicable standards")
 table(["Constraint or standard", "How it affected the design"], [
     ["Time: four build weeks (Weeks 10–13)", "Core first (library, report, validation); wrist input, REST API dropped."],
@@ -238,7 +234,7 @@ table(["Constraint or standard", "How it affected the design"], [
                                                          "(C6)."],
     ["KVKK, Law No. 6698 {cite:kvkk}", "Sleep recordings are health data: local processing only, nothing kept (R11); "
                                         "usability test collects no personal data."],
-], [4.2, 6.0], caption="Constraints and applicable standards", key="std", size=9)
+], [4.2, 6.0], caption="Constraints and applicable standards", key="std", size=9.5)
 
 # =========================================================================================== 3 Background
 h1("3", "Background and Related Work")
@@ -289,7 +285,7 @@ table(["Existing product / study", "What it does well", "Limitation that our pro
      "About 72% accuracy and 59.6% of wake found; no uncertainty per night."],
     ["Dreem multi-scorer evaluation {cite:guillot}", "Five-scorer consensus as reference; human benchmark",
      "A benchmark for stagers, not a report for a researcher."],
-], [3.0, 3.0, 4.2], caption="Existing solutions and the gap each leaves", key="rel", size=9)
+], [3.0, 3.0, 4.2], caption="Existing solutions and the gap each leaves", key="rel", size=9.5)
 h2("3.3  Gap addressed by this project")
 box("Existing tools either stage a night or measure a stager's accuracy for a group. None puts next to each nightly number "
     "a range and a label whose meaning is stated in numbers, warns when a night is hard to score, refuses to interpret an "
@@ -307,7 +303,7 @@ table(["Concept", "Short description", "Main reason it was / was not selected"],
     ["3", "Sleep diary with uncertainty", "Not selected: no dataset pairs diary entries with PSG; no stages"],
     ["4", "Trust layer on YASA", "Not selected as such, but built in: YASA became half of the v2/v3 stager after the "
                                  "Week 10 trial"],
-], [0.9, 4.3, 5.0], caption="Concepts considered", key="conc", size=9.5)
+], [0.9, 4.3, 5.0], caption="Concepts considered", key="conc", size=10)
 h2("4.2  Decision matrix result")
 table(["Criterion (ref. R#)", "Weight %", "C1 own stager", "C2 wrist", "C3 diary", "C4 YASA"], [
     ["Input the primary user already has (R13)", "20", "5", "2", "4", "5"],
@@ -317,7 +313,7 @@ table(["Criterion (ref. R#)", "Weight %", "C1 own stager", "C2 wrist", "C3 diary
     ["Safety and privacy (R8, R11)", "20", "4", "4", "4", "4"],
     ["**Weighted total**", "100", "**4.80**", "3.40", "3.40", "4.20"],
 ], [4.0, 1.0, 1.4, 1.2, 1.2, 1.2], caption="Final decision matrix (scores 1–5, unchanged from Assignment 2)", key="dm",
-    size=9.5)
+    size=10)
 p("A sensitivity check in Assignment 2 (uncertainty weighted 40%, input weighted 40%, safety removed) kept Concept 1 "
   "first and Concept 4 second.", size=10, color=GREY, italic=True)
 h2("4.3  Changes to the selected concept since Week 8")
@@ -348,7 +344,7 @@ table(["Sub-system / block", "Function", "Inputs → Outputs", "Owner"], [
     ["F8 Page", "Displays the JSON report", "JSON → report card, hypnogram, comparison", "SE (Ömer)"],
     ["F9 Workbench", "Recomputes every result on public data", "datasets → results, half-widths, thresholds",
      "SE (Erin); IE analysis"],
-], [2.0, 3.4, 3.3, 1.5], caption="Sub-systems and owners", key="blocks", size=9)
+], [2.0, 3.4, 3.3, 1.5], caption="Sub-systems and owners", key="blocks", size=9.5)
 h2("5.2  Hardware design  (not applicable)")
 p("Not applicable: the product is software-only and reads EDF files recorded by existing PSG systems.", color=GREY,
   italic=True)
@@ -362,6 +358,14 @@ p("Python 3.12 on a desktop or laptop (Windows, macOS, Linux). Core libraries: N
   "pilot; LightGBM because it trains in seconds on a laptop and its feature-based model needs no GPU. The library is a "
   "package (sleeprc) with a command-line entry point; versions are pinned to those that produced the validated results "
   "so a library upgrade cannot silently change a reported number. Ranges are written as a value with its range, the format that best communicates uncertainty without destroying trust {cite:vanderbles}.", align="justify")
+h3("Software components")
+p("{fig:comp} shows the package as a UML component diagram. The report builder depends on two interfaces only: a "
+  "Recording (from the EDF reader) and a Stager with one method, predict_proba, which returns five stage probabilities "
+  "per 30-s epoch. Any stager that provides this method can be plugged in; this is how the LightGBM-only, YASA-only and "
+  "combined stagers were compared on the same code path. The command line writes a versioned JSON file and the page "
+  "only reads it, so the page never runs the model and a report can be re-opened without the recording.", align="justify")
+R.figure(FIG / "fig_components.png", "UML component diagram of the sleeprc package and the page. Ball and socket: "
+         "provided and required interfaces; dashed arrows: dependencies; dashed boxes: files (artifacts).", key="comp")
 h3("Stager and analysis window")
 p("The stager averages two probability estimates per epoch: a LightGBM model on 110 spectral features of one EEG and one "
   "EOG channel, with the same features also z-scored within the night (removing device and person amplitude "
@@ -374,7 +378,7 @@ table(["Metric", "Definition (window = lights-off to window end)", "Unit"], [
     ["TST", "Expected sleep time, Equation 1", "min"], ["SE", "TST divided by window length, Equation 2", "%"],
     ["SOL", "Lights-off to first sleep epoch", "min"], ["WASO", "Wake between first and last sleep epoch", "min"],
     ["REM %, N3 %", "Share of TST in the stage, Equation 3", "%"],
-], [1.6, 6.8, 1.0], caption="Nightly metrics (AASM definitions, BME sheet)", key="metrics", size=9.5)
+], [1.6, 6.8, 1.0], caption="Nightly metrics (AASM definitions, BME sheet)", key="metrics", size=10)
 table(["Metric", "90% half-width h", "Within-person SD", "Mean", "Label"], [
     ["TST", "±40.6 min", "53.4 min", "415.9 min", "Reliable"], ["SE", "±8.3 points", "9.9 points", "77.4 points",
                                                                 "Reliable"],
@@ -383,7 +387,7 @@ table(["Metric", "90% half-width h", "Within-person SD", "Mean", "Label"], [
     ["SOL", "±24.0 min", "22.4 min", "17.7 min", "Not eligible"], ["WASO", "±37.4 min", "93.9 min", "93.2 min",
                                                                    "Not eligible"],
 ], [1.4, 2.0, 2.0, 1.8, 2.8], caption="Frozen rules v3 (tag rules-v3-2026-12-09); hard-night threshold 0.6051, "
-                                     "two-night thresholds TST 102.8 min and SE 14.2 points", key="rules", size=9.5)
+                                     "two-night thresholds TST 102.8 min and SE 14.2 points", key="rules", size=10)
 p("Each label states both numbers on screen, for example: 'reliable: error range ±40.6 min is smaller than typical "
   "night-to-night change ±53.4 min'. Individual two-night changes are not validated for any metric (Section 7.2, T4), so "
   "the comparison shows 'Individual change interpretation has not been validated for this metric', the group reference "
@@ -416,7 +420,7 @@ table(["Interface", "Format", "Content and error handling"], [
     ["Site calibration", "CSV (night, metric, estimate, expert) → JSON (k, offset)", "Report records the offsets; "
                                                                                      "warning below 15 nights"],
     ["Page", "Reading layer (app/reading.py)", "Unknown schema → visible warning; non-UTF-8 file read and noted"],
-], [2.0, 3.6, 4.6], caption="Interfaces and data formats", key="json", size=9)
+], [2.0, 3.6, 4.6], caption="Interfaces and data formats", key="json", size=9.5)
 
 # =========================================================================================== 6 Implementation
 h1("6", "Implementation and Integration")
@@ -430,7 +434,7 @@ table(["Week / dates", "What was built", "Tools"], [
     ["10–12 Dec", "Packaging and tests (Ömer); Streamlit page; label wording, C6 session, C8 checklist (Meva); "
                   "proportional-bias analysis (Esma); hypotheses (Atakan); R9–R11 tests and fixes; calibration command",
      "Streamlit, pytest, PyMuPDF"],
-], [2.0, 5.8, 2.4], caption="Build sequence and tools", key="tools", size=9)
+], [2.0, 5.8, 2.4], caption="Build sequence and tools", key="tools", size=9.5)
 p("Each block was tested on its own before integration: the library against the pilot's numbers (difference 0.000 on "
   "held-out nights), the page against every example report, and the full pipeline end to end on 206 external nights. "
   "Version control used Git with tags for every freeze, plan approval, blind run and scoring.", align="justify")
@@ -458,7 +462,7 @@ table(["Problem", "Root cause (how found)", "Solution implemented", "Effect on r
      "statements in body text (6.4:1)", "R9 met for labels and warnings"],
     ["Download of DOD stalled at 0 bytes", "Zenodo rate limit on 8 parallel requests", "2 parallel requests, resumable "
      "download", "Schedule only"],
-], [2.4, 2.8, 2.9, 1.6], caption="Problems encountered and solutions", key="prob", size=8.5)
+], [2.4, 2.8, 2.9, 1.6], caption="Problems encountered and solutions", key="prob", size=9)
 
 # =========================================================================================== 7 Testing
 h1("7", "Testing and Verification")
@@ -475,7 +479,7 @@ table(["Item", "Details"], [
     ["Software tests", "pytest (24 tests); prepared malformed files (R10); network-blocked run (R11); screenshot "
                        "contrast measurement (R9)"],
     ["Data recording", "Every result written by a script to results/ and committed (Appendix D)"],
-], [2.2, 8.0], caption="Test set-up", key="setup", size=9)
+], [2.2, 8.0], caption="Test set-up", key="setup", size=9.5)
 h2("7.2  Test plan and results")
 table(["Test", "Req.", "Procedure (short)", "Target", "Measured result", "Trials", "P / F"], [
     ["T1", "R1", "Bland–Altman, frozen v3, independent tests", "|bias| ≤ 10 min / 2 pts; SD < 53.4 / 9.9",
@@ -506,7 +510,7 @@ table(["Test", "Req.", "Procedure (short)", "Target", "Measured result", "Trials
                                                                                  "processed; channel layouts differ",
      "373", "Pass"],
 ], [0.6, 0.6, 2.2, 1.6, 3.4, 0.9, 0.7], caption="Test plan and results (source: results/ files, Appendix D)",
-    key="tests", size=8.2)
+    key="tests", size=9)
 p("T1–T3 report the frozen v3 product on data never used to build it. On the development data (out-of-fold Sleep-EDF; "
   "UCDDB and DOD-H already seen) TST and SE passed C1 everywhere (bias −4.1 to +0.7 min), so the failures are a "
   "transfer effect, not a design that never worked.", size=10, color=GREY, italic=True)
@@ -529,7 +533,7 @@ table(["Metric", "DOD-O bias / SD", "DOD-O coverage", "HMC bias / SD", "HMC cove
     ["REM (points)", "+2.6 / 4.2", "89%", "+2.8 / 4.0", "90%", "3.9"],
     ["N3 (points)", "−2.1 / 4.7", "95%", "−10.1 / 7.1", "64%", "12.0"],
 ], [1.7, 1.8, 1.4, 1.8, 1.4, 1.9], caption="Independent tests per metric (coverage target 80–95%); expert spread = SD "
-                                           "of one expert against the other four", key="indep", size=9)
+                                           "of one expert against the other four", key="indep", size=9.5)
 p("**Where the error comes from.** Epoch-level analysis explains both offsets. In DOD-O, 93% of the falsely detected "
   "sleep lies in wake after sleep onset, and in 30% of those epochs all five experts agreed on wake: brief arousals and "
   "quiet wake of apnoea patients look like light sleep with EEG and EOG only. In HMC the opposite happens: 38% of the "
@@ -545,8 +549,8 @@ p("**Local calibration.** Because the failure is an offset, the frozen site-cali
   "locally scored nights, range widened by Equation 7) was tested as a planned secondary analysis. {fig:calk} shows that "
   "5 nights are not enough, while with 15 nights HMC passes C1, C3 and C4 for TST in 67%, 96% and 98% of 1000 random "
   "draws. SE remains weaker (C4 in 63% of draws).", align="justify")
-R.figure(FIG / "fig_calibration_k.png", "Site calibration: share of random draws in which TST passes C1 and C4, against "
-         "the number of locally scored nights (DOD-O exploratory curve; HMC planned before scoring).", 14.0, key="calk")
+R.figure(FIG / "fig_calibration_k.png", "Site calibration and the number of locally scored nights: share of random draws in which TST passes C1 "
+         "and C4 (DOD-O exploratory curve; HMC planned before scoring).", 14.0, key="calk")
 p("**Sources of error and uncertainty.** The reference is itself uncertain: one technician per night in Sleep-EDF and "
   "HMC, and experts disagree on about 17–20% of epochs {cite:rosenberg}. Sleep-EDF has two nights per person, so its "
   "coverage intervals are slightly too narrow. The first DOD-O run was invalid because of an alignment bug in the "
@@ -566,7 +570,7 @@ table(["Item", "Details"], [
     ["Observations", "Both failures were on Q3 ('22-person pilot group reference' was hard to understand); half of the "
                      "participants used the full 180 s. The sentence 'This is a group average, not this participant's "
                      "change' was added afterwards."],
-], [2.2, 8.0], caption="Usability evaluation (C6)", key="usab", size=9)
+], [2.2, 8.0], caption="Usability evaluation (C6)", key="usab", size=9.5)
 h2("7.5  Traceability: from need to proof")
 table(["Success criterion (A1)", "Requirement(s) (A2)", "Test(s)", "Met?", "Evidence"], [
     ["C1 TST and SE agreement", "R1", "T1", "Partly", "Development pass; both independent tests fail on bias "
@@ -578,7 +582,7 @@ table(["Success criterion (A1)", "Requirement(s) (A2)", "Test(s)", "Met?", "Evid
     ["C6 Report understood", "R6, R9", "T5, T8", "Yes", "8/10 ({tab:usab}); labels 5.4–8.5:1 with icons"],
     ["C7 Speed", "R7, R10, R13", "T6, T9, T12", "Yes", "≈ 14 s; 10/10 bad files rejected ({tab:tests})"],
     ["C8 No medical claim", "R8, R11, R12", "T7, T10, T11", "Yes", "0 claims; checklist signed off (13 Dec); 0 files sent"],
-], [2.6, 1.6, 1.3, 1.1, 3.6], caption="Traceability from success criteria to evidence", key="trace", size=9)
+], [2.6, 1.6, 1.3, 1.1, 3.6], caption="Traceability from success criteria to evidence", key="trace", size=9.5)
 
 # =========================================================================================== 8 Safety
 h1("8", "Safety, Ethics and Sustainability")
@@ -592,7 +596,7 @@ table(["Hazard", "Cause", "Severity", "Control implemented in the final product"
     ["A malformed file gives plausible numbers", "Wrong channel, units, rate, corrupt file", "M", "Quality gate and "
      "input checks; 'No report: <reason>'", "T9"],
     ["Health data leak", "Upload or storage", "M", "Local processing only; nothing kept; usage statistics off", "T10"],
-], [2.6, 1.8, 0.8, 3.6, 1.2], caption="Hazard analysis, updated with what was built and tested", key="haz", size=9)
+], [2.6, 1.8, 0.8, 3.6, 1.2], caption="Hazard analysis, updated with what was built and tested", key="haz", size=9.5)
 table(["Area", "Final product"], [
     ["Electrical / user safety", "Not applicable: software only, runs on the user's own computer; no electrical part."],
     ["Data privacy and security", "No personal data collected by the team; demonstrations use public, de-identified "
@@ -604,7 +608,7 @@ table(["Area", "Final product"], [
                                "site offset); the invalid DOD-O run and all failures reported."],
     ["Sustainability", "No hardware or e-waste; runs on existing laptops in about 14 s per night; no cloud servers; "
                        "open-source code reusable by other labs."],
-], [2.6, 7.6], caption="Safety, privacy, ethics and sustainability", key="safety", size=9)
+], [2.6, 7.6], caption="Safety, privacy, ethics and sustainability", key="safety", size=9.5)
 
 # =========================================================================================== 9 Cost
 h1("9", "Cost Analysis")
@@ -618,7 +622,7 @@ table(["#", "Item", "Qty", "Unit price", "Total", "Supplier / date"], [
     ["5", "Development effort (not charged)", "≈ 200 h", "—", "—", "Student project"],
     ["", "**Final total**", "", "", "**0 TL**", ""],
     ["", "Assignment 2 estimate", "", "", "0 TL", "No difference"],
-], [0.4, 4.6, 0.9, 1.1, 1.1, 2.1], caption="Final bill of materials", key="cost", size=9)
+], [0.4, 4.6, 0.9, 1.1, 1.1, 2.1], caption="Final bill of materials", key="cost", size=9.5)
 p("Production cost: as open-source software the unit cost is zero; a laboratory needs a computer it already has and, "
   "for absolute values, about 15 locally scored nights for calibration, which is the real cost of adoption.",
   align="justify")
@@ -637,7 +641,7 @@ table(["Week(s)", "Planned milestone", "What actually happened", "Delay and reas
     ["12", "UCDDB run, usability, error modes", "UCDDB moved to development; DOD-O and HMC run instead; C6 done; error "
                                                 "modes by SE and MBG", "Plan changed (better test)"],
     ["13", "Report, demonstration", "Final report from the five discipline sections", "—"],
-], [1.0, 2.6, 4.6, 2.0], caption="Planned versus actual timeline", key="time", size=9)
+], [1.0, 2.6, 4.6, 2.0], caption="Planned versus actual timeline", key="time", size=9.5)
 h2("10.2  Individual contributions")
 table(["Team member", "Disc.", "Specific contribution (design, build, test, report sections)", "Share %", "Signature"], [
     ["Erin Su ÖZ", "SE", "Pilot and trust-layer library (F1–F7); validation workbench (F9); leakage audit; nested "
@@ -652,7 +656,7 @@ table(["Team member", "Disc.", "Specific contribution (design, build, test, repo
     ["Atakan Eren ERDİNÇ", "MBG", "Temazepam hypotheses H1–H7; C5 metric selection; biological interpretation of the "
                                   "drug study; MBG section", "", ""],
 ], [2.0, 0.7, 5.3, 0.9, 1.3], caption="Individual contributions (shares and signatures to be filled in by the team)",
-    key="contrib", size=9)
+    key="contrib", size=9.5)
 h2("10.3  Risk register outcome")
 table(["Risk (from Assignment 2)", "Occurred?", "Action taken", "Lesson learned"], [
     ["Thresholds set after seeing the pilot are optimistic", "Yes", "Leakage audit, nested CV, two independent tests",
@@ -664,7 +668,7 @@ table(["Risk (from Assignment 2)", "Occurred?", "Action taken", "Lesson learned"
                                                                                                   "validate in 22 pairs"],
     ["Users misread labels", "Partly", "Wording tested; C6 8/10; sentence added for Q3", "Group references are hardest"],
     ["Only four build weeks", "Yes", "Stretch goals dropped", "Freeze early, test once"],
-], [3.0, 1.1, 3.1, 3.0], caption="Risk register outcome", key="risk", size=9)
+], [3.0, 1.1, 3.1, 3.0], caption="Risk register outcome", key="risk", size=9.5)
 h2("10.4  Use of software and AI tools")
 table(["Tool", "Used for", "How the output was checked"], [
     ["Python, LightGBM, YASA, scikit-learn, Streamlit, Git", "Product, analysis, interface, version control",
@@ -675,7 +679,7 @@ table(["Tool", "Used for", "How the output was checked"], [
      "by the tests (e.g. DOD alignment) were reported, not hidden"],
     ["Microsoft Word, Chrome PDF printing, matplotlib", "Report layout and figures", "Visual check of every figure "
                                                                                     "against its data file"],
-], [2.8, 3.8, 3.6], caption="Software and AI tools", key="ai", size=9)
+], [2.8, 3.8, 3.6], caption="Software and AI tools", key="ai", size=9.5)
 
 # =========================================================================================== 11 Conclusions
 h1("11", "Conclusions and Future Work")
@@ -687,7 +691,7 @@ table(["#", "Objective (Section 1.3)", "Achieved?", "Evidence"], [
     ["O3", "≤ 60 s; bad files rejected", "Yes", "≈ 14 s; 10/10 rejected ({tab:tests})"],
     ["O4", "Understood, no medical claim", "Yes", "C6 8/10; C8 0 claims, checklist signed off"],
     ["O5", "Individual change only where validated", "Yes", "Display off with labelled group reference"],
-], [0.6, 3.6, 1.2, 4.8], caption="Achievement of objectives", key="achieve", size=9.5)
+], [0.6, 3.6, 1.2, 4.8], caption="Achievement of objectives", key="achieve", size=10)
 h2("11.2  Conclusions")
 box("The product works as a trust layer: it turns an EDF night into a report in about 14 seconds, rejects unsuitable "
     "files, and 8 of 10 first-time users read its labels correctly. On data never used to build it, its night-to-night "
@@ -730,7 +734,7 @@ table(["Appendix", "Content", "Notes"], [
     ["C", "Schematics and PCB", "Not applicable (software-only)"], ["D", "Raw test data", "Result files below"],
     ["E", "Datasheet extracts", "Not applicable (no components)"],
     ["F", "Discipline sections", "Full IE, SE, SE-interface, BME and MBG sections in the repository root (FINAL files)"],
-], [1.2, 3.2, 5.8], caption="Appendices", key="app", size=9.5)
+], [1.2, 3.2, 5.8], caption="Appendices", key="app", size=10)
 report_content.appendix_a(R)
 report_content.appendix_bd(R)
 

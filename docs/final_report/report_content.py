@@ -104,7 +104,7 @@ def appendix_a(R):
         ["No lights-off time given", "The window starts at the recording start; SOL, SE and WASO include wake before "
                                      "bedtime."],
         ["Site calibration uses fewer than 15 nights", "The offset may be off by about 10 min; add more local nights."],
-    ], [4.6, 5.6], caption="Messages of the product", key="msgs", size=9)
+    ], [4.6, 5.6], caption="Messages of the product", key="msgs", size=9.5)
     R.p("**Safety warnings.** Do not use the report to decide on treatment or medication. Recordings are health data: "
         "process them only on your own computer and remove the file path from the JSON before sharing it.",
         align="justify")
@@ -124,7 +124,7 @@ def appendix_bd(R):
         ["scripts/", "freeze_v3.py (generates rules_v3.py), requirements_tests.py (R9–R11), c7_timing.py"],
         ["tests/", "pytest suite: quality gate, metrics, interface reading, regressions"],
         ["docs/", "Rules and protocol, test plans, reports, wording, usability, definitions; this report's sources"],
-    ], [2.2, 8.0], caption="Repository structure", key="tree", size=9)
+    ], [2.2, 8.0], caption="Repository structure", key="tree", size=9.5)
     R.h2("Appendix D – Raw test data")
     R.table(["Test", "Result file(s) in the repository"], [
         ["Leakage baseline, window and stager selection", "results/v3_baseline.txt, v3_window.txt, v3_stager.txt"],
@@ -137,4 +137,4 @@ def appendix_bd(R):
         ["Speed (T6)", "results/c7_timing.txt; results/hmc/blind_summary.csv"],
         ["R9–R11 (T8–T10)", "results/requirements_tests.txt"],
         ["Error modes, nights needed", "results/v3_error_modes.txt, v3_calibration_k.txt"],
-    ], [3.6, 6.6], caption="Raw test data", key="data", size=9)
+    ], [3.6, 6.6], caption="Raw test data", key="data", size=9.5)
