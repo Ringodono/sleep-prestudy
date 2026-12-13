@@ -70,11 +70,15 @@ REFS = {
     "choo": "B. P. Choo _et al._, \"Benchmarking performance of an automatic polysomnography scoring system in a population "
             "with suspected sleep disorders,\" _Front. Neurol._, vol. 14, art. 1123935, 2023, "
             "doi: 10.3389/fneur.2023.1123935.",
-    "minwage": "Alomaliye, \"2026 yılı asgari ücreti\" (gross 33,030 TL, employer cost 40,874.63 TL per month), Dec. 2025. "
-               "[Online]. Available: https://www.alomaliye.com/2025/12/23/2026-yili-asgari-ucreti-2026-yili-asgari-ucret-"
-               "bilgilendirme/ (accessed Dec. 13, 2026).",
-    "salary": "eleman.net, \"Yazılım mühendisi maaşları,\" 2026. [Online]. Available: "
-              "https://www.eleman.net/meslek/yazilim-muhendisi/maas (accessed Dec. 13, 2026).",
+    "minwage": "Asgari Ücret Tespit Komisyonu, \"Asgari Ücret Tespit Komisyonu Kararı (Karar No. 2025/1),\" "
+               "_T.C. Resmî Gazete_, no. 33119, Dec. 26, 2025 (2026 minimum wage, gross 33,030 TL per month).",
+    "sgk": "\"5510 sayılı Sosyal Sigortalar ve Genel Sağlık Sigortası Kanunu,\" Art. 81 (premium rates), and \"4447 "
+           "sayılı İşsizlik Sigortası Kanunu,\" Art. 49, _T.C. Resmî Gazete_, as amended, in force 2026.",
+    "tuik": "Türkiye İstatistik Kurumu (TÜİK), \"Kazanç Yapısı İstatistikleri, 2023,\" Haber Bülteni, 2024. "
+            "[Online]. Available: https://data.tuik.gov.tr (accessed Dec. 13, 2026).",
+    "minwage23": "T.C. Çalışma ve Sosyal Güvenlik Bakanlığı, \"2023 yılı ikinci altı ay için yeni asgari ücret\" "
+                 "(Asgari Ücret Tespit Komisyonu Kararı No. 2023/1, gross 13,414.50 TL), Jun. 20, 2023. [Online]. "
+                 "Available: https://www.csgb.gov.tr/haberler/20-06-2023/ (accessed Dec. 13, 2026).",
 }
 
 
@@ -84,24 +88,83 @@ def appendix_a(R):
         "not a medical device and must not be used for diagnosis or treatment. Its ranges and labels were validated on "
         "public data of adults (healthy, drug study, sleep-disordered breathing); in a new laboratory the absolute "
         "values can be shifted by about 20 minutes of total sleep time.", align="justify")
-    R.h3("A.1  Set-up")
-    R.bullets(["Install Python 3.12, then in the project folder: pip install -e .[app]  (installs the sleeprc command "
-               "and the page).",
-               "The input is an EDF file with one EEG channel and one horizontal EOG channel (default names 'EEG Fpz-Cz' "
-               "and 'EOG horizontal'; other names with --eeg and --eog; a derivation such as 'E1-E2' is accepted).",
-               "Know the lights-off time of the night (from the laboratory log)."])
-    R.h3("A.2  Operation")
-    R.bullets(["One night: sleeprc report night.edf --lights-off 23:20 -o night.json",
-               "Two nights of one person: sleeprc compare A.edf B.edf --lights-off-a 23:20 --lights-off-b 23:53 -o pair.json",
-               "Open the page: streamlit run app/app.py, then upload the JSON file (or choose an example).",
-               "Optional, new laboratory: prepare a CSV of about 15 locally scored nights (columns night, metric, "
-               "estimate, expert), run sleeprc calibrate local.csv -o site.json, and add --site site.json to report or "
-               "compare.",
-               "Reading the report: TST and SE carry reliability labels derived from the development data, which may not "
-               "hold in every population (Section 7.2); validate and calibrate locally before interpreting absolute "
-               "values. Read REM % and N3 % with caution; SOL and WASO are not eligible. A hard-night warning means the stages of that night are uncertain. In a comparison, "
-               "the number shown is a group average, not the person's own change."])
-    R.h3("A.3  Messages and troubleshooting")
+    R.p("**Who should use it.** Sleep researchers and laboratory staff who already record polysomnography and want a "
+        "quick, labelled summary of a night. The user needs to know the lights-off time and the channel names of the "
+        "recording; no knowledge of Python beyond running a command is needed.", align="justify")
+    R.h3("A.1  Requirements and set-up")
+    R.table(["Item", "Requirement"], [
+        ["Computer", "Windows, macOS or Linux laptop; 8 GB RAM is enough (15.4 s per night, T6); about 1 GB free disk"],
+        ["Software", "Python 3.12; the exact library versions are pinned in pyproject.toml"],
+        ["Network", "Only for installation; the analysis runs offline and sends nothing (T10)"],
+        ["Input file", "EDF or EDF+ with one EEG channel (Fpz-Cz or a similar frontal derivation) and one horizontal "
+                       "EOG channel, sampled at 80 Hz or more"],
+        ["Session information", "Lights-off time from the laboratory log (lights-on time optional)"],
+    ], [2.6, 7.6], caption="Requirements for running the product", key="mreq", size=9.5)
+    R.bullets(["Download the repository and open a terminal in the project folder.",
+               "Optional but recommended: create a virtual environment (python -m venv .venv, then activate it).",
+               "Install: pip install -e .[app]  (installs the sleeprc command and the page).",
+               "Check the installation: sleeprc --help lists the commands report, compare and calibrate."])
+    R.h3("A.2  Scoring one night")
+    R.bullets(["Run: sleeprc report night.edf --lights-off 23:20 -o night.json  (add --lights-on 07:05 if known).",
+               "If the channels have other names, give them before the command word: sleeprc --eeg \"EEG C4-A1\" --eog "
+               "\"E1-E2\" report night.edf --lights-off 23:20 -o night.json.",
+               "If the file has no physical calibration (amplitudes in raw units), add --rescale before the command word.",
+               "The command prints the report and writes night.json; a typical night takes 15–30 s, most of it "
+               "loading the models.",
+               "Open the page: streamlit run app/app.py; the browser opens. Upload night.json in the sidebar, or "
+               "choose an example to try the page without a recording."])
+    R.h3("A.3  Reading the report card")
+    R.table(["Element on the page", "What it means"], [
+        ["Intended-use line (top)", "Reminder that the product is a research prototype, not a medical device"],
+        ["File line", "File, rules version (for example rules-v3-2026-12-09) and schema version: quote these when "
+                      "reporting results"],
+        ["Window line", "Recording start and analysed window in minutes (lights-off to 30 min after the last sleep)"],
+        ["Hard-night warning (information box)", "The stage probabilities of this night are unusually uncertain; stage "
+                                          "percentages in particular may be off"],
+        ["Value and 90% range (each metric)", "The estimate and the range that held the expert value in 90% of "
+                                            "development nights"],
+        ["✔ Reliable (green)", "The range is narrower than a healthy person's night-to-night change; the value can "
+                              "be reported with its range"],
+        ["⚠ Interpret with caution (orange)", "The range is wider than that change; use only for group comparisons"],
+        ["– Not eligible for a label (grey)", "The error is too large compared with the metric itself; do "
+                                             "not report the value"],
+        ["Hypnogram", "Estimated stage of each 30-s epoch; for orientation, not for epoch-level analysis"],
+    ], [3.4, 6.8], caption="Elements of the report card", key="mcard", size=9.5)
+    R.p("Reading the report: TST and SE carry reliability labels derived from the development data, which may not "
+        "hold in every population (Section 7.2); validate and calibrate locally before interpreting absolute values. "
+        "Read REM % and N3 % with caution; SOL and WASO are not eligible.", align="justify")
+    R.h3("A.4  Comparing two nights of one person")
+    R.bullets(["Run: sleeprc compare A.edf B.edf --lights-off-a 23:20 --lights-off-b 23:53 -o pair.json (the change "
+               "is B minus A).",
+               "The page shows both report cards and, for each metric, the change with a group reference: the mean "
+               "change and its 95% interval in the 22-person drug-study pilot.",
+               "The group reference is not this person's change. Individual two-night changes have not been "
+               "validated (Section 7.3), so do not conclude that one person's sleep changed from one pair of nights."])
+    R.h3("A.5  Calibrating at a new laboratory (experimental)")
+    R.bullets(["Choose about 15 nights that your experts have already scored (archive) or score 15 new nights.",
+               "Run the tool on each night without --site and note its values.",
+               "Make a CSV file with the columns night, metric, estimate, expert, one row per night and metric "
+               "(for example: N01,TST,402.5,388.0).",
+               "Run: sleeprc calibrate local.csv -o site.json. The file stores the mean offset of each metric and "
+               "the number of nights.",
+               "Add --site site.json before the command word in every later report or compare; the report then states "
+               "that a site calibration was applied and widens the range by √(1 + 1/k).",
+               "Fewer than 15 nights gives a warning; with 5 nights the offset was clearly less accurate (Section 7.3). "
+               "This procedure is a recommendation tested on one hospital, not a validated method."])
+    R.h3("A.6  Output file")
+    R.table(["Field (JSON)", "Content"], [
+        ["rules_version, schema_version, library_version", "Versions that produced the report; needed to reproduce it"],
+        ["input", "File name, recording start and channels used (delete the file path before sharing)"],
+        ["window, quality", "Analysed window in epochs and minutes; quality result and reasons if withheld"],
+        ["night_difficulty", "Mean stage uncertainty, threshold 0.6051 and the hard-night flag"],
+        ["metrics", "For each of TST, SE, SOL, WASO, REM, N3: value, unit, range90, half_width, within_person_sd, "
+                    "label and label_text"],
+        ["hypnogram", "One stage per 30-s epoch"],
+        ["change (compare only)", "For each metric: validated (false), group reference and text"],
+    ], [3.8, 6.4], caption="Main fields of the JSON report", key="mjson", size=9.5)
+    R.p("The JSON file can be read by any statistics program. The ranges and labels depend on the rules version: "
+        "reports made with different rules versions should not be pooled.", align="justify")
+    R.h3("A.7  Messages and troubleshooting")
     R.table(["Message", "Meaning and what to do"], [
         ["No report: … channel '…' not found; available: […]", "Give the right channel names with --eeg / --eog."],
         ["No report: … sampling rate … Hz is below the 80 Hz this stager needs", "The recording is sampled too slowly; "
@@ -116,6 +179,12 @@ def appendix_a(R):
                                      "bedtime."],
         ["Site calibration uses fewer than 15 nights", "The offset may be off by about 10 min; add more local nights."],
     ], [4.6, 5.6], caption="Messages of the product", key="msgs", size=9.5)
+    R.h3("A.8  Maintenance and updates")
+    R.bullets(["Keep the installed versions: an upgrade of numpy, scipy, LightGBM or YASA can change the numbers.",
+               "A new rules version (for example after a new calibration) is a new tag in the repository; record the "
+               "rules version with every result.",
+               "Report a wrong or unclear message as an issue in the repository, with the message text and the rules "
+               "version (not the recording)."])
     R.p("**Safety warnings.** Do not use the report to decide on treatment or medication. Recordings are health data: "
         "process them only on your own computer and remove the file path from the JSON before sharing it.",
         align="justify")

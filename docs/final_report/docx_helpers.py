@@ -10,6 +10,15 @@ from docx.shared import Cm, Pt, RGBColor
 
 NAVY, TEAL, ORANGE, GREY, DARK = "1F3A5F", "2A7F83", "E67E22", "6B7280", "1D1D1F"
 BORDER, ZEBRA = "C8D4DF", "F4F7FA"
+
+
+def _is_status(line, k):
+    """A status cell starts with the status word followed by nothing or punctuation ("Pass (12/12)", "No"), so
+    ordinary text such as "No report: ..." or "Metric ..." is not coloured."""
+    return line.startswith(k) and (len(line) == len(k) or line[len(k):len(k) + 2] in (" (", ", ", "; ", " –", " -")
+                                   or line[len(k)] in ",;:.)")
+
+
 STATUS = {"Pass": "1B6E3A", "Yes": "1B6E3A", "Met": "1B6E3A", "Partly": "B26A00", "Fail": "A33333", "No": "A33333",
           "Not tested": "6B7280", "Not claimed": "6B7280", "Removed": "6B7280"}
 W_FULL = 10200  # dxa, template table width
@@ -140,7 +149,7 @@ class Report:
             colour = DARK
             if not header and len(line) < 40:  # short status cells ("Pass", "Partly (sign-off pending)") are coloured
                 for k in sorted(STATUS, key=len, reverse=True):
-                    if line.startswith(k):
+                    if _is_status(line, k):
                         colour = STATUS[k]
                         break
             self._runs(para, line, size, "FFFFFF" if header else colour, bold=header or colour != DARK)

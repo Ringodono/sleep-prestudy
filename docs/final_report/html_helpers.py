@@ -5,6 +5,15 @@ import shutil
 from pathlib import Path
 
 NAVY, TEAL, ORANGE, GREY = "1F3A5F", "2A7F83", "E67E22", "6B7280"
+
+
+def _is_status(line, k):
+    """A status cell starts with the status word followed by nothing or punctuation ("Pass (12/12)", "No"), so
+    ordinary text such as "No report: ..." or "Metric ..." is not coloured."""
+    return line.startswith(k) and (len(line) == len(k) or line[len(k):len(k) + 2] in (" (", ", ", "; ", " –", " -")
+                                   or line[len(k)] in ",;:.)")
+
+
 STATUS = {"Pass": "ok", "Yes": "ok", "Met": "ok", "Partly": "part", "Fail": "no", "No": "no", "Not tested": "muted",
           "Not claimed": "muted", "Removed": "muted"}
 
@@ -139,7 +148,7 @@ class Report:
         cls = ""
         if len(lines) == 1 and len(lines[0]) < 40:
             for k in sorted(STATUS, key=len, reverse=True):
-                if lines[0].startswith(k):
+                if _is_status(lines[0], k):
                     cls = STATUS[k]
                     break
         inner = "<br>".join(self._inline(x) for x in lines)

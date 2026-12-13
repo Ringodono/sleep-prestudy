@@ -23,7 +23,7 @@ IMG = ROOT / "docs/reports/img"
 FIGS = ["arch", "comp", "ui", "withheld", "bias", "ba", "conf", "calk"]
 TABS = ["obj", "req", "chg", "std", "rel", "conc", "dm", "blocks", "decide", "model", "metrics", "rules", "json", "example", "tools", "prob",
         "setup", "tests", "indep", "usab", "trace", "haz", "safety", "cost", "labour", "opcost", "adopt", "time", "contrib", "risk", "ai", "achieve",
-        "app", "msgs", "tree", "data"]
+        "app", "mreq", "mcard", "mjson", "msgs", "tree", "data"]
 
 R = Report(TEMPLATE)
 R.refs_db, R.fig_keys, R.tab_keys = REFS, FIGS, TABS
@@ -623,11 +623,13 @@ table(["Item", "Details"], [
              "three questions, at most 180 s, no hints"],
     ["Results", "Q1 trust TST and SE: 10/10; Q2 caution for REM and N3 on a hard night: 9/10; Q3 group reference is not "
                 "this person's change: 8/10; overall 8/10 (target ≥ 8/10), median 177.5 s"],
-    ["Observations", "Both failures were on Q3 ('22-person pilot group reference' was hard to understand); half of the "
-                     "participants used the full 180 s. The sentence 'This is a group average, not this participant's "
+    ["Observations", "Both failures were on Q3 ('22-person pilot group reference' was hard to understand). Participants were told they had at most 3 minutes; most took their time instead of "
+                     "answering quickly, and half used the full 180 s, so the median time reflects the time allowed "
+                     "rather than the time needed. The sentence 'This is a group average, not this participant's "
                      "change' was added afterwards; it passed the C8 wording check but was not re-tested with users."],
-    ["Limitations", "Students, not sleep researchers; 8/10 and a median of 177.5 s are at the limits of the targets "
-                    "(≥ 8/10, ≤ 180 s), so C6 passes narrowly"],
+    ["Limitations", "Students, not sleep researchers; 8/10 is at the limit of the target, so C6 passes narrowly. "
+                    "Speed was not asked for, so the time limit was met but reading speed was not measured; the median of "
+                    "177.5 s is an upper bound for reading time"],
 ], [2.2, 8.0], caption="Usability evaluation (C6)", key="usab", size=9.5)
 h2("7.5  Traceability: from need to proof")
 table(["Success criterion (A1)", "Requirement(s) (A2)", "Test(s)", "Met?", "Evidence"], [
@@ -683,9 +685,12 @@ table(["#", "Item", "Qty", "Unit price", "Total", "Supplier / date"], [
 ], [0.4, 4.6, 0.9, 1.1, 1.1, 2.1], caption="Final bill of materials", key="cost", size=9.5)
 p("The cash cost of the prototype is zero. To show what the product would cost outside a course, the labour and the "
   "cost of use and adoption are priced below with two hourly rates (employer cost, 225 working hours per month): "
-  "**A** = the 2026 minimum wage, 40,874.63 TL per month or 181.7 TL/h {cite:minwage}, a lower bound for student or "
-  "intern work; **B** = a junior software engineer, net about 60,000 TL per month {cite:salary} and employer cost about "
-  "1.6 × net, 426.7 TL/h. Values marked 'estimate' are the team's estimates, not measurements.", align="justify")
+  "**A** = the 2026 minimum wage, gross 33,030 TL per month {cite:minwage}, with the employer's social security "
+  "(21.75%) and unemployment insurance (2%) shares {cite:sgk} 40,874.63 TL or 181.7 TL/h, a lower bound for student "
+  "or intern work; **B** = a junior software engineer, net about 60,000 TL per month and employer cost about 1.6 × net, "
+  "426.7 TL/h. B is conservative: the official average for professional occupations, 409,767 TL gross per year in 2023 "
+  "{cite:tuik}, raised by the growth of the minimum wage from 13,414.50 TL (November 2023) {cite:minwage23} to "
+  "33,030 TL, gives about 84,100 TL gross per month or about 462 TL/h at employer cost. Values marked 'estimate' are the team's estimates, not measurements.", align="justify")
 h3("Development effort (shadow cost)")
 table(["Team member", "Hours (estimate)", "Rate A", "Rate B"], [
     ["Erin Su ÖZ", "60", "10,900 TL", "25,600 TL"], ["Ömer Altan ÜNAL", "40", "7,267 TL", "17,067 TL"],
@@ -699,7 +704,7 @@ p("Computer time adds little: about 30 h of validation runs (estimate) at about 
 h3("Cost per night of use")
 table(["Item", "Basis", "Rate A", "Rate B"], [
     ["Computer time and energy", "15.4 s per night on an 8 GB laptop (T6), about 65 W", "≈ 0.001 TL", "≈ 0.001 TL"],
-    ["Reading the report", "Median 177.5 s per night in the usability session (T5)", "9 TL", "21 TL"],
+    ["Reading the report", "At most 3 min, the allowance in the usability session (T5); an upper bound", "9 TL", "21 TL"],
     ["For scale: manual scoring of one night", "1.5–2 h by an experienced technologist {cite:malhotra}; "
                                               "1.75 h used", "318 TL", "747 TL"],
 ], [3.0, 4.2, 1.5, 1.5], caption="Cost per night of use", key="opcost", size=9.5)
