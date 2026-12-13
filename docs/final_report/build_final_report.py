@@ -63,15 +63,23 @@ p("The team has no Electrical or Computer Engineering student; the computer-engi
   "devices. IE = Industrial Engineering, BME = Biomedical Engineering, MBG = Molecular Biology and Genetics.",
   size=9.5)
 
+def sig(key, h=1.1, maxw=4.0):
+    """Signature picture for a table cell (fig/sig_<key>.png, not in the public repository); the name if absent."""
+    f = FIG / f"sig_{key}.png"
+    return f"IMG:{f}|{h}|{maxw}" if f.exists() else ""
+
+
 # =========================================================================================== declaration
 h1("", "Declaration of Originality")
 p("We, the undersigned, declare that this report and the product it describes are our own work. All material taken from "
   "other sources, including figures, code, circuit designs and text, has been acknowledged and referenced. Any use of "
   "software tools, including AI tools, is described in Section 10.4.")
 table(["Name", "Student ID", "Signature", "Date"],
-      [[n, i, n, "13/12/2026"] for n, i in (("Erin Su ÖZ", "230504010"), ("Ömer Altan ÜNAL", "230504052"),
-                                              ("Esma Sultan DOĞAN", "230502301"), ("Meva Amine YILDIZ", "230506007"),
-                                              ("Atakan Eren ERDİNÇ", "220505020"))], [3, 2, 3, 2])
+      [[n, i, sig(k), "13/12/2026"] for n, i, k in (("Erin Su ÖZ", "230504010", "erin"),
+                                                     ("Ömer Altan ÜNAL", "230504052", "omer"),
+                                                     ("Esma Sultan DOĞAN", "230502301", "esma"),
+                                                     ("Meva Amine YILDIZ", "230506007", "meva"),
+                                                     ("Atakan Eren ERDİNÇ", "220505020", "atakan"))], [3, 2, 3, 2])
 
 # =========================================================================================== abstract
 h2("Abstract")
@@ -850,16 +858,16 @@ p("{tab:contrib} lists each member's contribution and the agreed share.", align=
 table(["Team member", "Disc.", "Specific contribution (design, build, test, report sections)", "Share %", "Signature"], [
     ["Erin Su ÖZ", "SE", "Pilot and trust-layer library (F1–F7); validation workbench (F9); leakage audit; nested "
                          "selection and v3; DOD-O and HMC runs; requirement tests R9–R11; coordination from 8 Dec; "
-                         "SE section; report Sections 5–7", "30", "Erin Su ÖZ"],
+                         "SE section; report Sections 5–7", "30", sig("erin", 0.9, 1.7)],
     ["Ömer Altan ÜNAL", "SE", "Streamlit page and reading layer (F8); packaging (pyproject, sleeprc command); pytest "
-                              "set-up; metric and interface tests; C7 timing on an 8 GB laptop; SE interface section", "20", "Ömer Altan ÜNAL"],
+                              "set-up; metric and interface tests; C7 timing on an 8 GB laptop; SE interface section", "20", sig("omer", 0.9, 1.7)],
     ["Esma Sultan DOĞAN", "IE", "Frozen rule sheet; IE criteria and pass rules in the UCDDB, DOD-O and HMC test plans; "
                                 "proportional-bias analysis (Bland–Altman regression, Section 7.3); C1–C8 status table; "
-                                "schedule and risk register; IE section", "20", "Esma Sultan DOĞAN"],
+                                "schedule and risk register; IE section", "20", sig("esma", 0.9, 1.7)],
     ["Meva Amine YILDIZ", "BME", "AASM definition sheet and R&K mapping; label, warning and rejection texts; C6 protocol, "
-                                 "session and results; C8 checklist; BME section", "20", "Meva Amine YILDIZ"],
+                                 "session and results; C8 checklist; BME section", "20", sig("meva", 0.9, 1.7)],
     ["Atakan Eren ERDİNÇ", "MBG", "Temazepam hypotheses H1–H7; C5 metric selection; biological interpretation of the "
-                                  "drug study; MBG section", "10", "Atakan Eren ERDİNÇ"],
+                                  "drug study; MBG section", "10", sig("atakan", 0.9, 1.7)],
 ], [2.0, 0.7, 5.3, 0.9, 1.3], caption="Individual contributions (shares agreed by the team; total 100%)",
     key="contrib", size=9.5)
 h2("10.3  Risk register outcome")

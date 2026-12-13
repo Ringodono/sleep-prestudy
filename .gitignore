@@ -7,3 +7,7 @@ __pycache__/
 *.egg-info/
 build/
 docs/final_report/lo_profile/
+
+# team signatures: only in the locally built, submitted report, never in the public repository
+docs/final_report/fig/sig_*.png
+docs/final_report/html/fig/sig_*.png

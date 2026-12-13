@@ -138,6 +138,16 @@ class Report:
             tcPr.append(parse_xml(f'<w:shd {nsdecls("w")} w:val="clear" w:fill="{fill}"/>'))
         tcPr.append(parse_xml(f'<w:tcMar {nsdecls("w")}><w:top w:type="dxa" w:w="60"/><w:left w:type="dxa" w:w="100"/>'
                               f'<w:bottom w:type="dxa" w:w="60"/><w:right w:type="dxa" w:w="100"/></w:tcMar>'))
+        if str(text).startswith("IMG:"):  # "IMG:<path>|<height cm>" puts a picture (e.g. a signature) in the cell
+            path, h, maxw = str(text)[4:].rsplit("|", 2)
+            from PIL import Image
+            with Image.open(path) as im:
+                ar = im.width / im.height
+            h = min(float(h), float(maxw) / ar)
+            para = cell.paragraphs[0]
+            para.paragraph_format.space_after = Pt(0)
+            para.add_run().add_picture(path, height=Cm(h))
+            return
         lines = str(text).split("\n")
         para = cell.paragraphs[0]
         for k, line in enumerate(lines):

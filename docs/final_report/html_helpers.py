@@ -144,6 +144,12 @@ class Report:
 
     # ------------------------------------------------------------ tables, boxes, figures
     def _td(self, text):
+        if str(text).startswith("IMG:"):  # picture in a cell (signature)
+            path, h, _ = str(text)[4:].rsplit("|", 2)
+            path = Path(path)
+            rel = f"fig/{path.name}"
+            self.files[rel] = path
+            return f'<td><img src="{rel}" alt="signature" style="height:{float(h) * 1.6:.1f}em;max-width:100%"></td>'
         lines = str(text).split("\n")
         cls = ""
         if len(lines) == 1 and len(lines[0]) < 40:
