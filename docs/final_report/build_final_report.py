@@ -596,8 +596,9 @@ table(["Test", "Req.", "Procedure (short)", "Target", "Measured result", "Trials
     ["T7", "R8", "Every report text vs C8 checklist", "0 claims", "0 found after 3 wording fixes; checklist signed "
                                                                   "off by the BME lead and team (13 Dec)", "9 items", "Pass"],
     ["T8", "R9", "Contrast from screenshot; icons", "≥ 4.5:1; 100%", "Labels and warnings 5.4–8.5:1; icons on 100% "
-                                                                       "of labels; grey caption 3.1:1", "6 colours",
-     "Pass"],
+                                                                       "of labels; grey file-details caption 3.1:1 "
+                                                                       "(below target)", "6 colours",
+     "Partly"],
     ["T9", "R10", "10 malformed EDF files + 1 valid", "100% rejected", "10 / 10 rejected with one line; valid file "
                                                                        "reported", "11", "Pass"],
     ["T10", "R11", "Run with network blocked, writes logged", "0 sent, 0 kept", "0 connections; no file except the "
@@ -740,7 +741,7 @@ table(["Success criterion (A1)", "Requirement(s) (A2)", "Test(s)", "Met?", "Evid
     ["C3 90% range coverage", "R3", "T2", "Partly", "REM, SOL, N3 (DOD-O) pass; TST/SE 75–81% ({tab:indep})"],
     ["C4 Reliable label holds", "R4", "T3", "Partly", "HMC TST 87% pass; SE 82% and DOD-O fail ({tab:tests})"],
     ["C5 Two-night change", "R5", "T4", "Partly", "(a) TST pass, SE misses by 0.1 pt; (b) too few events, display off ({tab:tests})"],
-    ["C6 Report understood", "R6, R9", "T5, T8", "Yes", "8/10 ({tab:usab}); labels 5.4–8.5:1 with icons"],
+    ["C6 Report understood", "R6, R9", "T5, T8", "Yes", "8/10 ({tab:usab}); labels 5.4–8.5:1 with icons; one grey caption 3.1:1 (R9 partly)"],
     ["C7 Speed", "R7, R10, R13", "T6, T9, T12", "Yes", "≈ 15 s on 8 GB; 10/10 bad files rejected ({tab:tests})"],
     ["C8 No medical claim", "R8, R11, R12", "T7, T10, T11", "Yes", "0 claims; checklist signed off (13 Dec); 0 files sent"],
 ], [2.6, 1.6, 1.3, 1.1, 3.6], caption="Traceability from success criteria to evidence", key="trace", size=9.5)
@@ -838,7 +839,7 @@ p("Sleep laboratories score their nights manually as routine, so calibration can
   "upgrade: 1,453 TL (A) or 3,413 TL (B).", align="justify")
 
 # =========================================================================================== 10 Project management
-h1("10", "Project Management and Teamwork")
+h1("10", "Project Management and Teamwork", page_break=False)
 h2("10.1  Planned versus actual timeline")
 p("{tab:time} compares the planned and the actual timeline.", align="justify")
 table(["Week(s)", "Planned milestone", "What actually happened", "Delay and reason"], [
