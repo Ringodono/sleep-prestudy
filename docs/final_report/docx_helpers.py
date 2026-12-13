@@ -189,6 +189,9 @@ class Report:
         self.body.insert(len(self.body) - 1, parse_xml(xml))
         return self.eq_n
 
+    def save(self, path):
+        self.doc.save(path)
+
     def toc(self):
         xml = (f'<w:p {nsdecls("w")}><w:r><w:fldChar w:fldCharType="begin"/></w:r>'
                f'<w:r><w:instrText xml:space="preserve"> TOC \\o "1-2" \\h \\z \\u </w:instrText></w:r>'
@@ -227,3 +230,13 @@ def sqrt(x):
 
 def paren(x):
     return f"<m:d><m:e>{x}</m:e></m:d>"
+
+
+def nary(sym, under, body):
+    return (f'<m:nary><m:naryPr><m:chr m:val="{sym}"/><m:supHide m:val="1"/></m:naryPr><m:sub>{under}</m:sub><m:sup/>'
+            f'<m:e>{body}</m:e></m:nary>')
+
+
+def cases(rows):
+    inner = "".join(f"<m:e>{r}</m:e>" for r in rows)
+    return f'<m:d><m:dPr><m:begChr m:val="{{"/><m:endChr m:val=""/></m:dPr><m:e><m:eqArr>{inner}</m:eqArr></m:e></m:d>'

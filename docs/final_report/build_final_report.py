@@ -7,11 +7,16 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE))
-from docx_helpers import ORANGE, NAVY, GREY, TEAL, Report, frac, paren, sqrt, sub, txt, v  # noqa: E402
+HTML = "--html" in sys.argv
+if HTML:  # same content as a web page (MathML equations, figures as files)
+    from html_helpers import ORANGE, NAVY, GREY, TEAL, Report, cases, frac, nary, paren, sqrt, sub, txt, v  # noqa: E402
+else:
+    from docx_helpers import ORANGE, NAVY, GREY, TEAL, Report, cases, frac, nary, paren, sqrt, sub, txt, v  # noqa: E402
 from report_content import REFS  # noqa: E402
 
-TEMPLATE = Path(sys.argv[1]) if len(sys.argv) > 1 else Path.home() / "Downloads/Interdisciplinary_Design_Project_Final_Report_Template (1).docx"
-OUT = HERE / "Team01_FinalReport.docx"
+ARGS = [a for a in sys.argv[1:] if not a.startswith("--")]
+TEMPLATE = Path(ARGS[0]) if ARGS else Path.home() / "Downloads/Interdisciplinary_Design_Project_Final_Report_Template (1).docx"
+OUT = HERE / ("html/index.html" if HTML else "Team01_FinalReport.docx")
 FIG = HERE / "fig"
 IMG = ROOT / "docs/reports/img"
 
@@ -241,13 +246,11 @@ h2("3.1  Underlying theory")
 p("**Sleep staging and nightly metrics.** Each 30-second epoch receives one stage. With the analysis window running from "
   "lights-off to its end, and stage probabilities P(stage) per epoch, the library computes the expected metrics "
   "(epochs are 0.5 min):", align="justify")
-R.equation(sub(v("TST"), txt("")) + txt(" = 0.5 ") + "<m:nary><m:naryPr><m:chr m:val=\"∑\"/></m:naryPr><m:sub>" + v("e")
-           + "</m:sub><m:sup/><m:e>" + paren(txt("1 − ") + sub(v("P"), txt("W,") + v("e"))) + "</m:e></m:nary>"
+R.equation(v("TST") + txt(" = 0.5 ") + nary("∑", v("e"), paren(txt("1 − ") + sub(v("P"), txt("W,") + v("e"))))
            + txt("   [min]"))
 R.equation(v("SE") + txt(" = ") + frac(v("TST"), sub(v("T"), txt("window"))) + txt(" × 100   [%]"))
-R.equation(v("REM%") + txt(" = ") + frac(txt("0.5 ") + "<m:nary><m:naryPr><m:chr m:val=\"∑\"/></m:naryPr><m:sub>" + v("e")
-                                        + "</m:sub><m:sup/><m:e>" + sub(v("P"), txt("REM,") + v("e")) + "</m:e></m:nary>",
-                                        v("TST")) + txt(" × 100   (N3% likewise)"))
+R.equation(v("REM%") + txt(" = ") + frac(txt("0.5 ") + nary("∑", v("e"), sub(v("P"), txt("REM,") + v("e"))), v("TST"))
+           + txt(" × 100   (N3% likewise)"))
 p("SOL is the time from lights-off to the first epoch most likely to be sleep, and WASO the wake between the first and "
   "last sleep epoch; definitions follow the AASM manual and the BME definition sheet {cite:aasm}.", align="justify")
 p("**Agreement and natural variation.** Agreement with the expert is summarised by the bias and the SD of the error, and "
@@ -258,10 +261,9 @@ R.equation(sub(v("SD"), txt("within")) + txt(" = ") + frac(v("SD") + paren(v("d"
 p("**90% range and label.** For each metric the half-width h is the conformal 90% quantile of absolute out-of-fold "
   "errors {cite:vovk}; the range is estimate ± h. The trust label follows a fixed rule (BME wording, IE decision rule):",
   align="justify")
-R.equation(txt("label = ") + "<m:d><m:dPr><m:begChr m:val=\"{\"/><m:endChr m:val=\"\"/></m:dPr><m:e><m:eqArr><m:e>"
-           + txt("not eligible,  if ") + sub(v("SD"), txt("within")) + txt(" ≥ mean") + "</m:e><m:e>"
-           + txt("reliable,  if ") + v("h") + txt(" ≤ ") + sub(v("SD"), txt("within")) + "</m:e><m:e>"
-           + txt("interpret with caution,  otherwise") + "</m:e></m:eqArr></m:e></m:d>")
+R.equation(txt("label = ") + cases([txt("not eligible,  if ") + sub(v("SD"), txt("within")) + txt(" ≥ mean"),
+                                     txt("reliable,  if ") + v("h") + txt(" ≤ ") + sub(v("SD"), txt("within")),
+                                     txt("interpret with caution,  otherwise")]))
 p("**Two-night change.** A difference is reported as an individual change only above a threshold built from healthy "
   "two-night data, and only for metrics whose detection is validated (C5):", align="justify")
 R.equation(sub(v("Δ"), txt("min")) + txt(" = 1.96 × SD") + paren(sub(v("e"), txt("night 2")) + txt(" − ")
@@ -270,10 +272,8 @@ p("**Uncertainty of a night and site calibration.** The hard-night warning uses 
   "probabilities; a recording above the 80th percentile of Sleep-EDF nights (0.6051) is flagged. Site calibration "
   "subtracts the mean offset of k locally scored nights and widens the range for the uncertainty of that offset:",
   align="justify")
-R.equation(v("H") + txt(" = −") + "<m:nary><m:naryPr><m:chr m:val=\"∑\"/></m:naryPr><m:sub>" + v("s")
-           + "</m:sub><m:sup/><m:e>" + sub(v("P"), v("s")) + txt(" ln ") + sub(v("P"), v("s"))
-           + "</m:e></m:nary>" + txt(",      ") + sub(v("h"), txt("site")) + txt(" = ") + v("h") + txt(" ")
-           + sqrt(txt("1 + 1/") + v("k")))
+R.equation(v("H") + txt(" = −") + nary("∑", v("s"), sub(v("P"), v("s")) + txt(" ln ") + sub(v("P"), v("s")))
+           + txt(",      ") + sub(v("h"), txt("site")) + txt(" = ") + v("h") + txt(" ") + sqrt(txt("1 + 1/") + v("k")))
 p("**Honest evaluation.** Choosing a model on the same data that measures it is optimistic; nested cross-validation, "
   "where inner folds choose and outer folds measure, removes this bias {cite:varma}. Every design choice in this project "
   "was made this way (Section 5.4).", align="justify")
@@ -737,6 +737,6 @@ report_content.appendix_bd(R)
 missing = [k for k in FIGS if k not in R.fig_order] + [k for k in TABS if k not in R.tab_order]
 assert R.fig_order == FIGS and R.tab_order == TABS, (R.fig_order, R.tab_order, missing)
 unused = [k for k in REFS if k not in R.ref_order]
-R.doc.save(OUT)
+R.save(OUT)
 print("saved", OUT, "| figures", R.fig_n, "tables", R.tab_n, "equations", R.eq_n, "references", len(R.ref_order),
       "| unused refs:", unused)
