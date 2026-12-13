@@ -42,7 +42,7 @@ table(["Item", "Details"], [
     ["Product type", "Software-only"],
     ["Supervisor", "Prof. Naim Mahmood Musleh AJLOUNI"],
     ["Course code and term", "Interdisciplinary Design Project, 1400411003 (Monday 12:00), Fall 2026"],
-    ["Submission date", "[DD] December 2026 (Week 13)"],
+    ["Submission date", "13 December 2026 (Week 13)"],
     ["Repository link", "https://github.com/Ringodono/sleep-prestudy (private; access for the instructor on request). "
                         "Final rules tag: rules-v3-2026-12-09"],
 ], [2.2, 6.0], first_col_bold=True)
@@ -69,7 +69,7 @@ p("We, the undersigned, declare that this report and the product it describes ar
   "other sources, including figures, code, circuit designs and text, has been acknowledged and referenced. Any use of "
   "software tools, including AI tools, is described in Section 10.4.")
 table(["Name", "Student ID", "Signature", "Date"],
-      [[n, i, "", "__/__/2026"] for n, i in (("Erin Su ÖZ", "230504010"), ("Ömer Altan ÜNAL", "230504052"),
+      [[n, i, n, "13/12/2026"] for n, i in (("Erin Su ÖZ", "230504010"), ("Ömer Altan ÜNAL", "230504052"),
                                               ("Esma Sultan DOĞAN", "230502301"), ("Meva Amine YILDIZ", "230506007"),
                                               ("Atakan Eren ERDİNÇ", "220505020"))], [3, 2, 3, 2])
 
@@ -704,15 +704,15 @@ h2("10.2  Individual contributions")
 table(["Team member", "Disc.", "Specific contribution (design, build, test, report sections)", "Share %", "Signature"], [
     ["Erin Su ÖZ", "SE", "Pilot and trust-layer library (F1–F7); validation workbench (F9); leakage audit; nested "
                          "selection and v3; DOD-O and HMC runs; requirement tests R9–R11; coordination from 8 Dec; "
-                         "SE section; report Sections 5–7", "30", ""],
+                         "SE section; report Sections 5–7", "30", "Erin Su ÖZ"],
     ["Ömer Altan ÜNAL", "SE", "Streamlit page and reading layer (F8); packaging (pyproject, sleeprc command); pytest "
-                              "set-up; metric and interface tests; C7 timing on an 8 GB laptop; SE interface section", "20", ""],
+                              "set-up; metric and interface tests; C7 timing on an 8 GB laptop; SE interface section", "20", "Ömer Altan ÜNAL"],
     ["Esma Sultan DOĞAN", "IE", "Frozen rule sheet; test plans; proportional-bias analysis (Bland–Altman regression); "
-                                "criteria status; schedule and risk register; IE section", "20", ""],
+                                "criteria status; schedule and risk register; IE section", "20", "Esma Sultan DOĞAN"],
     ["Meva Amine YILDIZ", "BME", "AASM definition sheet and R&K mapping; label, warning and rejection texts; C6 protocol, "
-                                 "session and results; C8 checklist; BME section", "20", ""],
+                                 "session and results; C8 checklist; BME section", "20", "Meva Amine YILDIZ"],
     ["Atakan Eren ERDİNÇ", "MBG", "Temazepam hypotheses H1–H7; C5 metric selection; biological interpretation of the "
-                                  "drug study; MBG section", "10", ""],
+                                  "drug study; MBG section", "10", "Atakan Eren ERDİNÇ"],
 ], [2.0, 0.7, 5.3, 0.9, 1.3], caption="Individual contributions (shares agreed by the team; total 100%)",
     key="contrib", size=9.5)
 h2("10.3  Risk register outcome")
