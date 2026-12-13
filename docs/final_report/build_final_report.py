@@ -314,7 +314,14 @@ table(["Concept", "Short description", "Main reason it was / was not selected"],
                                  "Week 10 trial"],
 ], [0.9, 4.3, 5.0], caption="Concepts considered", key="conc", size=10)
 h2("4.2  Decision matrix result")
-p("{tab:dm} shows the weighted decision matrix.", align="justify")
+p("{tab:dm} shows the weighted decision matrix. All criteria are user needs of the primary user and carry equal "
+  "weight, because none was judged more important in advance; the sensitivity check below tests other weights. Each "
+  "score follows a rule fixed before scoring (Assignment 2, Section 7). Input: 5 = the user already has it (PSG EDF), "
+  "4 = no device but a daily task (diary), 2 = needs a raw export that is not available (watch). Metrics: 5 = all six, "
+  "4 = five (no deep sleep from the wrist), 3 = four (no stages from a diary). Validated uncertainty: 5 = ranges and "
+  "labels validated on the team's data, 3 = ranges only, or reference data available but not yet validated (YASA), 1 = "
+  "no reference data. Feasibility: 5 = pilot runs end to end or the software is trivial, 4 = a separate pipeline or an "
+  "untried integration. Safety and privacy: every concept can meet R8 and R11, so all score 4.", align="justify")
 table(["Criterion (ref. R#)", "Weight %", "C1 own stager", "C2 wrist", "C3 diary", "C4 YASA"], [
     ["Input the primary user already has (R13)", "20", "5", "2", "4", "5"],
     ["Metrics supported (six)", "20", "5", "4", "3", "5"],
@@ -528,7 +535,7 @@ table(["Problem", "Root cause (how found)", "Solution implemented", "Effect on r
 ], [2.4, 2.8, 2.9, 1.6], caption="Problems encountered and solutions", key="prob", size=9)
 
 # =========================================================================================== 7 Testing
-h1("7", "Testing and Verification")
+h1("7", "Testing and Verification", page_break=False)
 h2("7.1  Test set-up and equipment")
 p("{tab:setup} describes the test set-up.", align="justify")
 table(["Item", "Details"], [
@@ -711,7 +718,7 @@ table(["Success criterion (A1)", "Requirement(s) (A2)", "Test(s)", "Met?", "Evid
 ], [2.6, 1.6, 1.3, 1.1, 3.6], caption="Traceability from success criteria to evidence", key="trace", size=9.5)
 
 # =========================================================================================== 8 Safety
-h1("8", "Safety, Ethics and Sustainability")
+h1("8", "Safety, Ethics and Sustainability", page_break=False)
 p("{tab:haz} updates the hazard analysis with what was built and tested; {tab:safety} summarises safety, privacy, ethics and sustainability.", align="justify")
 table(["Hazard", "Cause", "Severity", "Control implemented in the final product", "Verified by"], [
     ["A wrong number is trusted and the user worries or changes habits", "Model error, other population", "M",
@@ -724,6 +731,14 @@ table(["Hazard", "Cause", "Severity", "Control implemented in the final product"
      "input checks; 'No report: <reason>'", "T9"],
     ["Health data leak", "Upload or storage", "M", "Local processing only; nothing kept; usage statistics off", "T10"],
 ], [2.6, 1.8, 0.8, 3.6, 1.2], caption="Hazard analysis, updated with what was built and tested", key="haz", size=9.5)
+p("**Residual risk.** The main risk that remains is a 'reliable' label that does not hold in a new population: on the "
+  "independent tests the SE label met C4 in 82% of nights on both datasets (target 85%) and TST in 84% (DOD-O) and 87% "
+  "(HMC). The controls (the intended-use line, the validation population stated in Appendix A, the hard-night warning "
+  "and the advice to calibrate locally) reduce this risk but do not remove it, so a reliable label means 'reliable on "
+  "data like the development data', not 'verified for this laboratory'. A second residual risk is privacy after "
+  "export: the JSON report holds no name, birth date or other identifier, but its file path and recording start "
+  "time can identify a recording when combined with a laboratory log; Appendix A therefore tells users to remove the "
+  "file path before sharing.", align="justify")
 table(["Area", "Final product"], [
     ["Electrical / user safety", "Not applicable: software only, runs on the user's own computer; no electrical part."],
     ["Data privacy and security", "No personal data collected by the team; demonstrations use public, de-identified "
@@ -738,7 +753,7 @@ table(["Area", "Final product"], [
 ], [2.6, 7.6], caption="Safety, privacy, ethics and sustainability", key="safety", size=9.5)
 
 # =========================================================================================== 9 Cost
-h1("9", "Cost Analysis")
+h1("9", "Cost Analysis", page_break=False)
 p("{tab:cost} is the final bill of materials.", align="justify")
 table(["#", "Item", "Qty", "Unit price", "Total", "Supplier / date"], [
     ["1", "Team laptops / PC (already owned)", "5", "0 TL", "0 TL", "Team members, Dec 2026"],
