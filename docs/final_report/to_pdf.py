@@ -39,6 +39,22 @@ for _ in range(2):  # second pass: page numbers settle after the indexes have th
     for i in range(idx.getCount()):
         idx.getByIndex(i).update()
     doc.refresh()
+# Lists of figures and tables: no extra space between entries, 95% line height (keeps each list on as few pages as possible)
+styles = {}
+enum = doc.getText().createEnumeration()
+while enum.hasMoreElements():
+    par = enum.nextElement()
+    if not par.supportsService("com.sun.star.text.Paragraph"):
+        continue
+    name = par.ParaStyleName
+    if any(k in name.lower() for k in ("figure index", "table index", "illustration index", "table of figures")):
+        par.ParaTopMargin, par.ParaBottomMargin = 0, 0
+        ls = par.ParaLineSpacing
+        ls.Mode, ls.Height = 0, 95  # proportional, 95%
+        par.ParaLineSpacing = ls
+        styles[name] = styles.get(name, 0) + 1
+print("compacted list entries:", styles)
+doc.refresh()
 doc.storeToURL(uno.systemPathToFileUrl(dst), (prop("FilterName", "writer_pdf_Export"),))
 doc.close(True)
 try:

@@ -263,8 +263,9 @@ p("**90% range and label.** For each metric the half-width h is the conformal 90
   "person as independent; Section 7.3 gives person-clustered coverage intervals for Sleep-EDF. A conformal quantile "
   "guarantees 90% coverage only for new nights that are exchangeable with the calibration nights. Here the quantile is "
   "pooled over three datasets with equal weight, nights of one person are not independent, and new populations differ, "
-  "so 90% is a design target whose coverage is measured, not guaranteed: 81–100% on the development datasets and "
-  "75–81% on the independent tests (Section 7.3). The trust label follows a fixed rule (BME wording, IE decision rule):",
+  "so 90% is a design target whose coverage is measured, not guaranteed. For the reliable metrics TST and SE it "
+  "was 81–100% on the development datasets and 75–81% on the independent tests; the caution metrics ranged more "
+  "widely, down to 64% for N3 in HMC (Section 7.3). The trust label follows a fixed rule (BME wording, IE decision rule):",
   align="justify")
 R.equation(txt("label = ") + cases([txt("not eligible,  if ") + sub(v("SD"), txt("within")) + txt(" ≥ mean"),
                                      txt("reliable,  if ") + v("h") + txt(" ≤ ") + sub(v("SD"), txt("within")),
@@ -904,9 +905,9 @@ box("The product works as a trust layer: it turns an EDF night into a report in 
     "files, and 8 of 10 first-time users read its labels correctly. On data never used to build it, its night-to-night "
     "error is as large as the disagreement between human experts and its stage agreement exceeds a single expert's on "
     "DOD-O. It does not meet the absolute-accuracy criterion in new populations: total sleep time is shifted by +17.5 "
-    "min in apnoea patients and −18.9 min in a new hospital. Because this is a constant offset, the tool tracks "
-    "within-person changes across the drug-study group (r = 0.91 for TST), although individual two-night changes are "
-    "not validated, and absolute values need local calibration (about 15 nights, an experimental recommendation). Its main limitations are the reference scoring, the EEG + EOG input (no chin EMG), SE ranges that are "
+    "min in apnoea patients and −18.9 min in a new hospital. Despite these population-specific biases, "
+    "within-person changes agreed well with the experts' at group level in the drug study (r = 0.91 for TST), although "
+    "individual two-night changes are not validated, and absolute values need local calibration (about 15 nights, an experimental recommendation). Its main limitations are the reference scoring, the EEG + EOG input (no chin EMG), SE ranges that are "
     "too narrow for low-efficiency nights, and reliable labels that come from the development data and fall short of C4 "
     "for SE in both independent tests.")
 h2("11.3  Future work and recommendations")
