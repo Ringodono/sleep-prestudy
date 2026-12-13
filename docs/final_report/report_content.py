@@ -134,7 +134,7 @@ def appendix_bd(R):
         ["HMC (T1–T3, confusion, calibration)", "results/hmc/score.txt, score_nights_v3.csv"],
         ["Drug study (T4)", "results/v3_telemetry.txt"],
         ["Usability (T5)", "docs/usability/C6_Administrator_Guide__and_Recording_Table_RESULTS.docx"],
-        ["Speed (T6)", "results/c7_timing.txt; results/hmc/blind_summary.csv"],
+        ["Speed (T6)", "results/c7_timing_8gb.txt, results/c7_timing.txt; results/hmc/blind_summary.csv"],
         ["R9–R11 (T8–T10)", "results/requirements_tests.txt"],
         ["Error modes, nights needed", "results/v3_error_modes.txt, v3_calibration_k.txt"],
     ], [3.6, 6.6], caption="Raw test data", key="data", size=9.5)

@@ -1,6 +1,6 @@
 # Görev: C7 süre ölçümü, 8 GB RAM'li dizüstünde (Ömer)
 
-**Verilen:** 13 Aralık 2026, Erin (koordinatör) · **Teslim:** [tarih] · **Sonucu koyacağın yer:** `results/c7_timing_8gb.txt` (betik kendisi yazar)
+**Verilen:** 13 Aralık 2026, Erin (koordinatör) · **Durum:** tamamlandı 13 Aralık (PASS: tipik 15,4 s, en kötü 26,5 s, 10/10 gece) · **Sonucu koyacağın yer:** `results/c7_timing_8gb.txt` (betik kendisi yazar)
 
 ## Neden
 C7 kriteri: bir EDF gecesi, dosya seçildiği andan rapor ekranda görünene kadar **≤ 60 saniye** sürmeli (model yükleme dahil). Şu an elimizdeki ölçüm 32 GB RAM'li masaüstünden: tipik ~14 s, en kötü ~20 s (`results/c7_timing.txt`). Hedef kullanıcının bilgisayarı daha zayıf olabilir; final raporda "8 GB'lık bir dizüstünde kontrol açık" diye yazıyor. Bu görev o açığı kapatıyor.

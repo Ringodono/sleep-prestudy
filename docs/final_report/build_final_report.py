@@ -87,7 +87,7 @@ box("Sleep researchers who score polysomnography (PSG) nights automatically must
     "(32.4 min) matched the experts' own spread (33.0 min), but a constant bias (+17.5 min) failed the ±10 min target. "
     "In a new hospital (HMC, 151 patients) the range covered 81% of nights and 87% were within the night-to-night SD, "
     "but the bias was −18.9 min. Calibration with 15 locally scored nights made total sleep time pass all three criteria "
-    "in most random draws. Ten of ten malformed files were rejected, a night is reported in about 14 s, and 8 of 10 "
+    "in most random draws. Ten of ten malformed files were rejected, a night is reported in about 15 s on an 8 GB laptop, and 8 of 10 "
     "first-time users read the report correctly. The product measures within-person changes well; absolute values need "
     "local calibration.", size=10.5)
 p("**Keywords:** sleep staging; polysomnography; measurement uncertainty; trust labels; external validation; "
@@ -212,8 +212,9 @@ table(["ID", "Change", "Reason and evidence"], [
     ["R3, R4 (tests)", "Two independent tests added (DOD-O, HMC); the single UCDDB run moved to development", "UCDDB "
                "and DOD-H were used while building v3, so they no longer test it. DOD-O (55 patients, 5 scorers) and HMC "
                "(151 patients, new hospital) were planned and approved before download (Section 7.1)."],
-    ["R7", "Measured on a 32 GB PC, not an 8 GB laptop", "Only the team PC with the datasets was available; the "
-           "pipeline was timed on 206 files and file-to-screen on one file. The 8 GB check remains open (Ömer)."],
+    ["R7", "Verified on an 8 GB laptop and the 32 GB team PC", "First timed on the team PC only (one file, 206 files "
+           "for the pipeline); on 13 December file-to-screen was timed on 10 nights on an 8 GB laptop (Ömer): typical "
+           "15.4 s, worst 26.5 s."],
     ["R9", "Icons added to labels", "The first inspection found text-only labels; check mark, warning sign and dash "
            "added on 12 December (Section 6.3)."],
     ["R13", "Wrist CSV and EEG-only input dropped", "Stretch goals; not built in the four build weeks."],
@@ -516,7 +517,7 @@ table(["Problem", "Root cause (how found)", "Solution implemented", "Effect on r
 h1("7", "Testing and Verification")
 h2("7.1  Test set-up and equipment")
 table(["Item", "Details"], [
-    ["Computer", "Team Windows 11 PC, 32 GB RAM, Python 3.12.x; library versions pinned in requirements.txt"],
+    ["Computer", "Team Windows 11 PC, 32 GB RAM; for C7 also an 8 GB laptop (Windows 11); Python 3.12; library versions pinned in requirements.txt"],
     ["Development data", "Sleep-EDF Expanded: 153 healthy nights of 78 people and 44 drug-study nights of 22 people "
                          "{cite:sleepedf, kemp2000}; UCDDB, 25 apnoea nights {cite:ucddb}; DOD-H, 25 nights scored by 5 "
                          "experts {cite:guillot}. All from PhysioNet {cite:goldberger} or Zenodo, checksum-verified."],
@@ -542,8 +543,8 @@ table(["Test", "Req.", "Procedure (short)", "Target", "Measured result", "Trials
      "Partly"],
     ["T5", "R6", "Usability session, 3 questions, no hints", "≥ 8 / 10 in ≤ 180 s", "8 / 10 (median 177.5 s)", "10",
      "Pass"],
-    ["T6", "R7", "Timed: CLI file → JSON, page render", "≤ 60 s", "≈ 14 s (worst 20 s); pipeline median 7.5 s on 151 "
-                                                                   "files", "3 + 5; 206", "Pass"],
+    ["T6", "R7", "Timed: CLI file → JSON, page render", "≤ 60 s", "8 GB laptop: 15.4 s typical, worst 26.5 s "
+                                                                   "(10/10 nights); 32 GB PC ≈ 14 s", "10 + 5; 206", "Pass"],
     ["T7", "R8", "Every report text vs C8 checklist", "0 claims", "0 found after 3 wording fixes; checklist signed "
                                                                   "off by the BME lead and team (13 Dec)", "9 items", "Pass"],
     ["T8", "R9", "Contrast from screenshot; icons", "≥ 4.5:1; 100%", "Labels and warnings 5.4–8.5:1; icons on 100% "
@@ -628,7 +629,7 @@ table(["Success criterion (A1)", "Requirement(s) (A2)", "Test(s)", "Met?", "Evid
     ["C4 Reliable label holds", "R4", "T3", "Partly", "HMC TST 87% pass; SE 82% and DOD-O fail ({tab:tests})"],
     ["C5 Two-night change", "R5", "T4", "Partly", "(a) TST pass; (b) too few events, display off ({tab:tests})"],
     ["C6 Report understood", "R6, R9", "T5, T8", "Yes", "8/10 ({tab:usab}); labels 5.4–8.5:1 with icons"],
-    ["C7 Speed", "R7, R10, R13", "T6, T9, T12", "Yes", "≈ 14 s; 10/10 bad files rejected ({tab:tests})"],
+    ["C7 Speed", "R7, R10, R13", "T6, T9, T12", "Yes", "≈ 15 s on 8 GB; 10/10 bad files rejected ({tab:tests})"],
     ["C8 No medical claim", "R8, R11, R12", "T7, T10, T11", "Yes", "0 claims; checklist signed off (13 Dec); 0 files sent"],
 ], [2.6, 1.6, 1.3, 1.1, 3.6], caption="Traceability from success criteria to evidence", key="trace", size=9.5)
 
@@ -654,7 +655,7 @@ table(["Area", "Final product"], [
     ["Ethical considerations", "Usability test with consenting adult volunteers, no personal data, instructor "
                                "consulted; non-diagnostic claims only; limitations stated (validation population, "
                                "site offset); the invalid DOD-O run and all failures reported."],
-    ["Sustainability", "No hardware or e-waste; runs on existing laptops in about 14 s per night; no cloud servers; "
+    ["Sustainability", "No hardware or e-waste; runs on existing laptops in about 15 s per night; no cloud servers; "
                        "open-source code reusable by other labs."],
 ], [2.6, 7.6], caption="Safety, privacy, ethics and sustainability", key="safety", size=9.5)
 
@@ -696,7 +697,7 @@ table(["Team member", "Disc.", "Specific contribution (design, build, test, repo
                          "selection and v3; DOD-O and HMC runs; requirement tests R9–R11; coordination from 8 Dec; "
                          "SE section; report Sections 5–7", "", ""],
     ["Ömer Altan ÜNAL", "SE", "Streamlit page and reading layer (F8); packaging (pyproject, sleeprc command); pytest "
-                              "set-up; metric and interface tests; SE interface section", "", ""],
+                              "set-up; metric and interface tests; C7 timing on an 8 GB laptop; SE interface section", "", ""],
     ["Esma Sultan DOĞAN", "IE", "Frozen rule sheet; test plans; proportional-bias analysis (Bland–Altman regression); "
                                 "criteria status; schedule and risk register; IE section", "", ""],
     ["Meva Amine YILDIZ", "BME", "AASM definition sheet and R&K mapping; label, warning and rejection texts; C6 protocol, "
@@ -736,12 +737,12 @@ table(["#", "Objective (Section 1.3)", "Achieved?", "Evidence"], [
     ["O1", "TST and SE agreement", "Partly", "Development pass; independent tests fail on bias ({tab:indep})"],
     ["O2", "Ranges and labels hold out of sample", "Partly", "REM, SOL, N3 (DOD-O) and HMC TST C4 pass; TST/SE "
                                                              "coverage 75–81%"],
-    ["O3", "≤ 60 s; bad files rejected", "Yes", "≈ 14 s; 10/10 rejected ({tab:tests})"],
+    ["O3", "≤ 60 s; bad files rejected", "Yes", "≈ 15 s on an 8 GB laptop; 10/10 rejected ({tab:tests})"],
     ["O4", "Understood, no medical claim", "Yes", "C6 8/10; C8 0 claims, checklist signed off"],
     ["O5", "Individual change only where validated", "Yes", "Display off with labelled group reference"],
 ], [0.6, 3.6, 1.2, 4.8], caption="Achievement of objectives", key="achieve", size=10)
 h2("11.2  Conclusions")
-box("The product works as a trust layer: it turns an EDF night into a report in about 14 seconds, rejects unsuitable "
+box("The product works as a trust layer: it turns an EDF night into a report in about 15 seconds on an 8 GB laptop, rejects unsuitable "
     "files, and 8 of 10 first-time users read its labels correctly. On data never used to build it, its night-to-night "
     "error is as large as the disagreement between human experts and its stage agreement exceeds a single expert's on "
     "DOD-O. It does not meet the absolute-accuracy criterion in new populations: total sleep time is shifted by +17.5 "
@@ -756,8 +757,7 @@ bullets(["**Add chin EMG as a third channel** to separate quiet wake from N1, th
          "recommendation at a real laboratory.",
          "**Re-derive the hard-night threshold per site** (it flags 60% of HMC nights) and make the SE range depend on "
          "the SE level (proportional bias).",
-         "**Run the library from the page** so the user needs one step, and repeat C6 with sleep researchers and the "
-         "C7 timing on an 8 GB laptop.",
+         "**Run the library from the page** so the user needs one step, and repeat C6 with sleep researchers.",
          "**Reduce the personal details in the JSON report** (file path, recording start) before any data sharing."])
 h2("11.4  Reflection on the design process")
 box("The team's biggest lesson came from the testing step: our own pilot contained a leak that made it look better "
