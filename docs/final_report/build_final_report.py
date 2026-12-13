@@ -492,8 +492,8 @@ table(["Test", "Req.", "Procedure (short)", "Target", "Measured result", "Trials
      "Pass"],
     ["T6", "R7", "Timed: CLI file → JSON, page render", "≤ 60 s", "≈ 14 s (worst 20 s); pipeline median 7.5 s on 151 "
                                                                    "files", "3 + 5; 206", "Pass"],
-    ["T7", "R8", "Every report text vs C8 checklist", "0 claims", "0 found after 3 wording fixes; formal sign-off "
-                                                                  "pending", "9 items", "Partly"],
+    ["T7", "R8", "Every report text vs C8 checklist", "0 claims", "0 found after 3 wording fixes; checklist signed "
+                                                                  "off by the BME lead and team (13 Dec)", "9 items", "Pass"],
     ["T8", "R9", "Contrast from screenshot; icons", "≥ 4.5:1; 100%", "Labels and warnings 5.4–8.5:1; icons on 100% "
                                                                        "of labels; grey caption 3.1:1", "6 colours",
      "Pass"],
@@ -577,7 +577,7 @@ table(["Success criterion (A1)", "Requirement(s) (A2)", "Test(s)", "Met?", "Evid
     ["C5 Two-night change", "R5", "T4", "Partly", "(a) TST pass; (b) too few events, display off ({tab:tests})"],
     ["C6 Report understood", "R6, R9", "T5, T8", "Yes", "8/10 ({tab:usab}); labels 5.4–8.5:1 with icons"],
     ["C7 Speed", "R7, R10, R13", "T6, T9, T12", "Yes", "≈ 14 s; 10/10 bad files rejected ({tab:tests})"],
-    ["C8 No medical claim", "R8, R11, R12", "T7, T10, T11", "Partly", "0 claims found; formal sign-off pending"],
+    ["C8 No medical claim", "R8, R11, R12", "T7, T10, T11", "Yes", "0 claims; checklist signed off (13 Dec); 0 files sent"],
 ], [2.6, 1.6, 1.3, 1.1, 3.6], caption="Traceability from success criteria to evidence", key="trace", size=9)
 
 # =========================================================================================== 8 Safety
@@ -685,7 +685,7 @@ table(["#", "Objective (Section 1.3)", "Achieved?", "Evidence"], [
     ["O2", "Ranges and labels hold out of sample", "Partly", "REM, SOL, N3 (DOD-O) and HMC TST C4 pass; TST/SE "
                                                              "coverage 75–81%"],
     ["O3", "≤ 60 s; bad files rejected", "Yes", "≈ 14 s; 10/10 rejected ({tab:tests})"],
-    ["O4", "Understood, no medical claim", "Yes", "C6 8/10; C8 0 claims (sign-off pending)"],
+    ["O4", "Understood, no medical claim", "Yes", "C6 8/10; C8 0 claims, checklist signed off"],
     ["O5", "Individual change only where validated", "Yes", "Display off with labelled group reference"],
 ], [0.6, 3.6, 1.2, 4.8], caption="Achievement of objectives", key="achieve", size=9.5)
 h2("11.2  Conclusions")
@@ -706,7 +706,7 @@ bullets(["**Add chin EMG as a third channel** to separate quiet wake from N1, th
          "the SE level (proportional bias).",
          "**Run the library from the page** so the user needs one step, and repeat C6 with sleep researchers and the "
          "C7 timing on an 8 GB laptop.",
-         "**Complete the C8 sign-off** and reduce the JSON's personal details (file path) before any data sharing."])
+         "**Reduce the personal details in the JSON report** (file path, recording start) before any data sharing."])
 h2("11.4  Reflection on the design process")
 box("The team's biggest lesson came from the testing step: our own pilot contained a leak that made it look better "
     "than the product, and the honest numbers were worse. Freezing the rules, writing the test plan before downloading "
