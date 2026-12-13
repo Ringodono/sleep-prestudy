@@ -1,0 +1,20 @@
+C7 timing, label '8gb', 2026-12-13 17:14
+machine: Windows 11, AMD64, 16 logical CPUs, 7.2 GB RAM, Python 3.12.10
+processor: AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD
+
+night  1 ST7011J0-PSG.edf:  24.8 s  pass
+night  2 ST7012J0-PSG.edf:  15.0 s  pass
+night  3 ST7021J0-PSG.edf:  14.9 s  pass
+night  4 ST7022J0-PSG.edf:  14.9 s  pass
+night  5 ST7041J0-PSG.edf:  15.0 s  pass
+night  6 ST7042J0-PSG.edf:  15.6 s  pass
+night  7 ST7051J0-PSG.edf:  15.1 s  pass
+night  8 ST7052J0-PSG.edf:  15.3 s  pass
+night  9 ST7061J0-PSG.edf:  15.2 s  pass
+night 10 ST7062J0-PSG.edf:  15.2 s  pass
+
+CLI report (incl. Python start-up and model loading): median 15.1 s, max 24.8 s
+Streamlit page render: [1.66, 0.27, 0.26, 0.27, 0.26] s, median 0.27 s
+file-to-screen: typical 15.4 s, worst 26.5 s
+nights within 60 s: 10/10
+C7: PASS
