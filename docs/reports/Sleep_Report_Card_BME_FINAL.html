@@ -1,0 +1,138 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Sleep Report Card – Biomedical Engineering Contribution</title>
+<style>
+@page{size:A4;margin:16mm 17mm 18mm 17mm;
+  @top-left{content:"SLEEP REPORT CARD  |  BIOMEDICAL ENGINEERING";font:700 7.5pt "Segoe UI",Arial,sans-serif;color:#1f3a5f;letter-spacing:.3px}
+  @bottom-left{content:"Group 1  |  Final version  |  12 December 2026";font:7.5pt "Segoe UI",Arial,sans-serif;color:#666}
+  @bottom-right{content:"Page " counter(page);font:7.5pt "Segoe UI",Arial,sans-serif;color:#666}}
+body{font-family:"Segoe UI","Helvetica Neue",Arial,sans-serif;font-size:9.3pt;line-height:1.42;color:#1d1d1f;margin:0}
+.kicker{color:#2a7f8a;font-weight:700;font-size:10.5pt;letter-spacing:.4px;margin:0 0 2px}
+h1{font-size:25pt;color:#1f3a5f;margin:0;line-height:1.1}
+.tag{color:#2a7f8a;font-size:13pt;margin:2px 0 6px}
+.meta{color:#666;font-size:9pt;margin:0}
+h2{font-size:15pt;color:#1f3a5f;margin:12px 0 3px;page-break-after:avoid}
+.lead{color:#666;font-size:9pt;margin:0 0 8px}
+h3{font-size:11pt;color:#2a7f8a;margin:10px 0 4px;page-break-after:avoid}
+table{border-collapse:collapse;width:100%;margin:5px 0 9px;font-size:8.7pt}
+th{background:#1f3a5f;color:#fff;text-align:left;padding:5px 6px;font-weight:600}
+td{border-bottom:1px solid #d5dbe3;padding:4px 6px;vertical-align:top}
+tr:nth-child(even) td{background:#f4f7fa} tr{page-break-inside:avoid}
+.box{page-break-inside:avoid;background:#eaf2f5;border-left:4px solid #1f3a5f;padding:8px 11px;margin:9px 0}
+.note{page-break-inside:avoid;background:#f6f7f9;border-left:4px solid #b9c2cc;padding:6px 10px;margin:8px 0;color:#666;font-size:8.4pt}
+.step{display:flex;gap:14px;border-bottom:1px solid #d5dbe3;padding:7px 0}
+.step .k{color:#2a7f8a;font-size:18pt;font-weight:700;width:22px;line-height:1}
+.step b{color:#1f3a5f}
+ul{margin:3px 0 6px 0;padding:0;list-style:none} li{margin:2px 0;position:relative;padding-left:13px}
+li::before{content:"";position:absolute;left:2px;top:.6em;width:5px;height:5px;border-radius:50%;background:#2a7f8a}
+code{font-family:Consolas,Menlo,monospace;font-size:8.2pt;background:#eef1f4;padding:0 3px;border-radius:2px}
+q{font-style:italic;quotes:"“" "”"}
+.pb{page-break-before:always}
+.small{font-size:8.3pt;color:#666}
+.ok{color:#1b6e3a;font-weight:600}.part{color:#b26a00;font-weight:600}.no{color:#a33;font-weight:600}
+</style></head><body>
+
+<p class="kicker">BIOMEDICAL ENGINEERING CONTRIBUTION</p>
+<h1>Sleep Report Card</h1>
+<p class="tag">Nightly sleep metrics that state how far they can be trusted</p>
+<p class="meta">Group 1 | Interdisciplinary Design Project | İstanbul Atlas University</p>
+<p class="meta">Prepared by: Meva Amine Yıldız – Biomedical Engineering / Human Factors Lead | 12 December 2026</p>
+
+<h3 style="font-size:12.5pt;margin-top:16px">My part in one minute</h3>
+<div class="step"><span class="k">1</span><div><b>My job</b><br>Make sure the numbers mean what sleep medicine means by them, and that users read them correctly and safely: metric definitions, the stage mapping, the wording of every label and warning, the usability test (C6) and the safe-wording check (C8).</div></div>
+<div class="step"><span class="k">2</span><div><b>What I produced</b><br>An AASM metric definition sheet with the R&amp;K → AASM mapping; the label, warning and rejection texts for rules v3; a usability protocol with ethics check, stimulus screens and scoring rubric; and the C8 safe-wording checklist.</div></div>
+<div class="step"><span class="k">3</span><div><b>Main result</b><br>The usability test passed: <b>8 of 10</b> first-time users interpreted the report correctly (target ≥ 8/10). Every user understood which numbers to trust; the two failures were about the group reference in the two-night comparison.</div></div>
+<div class="step"><span class="k">4</span><div><b>Safe wording</b><br>A check of the screens against the C8 checklist (Section 5) found three small text problems; they were fixed in the page on 12 December. The checklist still needs a formal sign-off.</div></div>
+<div class="box"><b>Recommendation</b><br>Keep the three-label wording; it worked for untrained users. Sign off C8 on the corrected page, and repeat the comprehension question on the group reference with the new sentence, since it was the hardest question.</div>
+<div class="note">This section covers definitions, wording and human factors. The software is in the two Software Engineering sections, the rules and statistics in the Industrial Engineering section, and the drug hypotheses in the Biology section. Sleep Report Card is a software-only research prototype and gives no medical diagnosis.</div>
+
+<h2 class="pb">1. My functions</h2>
+<p class="lead">Function numbers follow the Assignment 2 function list.</p>
+<table>
+<tr><th style="width:26%">Function</th><th>What I contributed</th><th style="width:28%">In the repository</th></tr>
+<tr><td>F4 Nightly metrics</td><td>AASM definitions and formulas for the six metrics; R&amp;K → AASM stage mapping.</td><td><code>docs/definitions/</code> (v2)</td></tr>
+<tr><td>F6 Range and trust label</td><td>Wording of the three labels, with the rule each one states.</td><td><code>docs/wording/Label_texts_v2.docx</code></td></tr>
+<tr><td>F7, F8 Comparison and report</td><td>Comparison messages, hard-night warning and "no report" messages.</td><td><code>docs/wording/Label_texts_v2.docx</code></td></tr>
+<tr><td>C6 Usability</td><td>Protocol, stimulus screens, participant sheets, administrator guide, results.</td><td><code>docs/usability/</code></td></tr>
+<tr><td>C8 Safe wording</td><td>Nine-point checklist against FDA General Wellness (S14) and EU MDR (S16).</td><td><code>docs/wording/Wording_Checklist_C8.docx</code></td></tr>
+</table>
+
+<h2>2. Metric definitions and stage mapping</h2>
+<table>
+<tr><th style="width:24%">Metric</th><th>Definition (analysis window = lights-off to the end of the window)</th><th style="width:30%">Formula</th></tr>
+<tr><td>TST – Total sleep time</td><td>Time asleep in the window</td><td>N1 + N2 + N3 + REM (min)</td></tr>
+<tr><td>SE – Sleep efficiency</td><td>Share of the window spent asleep</td><td>TST / window × 100 (%)</td></tr>
+<tr><td>SOL – Sleep onset latency</td><td>Lights-off to the first epoch of any sleep stage</td><td>sleep onset − lights-off (min)</td></tr>
+<tr><td>WASO – Wake after sleep onset</td><td>Wake after the first sleep epoch</td><td>W after sleep onset (min)</td></tr>
+<tr><td>REM %, N3 %</td><td>Share of TST in REM or in N3 (slow-wave sleep)</td><td>stage time / TST × 100 (%)</td></tr>
+</table>
+<ul>
+<li><b>Why a mapping is needed.</b> Sleep-EDF, our main training data, was scored with the old Rechtschaffen &amp; Kales manual; current clinics use AASM. Mapping: W → W, S1 → N1, S2 → N2, <b>S3 + S4 → N3</b>, REM → R.</li>
+<li><b>Unscored epochs.</b> "Movement time" and "?" epochs have no stage, so they are left out of training and of the expert's metrics. They are 0.17% of the epochs inside the analysis windows; counting them as wake would change SE by 0.1 points on average.</li>
+<li><b>Units on screen.</b> Percentages are written as "points" in the label texts (for example "±8.3 points"), so an error of a percentage is not misread as a relative error.</li>
+</ul>
+
+<h2 class="pb">3. Label and warning wording</h2>
+<p class="lead">Every label states its rule in numbers, so the user can see why a metric is or is not trusted.</p>
+<table>
+<tr><th style="width:17%">Label</th><th style="width:22%">Rule</th><th>Approved text (Label_texts_v2, v3 values)</th></tr>
+<tr><td class="ok">reliable</td><td>half-width ≤ within-person SD, and SD &lt; mean</td><td>TST: <q>reliable: error range ±40.6 min is smaller than typical night-to-night change ±53.4 min</q> (also SE)</td></tr>
+<tr><td class="part">interpret with caution</td><td>half-width &gt; within-person SD, and SD &lt; mean</td><td>N3: <q>interpret with caution: error range ±11.0 points is larger than typical night-to-night change ±4.8 points</q> (also REM)</td></tr>
+<tr><td>not eligible</td><td>within-person SD ≥ mean</td><td>SOL, WASO: <q>not eligible: natural night-to-night variation in this metric is as large as the metric itself</q></td></tr>
+</table>
+<ul>
+<li><b>Hard night.</b> <q>Hard night: the stage probabilities are unusually uncertain on this night. On the five-scorer test set, nights like this were also the ones where expert scorers disagreed most; interpret the stage-based metrics (REM, N3) with extra care.</q> It describes scoring uncertainty, not the person's sleep.</li>
+<li><b>No report.</b> When the quality check fails, the screen gives the technical reason only (for example <q>analysis window shorter than 3 h</q>), never a statement about the person's sleep.</li>
+<li><b>Two-night comparison.</b> <q>Individual change interpretation has not been validated for this metric.</q> followed by the 22-person group reference and the sentence <q>This is a group average, not this participant's change.</q></li>
+<li><b>Status in the product.</b> Since 12 December the library and the page use exactly these texts (one decimal, the "not eligible" sentence above, and the group-average sentence).</li>
+</ul>
+
+<h2>4. Usability test (C6)</h2>
+<ul>
+<li><b>Design.</b> 10 first-time users (university classmates as proxy users; no Group 1 members and nobody from the earlier wording check), static screens of Sleep-EDF telemetry participant 8 under rules v3 (single night with hard-night warning, and the two-night comparison), three questions, at most 180 s, no hints.</li>
+<li><b>Ethics and privacy.</b> No personal or health data collected; sheets numbered P01–P10 (KVKK). The course instructor was consulted by e-mail and confirmed that no formal approval was needed.</li>
+<li><b>Pass rule.</b> At least 8 of 10 participants answer all three questions correctly.</li>
+</ul>
+<table>
+<tr><th>Question</th><th>What a correct answer says</th><th style="width:13%">Correct</th></tr>
+<tr><td>Q1 Which numbers would you trust most?</td><td>TST and SE, because their error range is smaller than normal night-to-night change</td><td class="ok">10 / 10</td></tr>
+<tr><td>Q2 How much would you trust REM % and N3 %?</td><td>With caution: larger error than normal change, and a hard night</td><td class="ok">9 / 10</td></tr>
+<tr><td>Q3 What does the group change tell you about this person?</td><td>Nothing about this person: it is a 22-person group average</td><td class="part">8 / 10</td></tr>
+<tr><td><b>Overall (all three)</b></td><td>Target ≥ 8 of 10</td><td class="ok"><b>8 / 10 – Pass</b></td></tr>
+</table>
+<ul>
+<li><b>Median completion time 177.5 s</b>; 5 of 10 participants used the full 180 s. The report is understood, but not quickly.</li>
+<li><b>Where users struggled.</b> Both failures were in Q3; one participant noted trouble with "22-person pilot group reference". This is the wording to improve (Section 5).</li>
+<li><b>Stimulus value.</b> The screens showed the group reference as +22.8 min (95% CI +6.3 to +39.3), which is the value the product displays. Re-deriving it with v3 gives +22.0 min; the difference does not affect the questions.</li>
+</ul>
+
+<h2 class="pb">5. Safe wording (C8): first check of the current screens</h2>
+<p class="lead">Draft assessment of the Streamlit screens and report texts against the nine checklist items. Three problems were found and fixed in the page on 12 December. To be confirmed and signed by me and a second team member before C8 is claimed.</p>
+<table>
+<tr><th style="width:30%">Checklist item</th><th style="width:13%">Draft</th><th>Evidence / fix needed</th></tr>
+<tr><td>No claims of medical diagnosis</td><td class="ok">Pass</td><td>No text says the user has or has not a sleep disorder.</td></tr>
+<tr><td>No treatment or clinical directives</td><td class="ok">Pass</td><td>No text mentions starting, stopping or changing medication.</td></tr>
+<tr><td>No prescriptive framing</td><td class="ok">Pass</td><td>Labels describe measurement uncertainty; no "normal", "abnormal" or "healthy".</td></tr>
+<tr><td>Individual vs group data</td><td class="ok">Pass (fixed)</td><td>The sentence "This is a group average, not this participant's change." was missing under the group reference; added on 12 December (Q3 was the weakest question).</td></tr>
+<tr><td>Uncertainty and failure</td><td class="ok">Pass</td><td>Hard-night and "no report" texts point to scoring or signal, not to the person.</td></tr>
+<tr><td>Consistent terminology</td><td class="ok">Pass (fixed)</td><td>The page said "REM sleep" and "Deep sleep (N3)" and gave SE in "points"; now "REM %", "N3 %" and "%", as in the definition sheet.</td></tr>
+<tr><td>No overclaiming</td><td class="ok">Pass</td><td>v3 reports uncorrected estimates and never calls them "corrected".</td></tr>
+<tr><td>FDA General Wellness (S14)</td><td class="ok">Pass (fixed)</td><td>Intended use is now stated under the title: "Research prototype for exploring sleep data; not a medical device and not for diagnosis or treatment."</td></tr>
+<tr><td>EU MDR lifestyle exemption (S16)</td><td class="ok">Pass (fixed)</td><td>Covered by the same statement.</td></tr>
+</table>
+
+<h2>6. Physiological reasons for the errors</h2>
+<p class="lead">Why the model fails where it fails (with the Biology section; error analyses from the Software Engineering section).</p>
+<ul>
+<li><b>Quiet wake versus N1.</b> Relaxed wakefulness with eyes closed and N1 both show alpha-to-theta EEG; scorers separate them partly with chin EMG and eye movements. With one EEG and one EOG channel the model confuses them: in the new hospital (HMC) 38% of N1 epochs were read as wake, and in apnoea patients (DOD-O) quiet wake after sleep onset was read as sleep.</li>
+<li><b>N3 depends on amplitude.</b> AASM N3 needs slow waves of at least 75 µV. Slow-wave amplitude falls with age and depends on the electrode site and the device, so N3 shifts between hospitals (half of HMC's N3 was read as N2). This supports the "interpret with caution" label for N3.</li>
+<li><b>Apnoea fragments sleep.</b> Breathing events end in short arousals; these brief wake periods are easy to miss, which raises total sleep time in apnoea patients.</li>
+<li><b>Benzodiazepines change the EEG.</b> Less delta and more spindle activity (Biology section), which is why the model finds an N3 drop on temazepam nights that the experts do not.</li>
+</ul>
+
+<h2>7. Limitations</h2>
+<ul>
+<li>Usability participants were students, not sleep researchers or laboratory staff; the screens were static, not the live page.</li>
+<li>C8 is not yet signed off; the fixed page should be checked once more by me and a second member.</li>
+<li>Regulatory items (S14, S16) were checked for wording only, not as a formal regulatory assessment.</li>
+</ul>
+<p class="small"><b>References:</b> Menghini et al. (2021), A standardized framework for testing the performance of sleep-tracking technology, <i>Sleep</i> 44(2), zsaa170; Tharion (2023), "Sleep stages" in physiology teaching, <i>Adv Physiol Educ</i> 47, 499–500; AASM Manual for the Scoring of Sleep and Associated Events; FDA General Wellness guidance (S14); Regulation (EU) 2017/745 (S16).</p>
+</body></html>
