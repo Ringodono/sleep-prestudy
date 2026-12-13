@@ -22,7 +22,7 @@ IMG = ROOT / "docs/reports/img"
 
 FIGS = ["arch", "comp", "ui", "withheld", "bias", "ba", "conf", "calk"]
 TABS = ["obj", "req", "chg", "std", "rel", "conc", "dm", "blocks", "decide", "model", "metrics", "rules", "json", "example", "tools", "prob",
-        "setup", "tests", "indep", "usab", "trace", "haz", "safety", "cost", "time", "contrib", "risk", "ai", "achieve",
+        "setup", "tests", "indep", "usab", "trace", "haz", "safety", "cost", "labour", "opcost", "adopt", "time", "contrib", "risk", "ai", "achieve",
         "app", "msgs", "tree", "data"]
 
 R = Report(TEMPLATE)
@@ -677,13 +677,47 @@ table(["#", "Item", "Qty", "Unit price", "Total", "Supplier / date"], [
     ["3", "Datasets: Sleep-EDF, UCDDB, DOD-H, DOD-O, HMC (open licences)", "5", "0 TL", "0 TL", "PhysioNet, Zenodo, "
                                                                                               "Dec 2026"],
     ["4", "Private code repository", "1", "0 TL", "0 TL", "GitHub Free"],
-    ["5", "Development effort (not charged)", "≈ 200 h", "—", "—", "Student project"],
+    ["5", "Development effort (not charged; shadow cost in {tab:labour})", "≈ 200 h", "—", "0 TL", "Student project"],
     ["", "**Final total**", "", "", "**0 TL**", ""],
-    ["", "Assignment 2 estimate", "", "", "0 TL", "No difference"],
+    ["", "Assignment 2 estimate", "", "", "0 TL", "Unchanged"],
 ], [0.4, 4.6, 0.9, 1.1, 1.1, 2.1], caption="Final bill of materials", key="cost", size=9.5)
-p("Production cost: as open-source software the unit cost is zero; a laboratory needs a computer it already has and, "
-  "for absolute values, about 15 locally scored nights for calibration, which is the real cost of adoption.",
-  align="justify")
+p("The cash cost of the prototype is zero. To show what the product would cost outside a course, the labour and the "
+  "cost of use and adoption are priced below with two hourly rates (employer cost, 225 working hours per month): "
+  "**A** = the 2026 minimum wage, 40,874.63 TL per month or 181.7 TL/h {cite:minwage}, a lower bound for student or "
+  "intern work; **B** = a junior software engineer, net about 60,000 TL per month {cite:salary} and employer cost about "
+  "1.6 × net, 426.7 TL/h. Values marked 'estimate' are the team's estimates, not measurements.", align="justify")
+h3("Development effort (shadow cost)")
+table(["Team member", "Hours (estimate)", "Rate A", "Rate B"], [
+    ["Erin Su ÖZ", "60", "10,900 TL", "25,600 TL"], ["Ömer Altan ÜNAL", "40", "7,267 TL", "17,067 TL"],
+    ["Esma Sultan DOĞAN", "40", "7,267 TL", "17,067 TL"], ["Meva Amine YILDIZ", "40", "7,267 TL", "17,067 TL"],
+    ["Atakan Eren ERDİNÇ", "20", "3,633 TL", "8,533 TL"],
+    ["**Total**", "**200**", "**36,333 TL**", "**85,333 TL**"],
+], [3.4, 2.0, 2.4, 2.4], caption="Development labour at two hourly rates (hours split by the agreed contribution shares)",
+    key="labour", size=9.5)
+p("Computer time adds little: about 30 h of validation runs (estimate) at about 150 W is 4.5 kWh, about 22 TL at an "
+  "assumed 5 TL/kWh. The five datasets take 82 GB on a disk the team already had.", align="justify")
+h3("Cost per night of use")
+table(["Item", "Basis", "Rate A", "Rate B"], [
+    ["Computer time and energy", "15.4 s per night on an 8 GB laptop (T6), about 65 W", "≈ 0.001 TL", "≈ 0.001 TL"],
+    ["Reading the report", "Median 177.5 s per night in the usability session (T5)", "9 TL", "21 TL"],
+    ["For scale: manual scoring of one night", "1.5–2 h by an experienced technologist {cite:malhotra}; "
+                                              "1.75 h used", "318 TL", "747 TL"],
+], [3.0, 4.2, 1.5, 1.5], caption="Cost per night of use", key="opcost", size=9.5)
+p("The product does not replace manual scoring: it adds about 3 min of reading to an automatically scored night and "
+  "states which of its numbers can be reported. Manual scoring is shown only for scale; automatic scoring with "
+  "technologist review already saves about 39 min per night in a sleep laboratory {cite:choo}.", align="justify")
+h3("Adoption cost at a laboratory")
+table(["Situation", "Hours", "Rate A", "Rate B"], [
+    ["15 nights already scored in the archive: export the files, run the calibrate command (estimate 2 h)", "2",
+     "363 TL", "853 TL"],
+    ["15 nights must be scored first (15 × 1.75 h) plus export and calibration", "28.25", "5,132 TL", "12,053 TL"],
+], [6.2, 1.0, 1.5, 1.5], caption="One-time site calibration (15 locally scored nights, Section 7.3)", key="adopt",
+    size=9.5)
+p("Sleep laboratories score their nights manually as routine, so calibration can usually be done from the archive for a "
+  "few hundred lira. If new scoring is needed, the cost equals scoring 15 nights by hand, which pays off only for a "
+  "laboratory that will analyse many more than 15 nights automatically. **Maintenance:** library versions are pinned, "
+  "so re-validation (tests and a re-run on the development data, about 8 h, estimate) is needed only after a deliberate "
+  "upgrade: 1,453 TL (A) or 3,413 TL (B).", align="justify")
 
 # =========================================================================================== 10 Project management
 h1("10", "Project Management and Teamwork")

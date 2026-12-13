@@ -65,6 +65,16 @@ REFS = {
            "doi: 10.1371/journal.pone.0256111.",
     "hmcdata": "D. Alvarez-Estevez and R. M. Rijsman, \"Haaglanden Medisch Centrum sleep staging database "
                "(version 1.1),\" PhysioNet, 2022, doi: 10.13026/t79q-fr32.",
+    "malhotra": "A. Malhotra _et al._, \"Performance of an automated polysomnography scoring system versus "
+                "computer-assisted manual scoring,\" _Sleep_, vol. 36, no. 4, pp. 573–582, 2013, doi: 10.5665/sleep.2548.",
+    "choo": "B. P. Choo _et al._, \"Benchmarking performance of an automatic polysomnography scoring system in a population "
+            "with suspected sleep disorders,\" _Front. Neurol._, vol. 14, art. 1123935, 2023, "
+            "doi: 10.3389/fneur.2023.1123935.",
+    "minwage": "Alomaliye, \"2026 yılı asgari ücreti\" (gross 33,030 TL, employer cost 40,874.63 TL per month), Dec. 2025. "
+               "[Online]. Available: https://www.alomaliye.com/2025/12/23/2026-yili-asgari-ucreti-2026-yili-asgari-ucret-"
+               "bilgilendirme/ (accessed Dec. 13, 2026).",
+    "salary": "eleman.net, \"Yazılım mühendisi maaşları,\" 2026. [Online]. Available: "
+              "https://www.eleman.net/meslek/yazilim-muhendisi/maas (accessed Dec. 13, 2026).",
 }
 
 
