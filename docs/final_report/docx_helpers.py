@@ -307,7 +307,7 @@ class Report:
 
 # ------------------------------------------------------------ OMML building blocks
 def _r(t, plain=False):
-    sty = '<m:rPr><m:sty m:val="p"/></m:rPr>' if plain else ""
+    sty = '<m:rPr><m:nor/><m:sty m:val="p"/></m:rPr>' if plain else ""
     return f'<m:r>{sty}<w:rPr><w:rFonts w:ascii="Cambria Math" w:hAnsi="Cambria Math"/></w:rPr><m:t xml:space="preserve">{t}</m:t></m:r>'
 
 
